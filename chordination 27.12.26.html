@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Chordination – Aufgaben & XP</title>
+
+  <!-- iOS / PWA Meta-Tags für "Zum Home-Bildschirm" -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Chordination" />
+  <meta name="theme-color" content="#0f4c36" />
+
+  <!-- Schriftart: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --bg-page: #edf3ef;
+      --primary: #0f4c36;
+      --primary-hover: #0a3827;
+      --primary-soft: #e2ebe5;
+      --card-bg: #ffffff;
+      --border-subtle: #dfe7e2;
+      --bonus-gold: #f5c842;
+      --bonus-gold-soft: #fef4d1;
+      --xp-green: #4db87e;
+      --xp-empty: #1c5e46;
+      --text-main: #11241c;
+      --text-muted: #64766e;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+    }
+
+    /* Segmented 10-Block Aufwand-Regler */
+    .effort-slider {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 3px;
+      height: 24px;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .effort-segment {
+      height: 10px;
+      border-radius: 3px;
+      background-color: #dbe5df;
+      transition: background-color 0.15s ease;
+    }
+
+    .effort-segment.active {
+      background-color: var(--primary);
+    }
+
+    .effort-handle {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 10px;
+      height: 22px;
+      border-radius: 5px;
+      background-color: #ffffff;
+      border: 2.5px solid var(--primary);
+      box-shadow: 0 2px 6px rgba(15, 76, 54, 0.25);
+      pointer-events: none;
+      transition: left 0.12s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    /* XP Block Grid im Hero-Dashboard */
+    .xp-grid {
+      display: grid;
+      grid-template-columns: repeat(18, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    @media (max-width: 640px) {
+      .xp-grid {
+        gap: 4px;
+      }
+    }
+
+    .xp-block {
+      aspect-ratio: 1 / 1.1;
+      border-radius: 5px;
+      background-color: var(--xp-empty);
+      transition: all 0.2s ease;
+    }
+
+    .xp-block.earned-effort {
+      background-color: var(--xp-green);
+    }
+
+    .xp-block.earned-bonus {
+      background-color: var(--bonus-gold);
+    }
+
+    .xp-block.planned-effort {
+      background-color: transparent;
+      border: 1.5px solid var(--xp-green);
+    }
+
+    .xp-block.planned-bonus {
+      background-color: transparent;
+      border: 1.5px solid var(--bonus-gold);
+    }
+
+    /* Sanfte Checkbox-Animation */
+    .check-circle {
+      width: 26px;
+      height: 26px;
+      min-width: 26px;
+      border-radius: 50%;
+      border: 2px solid #8aa096;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      background-color: #ffffff;
+    }
+
+    .check-circle:hover {
+      border-color: var(--primary);
+      background-color: var(--primary-soft);
+    }
+
+    .check-circle.checked {
+      background-color: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    /* Sanfte Einblendung */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-in {
+      animation: fadeInUp 0.22s ease-out;
+    }
+  </style>
+</head>
+<body class="pb-16">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-5 sm:pt-7">
+
+    <!-- TOP BAR -->
+    <header class="flex flex-wrap items-center justify-between gap-3 mb-6">
+      <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#11241c]">
+        Chordination
+      </h1>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Sprachumschalter (DE, EN, ES, FR, TR) -->
+        <div class="relative">
+          <select
+            id="lang-select"
+            onchange="setLanguage(this.value)"
+            aria-label="Language"
+            class="appearance-none bg-[#e0e8e3] hover:bg-[#d4dfd8] border border-[#d4dfd8] text-[#11241c] text-xs sm:text-sm font-bold pl-3 pr-7 py-2 rounded-2xl cursor-pointer outline-none focus:ring-2 focus:ring-[#0f4c36]/20 transition"
+          >
+            <option value="de">DE</option>
+            <option value="en">EN</option>
+            <option value="es">ES</option>
+            <option value="fr">FR</option>
+            <option value="tr">TR</option>
+          </select>
+          <svg class="w-3.5 h-3.5 text-[#4f635a] pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+          </svg>
+        </div>
+
+        <!-- Segmented Tab Toggle: Heute / Kalender -->
+        <nav class="inline-flex bg-[#e0e8e3] p-1 rounded-2xl border border-[#d4dfd8]" role="tablist">
+          <button
+            id="tab-heute"
+            onclick="switchView('heute')"
+            class="px-4 sm:px-5 py-1.5 rounded-xl text-sm font-semibold transition-all bg-white text-[#11241c] shadow-sm"
+            role="tab"
+            aria-selected="true"
+          >
+            Heute
+          </button>
+          <button
+            id="tab-kalender"
+            onclick="switchView('kalender')"
+            class="px-4 sm:px-5 py-1.5 rounded-xl text-sm font-semibold transition-all text-[#4f635a] hover:text-[#11241c]"
+            role="tab"
+            aria-selected="false"
+          >
+            Kalender
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- ============================================================ -->
+    <!-- VIEW 1: HEUTE                                                -->
+    <!-- ============================================================ -->
+    <main id="view-heute" class="space-y-6">
+
+      <!-- HERO DASHBOARD CARD -->
+      <section class="bg-[#0f4c36] text-white rounded-[22px] p-5 sm:p-7 shadow-lg shadow-[#0f4c36]/10">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <!-- Linke Seite: Datum, XP, Untertitel -->
+          <div class="lg:w-[36%] shrink-0">
+            <p id="hero-date" class="text-sm sm:text-base font-medium text-[#d4e8de] mb-1">
+              <!-- Dynamisches Datum -->
+            </p>
+            <div class="flex items-baseline gap-2 mb-3">
+              <span id="hero-xp" class="text-4xl sm:text-5xl font-extrabold tracking-tight">0</span>
+              <span class="text-xl sm:text-2xl font-bold text-[#c9e3d6]">XP</span>
+            </div>
+            <p id="hero-subtitle" class="text-xs sm:text-sm text-[#c9e3d6] leading-relaxed">
+              <!-- Dynamischer Text -->
+            </p>
+          </div>
+
+          <!-- Rechte Seite: XP Block Grid + Legende -->
+          <div class="lg:w-[62%]">
+            <div id="xp-block-grid" class="xp-grid mb-3">
+              <!-- Wird dynamisch per JS gefüllt (18 x 3 = 54 Blöcke à 5 XP = 270 XP, erweitert sich bei Bedarf) -->
+            </div>
+            <div class="flex flex-wrap items-center gap-4 text-[11px] sm:text-xs text-[#c9e3d6]">
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-[3px] bg-[#4db87e] inline-block"></span>
+                <span id="legend-effort">Aufwand</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-[3px] bg-[#f5c842] inline-block"></span>
+                <span id="legend-bonus">Bonus</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-[3px] border border-[#4db87e] inline-block"></span>
+                <span id="legend-committed">Vorgenommen</span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TWO-COLUMN LAYOUT -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- LINKE SPALTE: "Was steht an?" -->
+        <aside class="lg:col-span-4 bg-white border border-[#dfe7e2] rounded-[20px] p-5 shadow-sm lg:sticky lg:top-6">
+          <h2 id="form-heading" class="text-base font-bold text-[#11241c] mb-3">Was steht an?</h2>
+
+          <form id="add-task-form" onsubmit="handleAddTask(event)" class="space-y-4">
+            <!-- Text Input -->
+            <div>
+              <input
+                id="new-task-title"
+                type="text"
+                placeholder="z. B. Fenster putzen"
+                required
+                class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-[#8aa096] focus:border-[#0f4c36] focus:ring-2 focus:ring-[#0f4c36]/15 outline-none transition placeholder:text-[#869990]"
+              />
+            </div>
+
+            <!-- Typ-Auswahl: Ziel | To-do | Aufgabe -->
+            <div class="grid grid-cols-3 bg-[#e6eeea] p-1 rounded-xl gap-1">
+              <button
+                type="button"
+                id="type-btn-Ziel"
+                data-type="Ziel"
+                onclick="selectNewType('Ziel')"
+                class="type-btn py-1.5 text-xs sm:text-sm font-medium rounded-lg text-[#4f635a] transition-all"
+              >
+                Ziel
+              </button>
+              <button
+                type="button"
+                id="type-btn-To-do"
+                data-type="To-do"
+                onclick="selectNewType('To-do')"
+                class="type-btn py-1.5 text-xs sm:text-sm font-medium rounded-lg text-[#4f635a] transition-all"
+              >
+                To-do
+              </button>
+              <button
+                type="button"
+                id="type-btn-Aufgabe"
+                data-type="Aufgabe"
+                onclick="selectNewType('Aufgabe')"
+                class="type-btn py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-white text-[#11241c] shadow-sm transition-all"
+              >
+                Aufgabe
+              </button>
+            </div>
+
+            <!-- Aufwand-Regler (0–100 in 10er Schritten) -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <span id="form-effort-label" class="text-xs font-medium text-[#4f635a]">Aufwand</span>
+                <span id="new-effort-value" class="text-sm font-bold text-[#11241c]">30</span>
+              </div>
+              <div id="new-effort-slider" class="effort-slider" aria-label="Aufwand wählen"></div>
+            </div>
+
+            <!-- Toggle: Für heute vornehmen -->
+            <button
+              type="button"
+              id="toggle-commit-new"
+              onclick="toggleNewCommit()"
+              class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#e6eeea] text-[#284237] text-sm font-medium transition-all border border-transparent hover:border-[#b7cabf]"
+            >
+              <span class="inline-flex items-center gap-2">
+                <!-- Sun SVG Icon -->
+                <svg class="w-4 h-4 text-[#0f4c36]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="4"></circle>
+                  <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+                </svg>
+                <span id="form-commit-label">Für heute vornehmen</span>
+              </span>
+              <span id="new-bonus-preview" class="text-xs font-bold text-[#0f4c36]">+15 XP</span>
+            </button>
+
+            <!-- Primary Submit Button -->
+            <button
+              type="submit"
+              id="form-submit-btn"
+              class="w-full py-2.5 rounded-xl bg-[#c9d8cf] hover:bg-[#0f4c36] hover:text-white text-[#2b4238] text-sm font-bold transition-all active:scale-[0.98]"
+            >
+              Hinzufügen
+            </button>
+          </form>
+        </aside>
+
+        <!-- RECHTE SPALTE: Aufgabenlisten -->
+        <section class="lg:col-span-8 space-y-6">
+
+          <!-- Abschnitt 1: Heute vorgenommen -->
+          <div>
+            <h2 id="heading-committed" class="text-lg font-bold text-[#11241c] mb-3 px-0.5">Heute vorgenommen</h2>
+            <div id="list-committed" class="bg-white border border-[#dfe7e2] rounded-[20px] divide-y divide-[#ebf0ed] overflow-hidden shadow-sm">
+              <!-- Dynamisch befüllt -->
+            </div>
+            <p id="empty-committed" class="hidden text-sm text-[#64766e] bg-white/60 border border-dashed border-[#cfdcd5] rounded-[20px] p-5 text-center">
+              Für heute hast du dir noch nichts vorgenommen. Wähle unten eine Aufgabe mit „Vornehmen“ aus!
+            </p>
+          </div>
+
+          <!-- Abschnitt 2: Alles, was ansteht -->
+          <div>
+            <h2 id="heading-backlog" class="text-lg font-bold text-[#11241c] mb-3 px-0.5">Alles, was ansteht</h2>
+            <div id="list-backlog" class="bg-white border border-[#dfe7e2] rounded-[20px] divide-y divide-[#ebf0ed] overflow-hidden shadow-sm">
+              <!-- Dynamisch befüllt -->
+            </div>
+            <p id="empty-backlog" class="hidden text-sm text-[#64766e] bg-white/60 border border-dashed border-[#cfdcd5] rounded-[20px] p-5 text-center">
+              Keine offenen Aufgaben im Backlog.
+            </p>
+          </div>
+
+          <!-- Abschnitt 3: Heute erledigt (nur sichtbar wenn >= 1 erledigt) -->
+          <div id="section-completed" class="hidden">
+            <h2 id="heading-completed" class="text-lg font-bold text-[#11241c] mb-3 px-0.5">Heute erledigt</h2>
+            <div id="list-completed" class="bg-white border border-[#dfe7e2] rounded-[20px] divide-y divide-[#ebf0ed] overflow-hidden shadow-sm opacity-90">
+              <!-- Dynamisch befüllt -->
+            </div>
+          </div>
+
+        </section>
+      </div>
+    </main>
+
+    <!-- ============================================================ -->
+    <!-- VIEW 2: KALENDER                                             -->
+    <!-- ============================================================ -->
+    <main id="view-kalender" class="hidden space-y-6">
+      <section class="bg-white border border-[#dfe7e2] rounded-[22px] p-5 sm:p-7 shadow-sm">
+        <!-- Kalender Header -->
+        <div class="flex items-center justify-between mb-6">
+          <h2 id="calendar-month-title" class="text-xl font-extrabold text-[#11241c]">
+            <!-- Monat Jahr -->
+          </h2>
+          <div class="flex items-center gap-2">
+            <button
+              onclick="changeCalendarMonth(-1)"
+              class="w-9 h-9 rounded-xl bg-[#e6eeea] hover:bg-[#d5e2db] flex items-center justify-center text-[#0f4c36] transition"
+              aria-label="Vorheriger Monat"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
+              </svg>
+            </button>
+            <button
+              onclick="changeCalendarMonth(1)"
+              class="w-9 h-9 rounded-xl bg-[#e6eeea] hover:bg-[#d5e2db] flex items-center justify-center text-[#0f4c36] transition"
+              aria-label="Nächster Monat"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Wochentage (Mo–So) -->
+        <div id="calendar-weekdays" class="grid grid-cols-7 gap-1.5 sm:gap-2 mb-2 text-center">
+          <div class="text-xs font-semibold text-[#64766e] py-1">Mo</div>
+          <div class="text-xs font-semibold text-[#64766e] py-1">Di</div>
+          <div class="text-xs font-semibold text-[#64766e] py-1">Mi</div>
+          <div class="text-xs font-semibold text-[#64766e] py-1">Do</div>
+          <div class="text-xs font-semibold text-[#64766e] py-1">Fr</div>
+          <div class="text-xs font-semibold text-[#64766e] py-1">Sa</div>
+          <div class="text-xs font-semibold text-[#64766e] py-1">So</div>
+        </div>
+
+        <!-- Tage-Grid -->
+        <div id="calendar-grid" class="grid grid-cols-7 gap-1.5 sm:gap-2">
+          <!-- Dynamisch befüllt -->
+        </div>
+      </section>
+
+      <!-- Detail-Karte für den ausgewählten Tag -->
+      <section id="calendar-day-detail" class="bg-white border border-[#dfe7e2] rounded-[22px] p-5 sm:p-6 shadow-sm animate-in">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h3 id="detail-date-title" class="text-lg font-bold text-[#11241c]">
+            <!-- Ausgewähltes Datum -->
+          </h3>
+          <span id="detail-total-xp" class="px-3 py-1 rounded-full bg-[#e6eeea] text-[#0f4c36] text-sm font-bold">
+            0 XP
+          </span>
+        </div>
+        <div id="detail-task-list" class="space-y-2.5">
+          <!-- Dynamisch befüllt -->
+        </div>
+      </section>
+    </main>
+
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- JAVASCRIPT: LOGIK, STATE & LOCALSTORAGE                      -->
+  <!-- ============================================================ -->
+  <script>
+    const STORAGE_KEY = 'chordination_data_v1';
+    const LEGACY_STORAGE_KEY = 'tagwerk_data_v1';
+    const LANG_STORAGE_KEY = 'chordination_lang_v1';
+
+    // Vollständige Übersetzungen (i18n) für DE, EN, ES, FR, TR
+    const I18N = {
+      de: {
+        locale: 'de-DE',
+        pageTitle: 'Chordination – Aufgaben & XP',
+        tabToday: 'Heute',
+        tabCalendar: 'Kalender',
+        legendEffort: 'Aufwand',
+        legendBonus: 'Bonus',
+        legendCommitted: 'Vorgenommen',
+        subtitleRemaining: (xp) => `Noch ${xp} XP drin, wenn du alles Vorgenommene schaffst.`,
+        subtitleAllDone: 'Stark! Du hast heute alles Vorgenommene erledigt.',
+        subtitleDefault: 'Nimm dir für heute Aufgaben vor, um Bonus-XP zu sammeln.',
+        formHeading: 'Was steht an?',
+        formPlaceholder: 'z. B. Fenster putzen',
+        types: { Ziel: 'Ziel', 'To-do': 'To-do', Aufgabe: 'Aufgabe' },
+        effortLabel: 'Aufwand',
+        commitForToday: 'Für heute vornehmen',
+        addButton: 'Hinzufügen',
+        headingCommitted: 'Heute vorgenommen',
+        emptyCommitted: 'Für heute hast du dir noch nichts vorgenommen. Wähle unten eine Aufgabe mit „Vornehmen“ aus!',
+        headingBacklog: 'Alles, was ansteht',
+        emptyBacklog: 'Keine offenen Aufgaben im Backlog.',
+        headingCompleted: 'Heute erledigt',
+        commitBtn: 'Vornehmen',
+        uncommitBtn: 'Doch nicht',
+        bonusLabel: 'Bonus',
+        reopenTitle: 'Wieder öffnen',
+        deleteTitle: 'Aufgabe löschen',
+        completeAria: (title) => `${title} erledigen`,
+        prevMonth: 'Vorheriger Monat',
+        nextMonth: 'Nächster Monat',
+        noTasksDay: 'An diesem Tag wurden keine Aufgaben erledigt.',
+        weekdays: ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']
+      },
+      en: {
+        locale: 'en-US',
+        pageTitle: 'Chordination – Tasks & XP',
+        tabToday: 'Today',
+        tabCalendar: 'Calendar',
+        legendEffort: 'Effort',
+        legendBonus: 'Bonus',
+        legendCommitted: 'Committed',
+        subtitleRemaining: (xp) => `${xp} XP still up for grabs if you finish what you committed to.`,
+        subtitleAllDone: 'Awesome! You finished everything you committed to today.',
+        subtitleDefault: 'Commit to tasks for today to earn bonus XP.',
+        formHeading: "What's coming up?",
+        formPlaceholder: 'e.g. Clean windows',
+        types: { Ziel: 'Goal', 'To-do': 'To-do', Aufgabe: 'Task' },
+        effortLabel: 'Effort',
+        commitForToday: 'Commit for today',
+        addButton: 'Add task',
+        headingCommitted: 'Committed today',
+        emptyCommitted: 'Nothing committed for today yet. Pick a task below and tap "Commit"!',
+        headingBacklog: 'Everything else',
+        emptyBacklog: 'No open tasks in your backlog.',
+        headingCompleted: 'Completed today',
+        commitBtn: 'Commit',
+        uncommitBtn: 'Not today',
+        bonusLabel: 'Bonus',
+        reopenTitle: 'Reopen',
+        deleteTitle: 'Delete task',
+        completeAria: (title) => `Complete ${title}`,
+        prevMonth: 'Previous month',
+        nextMonth: 'Next month',
+        noTasksDay: 'No tasks completed on this day.',
+        weekdays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+      },
+      es: {
+        locale: 'es-ES',
+        pageTitle: 'Chordination – Tareas y XP',
+        tabToday: 'Hoy',
+        tabCalendar: 'Calendario',
+        legendEffort: 'Esfuerzo',
+        legendBonus: 'Bono',
+        legendCommitted: 'Comprometido',
+        subtitleRemaining: (xp) => `Aún puedes ganar ${xp} XP si terminas lo que te propusiste.`,
+        subtitleAllDone: '¡Genial! Hoy completaste todo lo que te propusiste.',
+        subtitleDefault: 'Elige tareas para hoy para ganar XP extra.',
+        formHeading: '¿Qué toca hoy?',
+        formPlaceholder: 'p. ej. Limpiar ventanas',
+        types: { Ziel: 'Meta', 'To-do': 'Pendiente', Aufgabe: 'Tarea' },
+        effortLabel: 'Esfuerzo',
+        commitForToday: 'Proponerse para hoy',
+        addButton: 'Añadir',
+        headingCommitted: 'Propuesto para hoy',
+        emptyCommitted: 'Aún no te has propuesto nada para hoy. ¡Elige una tarea abajo!',
+        headingBacklog: 'Todo lo pendiente',
+        emptyBacklog: 'No hay tareas abiertas pendientes.',
+        headingCompleted: 'Completado hoy',
+        commitBtn: 'Proponer',
+        uncommitBtn: 'Hoy no',
+        bonusLabel: 'Bono',
+        reopenTitle: 'Reabrir',
+        deleteTitle: 'Eliminar tarea',
+        completeAria: (title) => `Completar ${title}`,
+        prevMonth: 'Mes anterior',
+        nextMonth: 'Mes siguiente',
+        noTasksDay: 'No se completaron tareas este día.',
+        weekdays: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']
+      },
+      fr: {
+        locale: 'fr-FR',
+        pageTitle: 'Chordination – Tâches & XP',
+        tabToday: "Aujourd'hui",
+        tabCalendar: 'Calendrier',
+        legendEffort: 'Effort',
+        legendBonus: 'Bonus',
+        legendCommitted: 'Prévu',
+        subtitleRemaining: (xp) => `Encore ${xp} XP à gagner si tu termines ce qui est prévu.`,
+        subtitleAllDone: "Bravo ! Tu as terminé tout ce qui était prévu aujourd'hui.",
+        subtitleDefault: "Choisis des tâches pour aujourd'hui afin de gagner des XP bonus.",
+        formHeading: 'Que faut-il faire ?',
+        formPlaceholder: 'ex. Laver les vitres',
+        types: { Ziel: 'Objectif', 'To-do': 'À faire', Aufgabe: 'Tâche' },
+        effortLabel: 'Effort',
+        commitForToday: "Prévoir pour aujourd'hui",
+        addButton: 'Ajouter',
+        headingCommitted: "Prévu aujourd'hui",
+        emptyCommitted: "Rien de prévu pour aujourd'hui. Choisis une tâche ci-dessous !",
+        headingBacklog: 'Tout ce qui attend',
+        emptyBacklog: 'Aucune tâche ouverte en attente.',
+        headingCompleted: "Terminé aujourd'hui",
+        commitBtn: 'Prévoir',
+        uncommitBtn: 'Pas aujourd’hui',
+        bonusLabel: 'Bonus',
+        reopenTitle: 'Rouvrir',
+        deleteTitle: 'Supprimer la tâche',
+        completeAria: (title) => `Terminer ${title}`,
+        prevMonth: 'Mois précédent',
+        nextMonth: 'Mois suivant',
+        noTasksDay: 'Aucune tâche terminée ce jour-là.',
+        weekdays: ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim']
+      },
+      tr: {
+        locale: 'tr-TR',
+        pageTitle: 'Chordination – Görevler ve XP',
+        tabToday: 'Bugün',
+        tabCalendar: 'Takvim',
+        legendEffort: 'Efor',
+        legendBonus: 'Bonus',
+        legendCommitted: 'Hedeflenen',
+        subtitleRemaining: (xp) => `Hedeflediklerinin hepsini bitirirsen ${xp} XP daha kazanabilirsin.`,
+        subtitleAllDone: 'Harika! Bugün hedeflediğin her şeyi tamamladın.',
+        subtitleDefault: 'Bonus XP kazanmak için bugüne görevler belirle.',
+        formHeading: 'Sırada ne var?',
+        formPlaceholder: 'örn. Camları sil',
+        types: { Ziel: 'Hedef', 'To-do': 'Yapılacak', Aufgabe: 'Görev' },
+        effortLabel: 'Efor',
+        commitForToday: 'Bugüne hedefle',
+        addButton: 'Ekle',
+        headingCommitted: 'Bugün hedeflenenler',
+        emptyCommitted: 'Bugün için henüz bir görev hedeflemedin. Aşağıdan bir görev seç!',
+        headingBacklog: 'Diğer tüm işler',
+        emptyBacklog: 'Bekleyen açık görev yok.',
+        headingCompleted: 'Bugün tamamlananlar',
+        commitBtn: 'Hedefle',
+        uncommitBtn: 'Bugün değil',
+        bonusLabel: 'Bonus',
+        reopenTitle: 'Tekrar aç',
+        deleteTitle: 'Görevi sil',
+        completeAria: (title) => `${title} görevini tamamla`,
+        prevMonth: 'Önceki ay',
+        nextMonth: 'Sonraki ay',
+        noTasksDay: 'Bu gün tamamlanan görev yok.',
+        weekdays: ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz']
+      }
+    };
+
+    function loadLanguage() {
+      try {
+        const saved = localStorage.getItem(LANG_STORAGE_KEY);
+        if (saved && I18N[saved]) return saved;
+      } catch (e) {}
+      return 'de';
+    }
+
+    let currentLang = loadLanguage();
+
+    function t() {
+      return I18N[currentLang] || I18N.de;
+    }
+
+    function translateType(rawType) {
+      return t().types[rawType] || rawType;
+    }
+
+    function setLanguage(lang) {
+      if (!I18N[lang]) return;
+      currentLang = lang;
+      try {
+        localStorage.setItem(LANG_STORAGE_KEY, lang);
+      } catch (e) {}
+      applyStaticTranslations();
+      if (currentView === 'heute') {
+        renderHeute();
+      } else {
+        renderCalendar();
+      }
+    }
+
+    function applyStaticTranslations() {
+      const tr = t();
+      document.documentElement.lang = currentLang;
+      document.title = tr.pageTitle;
+
+      const selectEl = document.getElementById('lang-select');
+      if (selectEl) selectEl.value = currentLang;
+
+      document.getElementById('tab-heute').textContent = tr.tabToday;
+      document.getElementById('tab-kalender').textContent = tr.tabCalendar;
+
+      document.getElementById('legend-effort').textContent = tr.legendEffort;
+      document.getElementById('legend-bonus').textContent = tr.legendBonus;
+      document.getElementById('legend-committed').textContent = tr.legendCommitted;
+
+      document.getElementById('form-heading').textContent = tr.formHeading;
+      document.getElementById('new-task-title').placeholder = tr.formPlaceholder;
+      document.getElementById('type-btn-Ziel').textContent = tr.types.Ziel;
+      document.getElementById('type-btn-To-do').textContent = tr.types['To-do'];
+      document.getElementById('type-btn-Aufgabe').textContent = tr.types.Aufgabe;
+      document.getElementById('form-effort-label').textContent = tr.effortLabel;
+      document.getElementById('form-commit-label').textContent = tr.commitForToday;
+      document.getElementById('form-submit-btn').textContent = tr.addButton;
+
+      document.getElementById('heading-committed').textContent = tr.headingCommitted;
+      document.getElementById('empty-committed').textContent = tr.emptyCommitted;
+      document.getElementById('heading-backlog').textContent = tr.headingBacklog;
+      document.getElementById('empty-backlog').textContent = tr.emptyBacklog;
+      document.getElementById('heading-completed').textContent = tr.headingCompleted;
+
+      const weekdaysEl = document.getElementById('calendar-weekdays');
+      if (weekdaysEl) {
+        weekdaysEl.innerHTML = tr.weekdays
+          .map(day => `<div class="text-xs font-semibold text-[#64766e] py-1">${day}</div>`)
+          .join('');
+      }
+    }
+
+    // Hilfsfunktion: lokales Datum als YYYY-MM-DD
+    function getTodayKey() {
+      const now = new Date();
+      return formatDateKey(now);
+    }
+
+    function formatDateKey(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatLongDate(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dateObj = new Date(y, m - 1, d);
+      return new Intl.DateTimeFormat(t().locale, {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+      }).format(dateObj);
+    }
+
+    function formatMonthYear(year, month) {
+      const dateObj = new Date(year, month, 1);
+      const formatted = new Intl.DateTimeFormat(t().locale, {
+        month: 'long',
+        year: 'numeric',
+      }).format(dateObj);
+      return formatted.charAt(0).toUpperCase() + formatted.slice(1);
+    }
+
+    function formatDateKey(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatGermanLongDate(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dateObj = new Date(y, m - 1, d);
+      return dateObj.toLocaleDateString('de-DE', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+      });
+    }
+
+    function calcBonus(effort) {
+      return Math.round(effort * 0.5);
+    }
+
+    // Standard-Daten (wie im Screenshot des Nutzers)
+    function createInitialState() {
+      return {
+        tasks: [
+          { id: 't1', title: 'kleiner Spaziergang', type: 'Aufgabe', effort: 10, committed: true },
+          { id: 't2', title: 'Nordstage aufbauen', type: 'Aufgabe', effort: 20, committed: true },
+          { id: 't3', title: 'duschen', type: 'Aufgabe', effort: 10, committed: true },
+          { id: 't4', title: 'Zimmer aufräumen', type: 'Aufgabe', effort: 20, committed: true },
+          { id: 't5', title: 'Veronika Stücke üben', type: 'Aufgabe', effort: 30, committed: false },
+          { id: 't6', title: 'Özbakir Quartett Stücke lernen', type: 'Aufgabe', effort: 60, committed: false },
+        ],
+        // history[YYYY-MM-DD] = [{ id, title, type, effort, bonus, completedAt }]
+        history: {}
+      };
+    }
+
+    // State laden & speichern
+    function loadState() {
+      try {
+        let raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          // Bestehende Daten aus der alten Tagwerk-Version übernehmen
+          const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+          if (legacyRaw) {
+            localStorage.setItem(STORAGE_KEY, legacyRaw);
+            return JSON.parse(legacyRaw);
+          }
+          const initial = createInitialState();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
+          return initial;
+        }
+        return JSON.parse(raw);
+      } catch (e) {
+        return createInitialState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Konnte nicht in localStorage speichern:', e);
+      }
+    }
+
+    let state = loadState();
+    let newFormType = 'Aufgabe';
+    let newFormEffort = 30;
+    let newFormCommit = false;
+
+    let currentView = 'heute';
+    let calYear = new Date().getFullYear();
+    let calMonth = new Date().getMonth();
+    let selectedCalDate = getTodayKey();
+
+    // Ansicht wechseln (Heute / Kalender)
+    function switchView(view) {
+      currentView = view;
+      const heuteEl = document.getElementById('view-heute');
+      const kalenderEl = document.getElementById('view-kalender');
+      const tabHeute = document.getElementById('tab-heute');
+      const tabKalender = document.getElementById('tab-kalender');
+
+      if (view === 'heute') {
+        heuteEl.classList.remove('hidden');
+        kalenderEl.classList.add('hidden');
+        tabHeute.className = 'px-4 sm:px-5 py-1.5 rounded-xl text-sm font-semibold transition-all bg-white text-[#11241c] shadow-sm';
+        tabKalender.className = 'px-4 sm:px-5 py-1.5 rounded-xl text-sm font-semibold transition-all text-[#4f635a] hover:text-[#11241c]';
+        renderHeute();
+      } else {
+        heuteEl.classList.add('hidden');
+        kalenderEl.classList.remove('hidden');
+        tabKalender.className = 'px-4 sm:px-5 py-1.5 rounded-xl text-sm font-semibold transition-all bg-white text-[#11241c] shadow-sm';
+        tabHeute.className = 'px-4 sm:px-5 py-1.5 rounded-xl text-sm font-semibold transition-all text-[#4f635a] hover:text-[#11241c]';
+        renderCalendar();
+      }
+    }
+
+    // Interaktiver 10-Block Slider (0 bis 100 in 10er Schritten)
+    function renderEffortSlider(container, value, onChange) {
+      container.innerHTML = '';
+      const activeCount = Math.round(value / 10);
+
+      for (let i = 1; i <= 10; i++) {
+        const seg = document.createElement('div');
+        seg.className = 'effort-segment' + (i <= activeCount ? ' active' : '');
+        container.appendChild(seg);
+      }
+
+      const handle = document.createElement('div');
+      handle.className = 'effort-handle';
+      handle.style.left = `${value}%`;
+      container.appendChild(handle);
+
+      function updateFromPointer(clientX) {
+        const rect = container.getBoundingClientRect();
+        let ratio = (clientX - rect.left) / rect.width;
+        ratio = Math.max(0, Math.min(1, ratio));
+        const snapped = Math.round(ratio * 10) * 10;
+        if (snapped !== value) {
+          onChange(snapped);
+        }
+      }
+
+      let isDragging = false;
+
+      container.onpointerdown = (e) => {
+        isDragging = true;
+        container.setPointerCapture(e.pointerId);
+        updateFromPointer(e.clientX);
+      };
+
+      container.onpointermove = (e) => {
+        if (!isDragging) return;
+        updateFromPointer(e.clientX);
+      };
+
+      container.onpointerup = () => {
+        isDragging = false;
+      };
+      container.onpointercancel = () => {
+        isDragging = false;
+      };
+    }
+
+    // Formular-Steuerung ("Was steht an?")
+    function selectNewType(type) {
+      newFormType = type;
+      document.querySelectorAll('.type-btn').forEach(btn => {
+        if (btn.dataset.type === type) {
+          btn.className = 'type-btn py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-white text-[#11241c] shadow-sm transition-all';
+        } else {
+          btn.className = 'type-btn py-1.5 text-xs sm:text-sm font-medium rounded-lg text-[#4f635a] transition-all';
+        }
+      });
+    }
+
+    function updateNewFormSlider() {
+      document.getElementById('new-effort-value').textContent = newFormEffort;
+      document.getElementById('new-bonus-preview').textContent = `+${calcBonus(newFormEffort)} XP`;
+      const sliderEl = document.getElementById('new-effort-slider');
+      renderEffortSlider(sliderEl, newFormEffort, (val) => {
+        newFormEffort = val;
+        updateNewFormSlider();
+      });
+    }
+
+    function toggleNewCommit() {
+      newFormCommit = !newFormCommit;
+      const btn = document.getElementById('toggle-commit-new');
+      if (newFormCommit) {
+        btn.className = 'w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#fef4d1] text-[#5e4700] text-sm font-semibold transition-all border border-[#f5c842]';
+      } else {
+        btn.className = 'w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#e6eeea] text-[#284237] text-sm font-medium transition-all border border-transparent hover:border-[#b7cabf]';
+      }
+    }
+
+    function handleAddTask(event) {
+      event.preventDefault();
+      const input = document.getElementById('new-task-title');
+      const title = input.value.trim();
+      if (!title) return;
+
+      const newTask = {
+        id: 't_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        title,
+        type: newFormType,
+        effort: newFormEffort,
+        committed: newFormCommit
+      };
+
+      state.tasks.unshift(newTask);
+      saveState();
+
+      // Formular zurücksetzen
+      input.value = '';
+      if (newFormCommit) toggleNewCommit();
+      newFormEffort = 30;
+      updateNewFormSlider();
+
+      renderHeute();
+    }
+
+    // Task-Aktionen
+    function toggleCommitTask(id) {
+      const task = state.tasks.find(t => t.id === id);
+      if (!task) return;
+      task.committed = !task.committed;
+      saveState();
+      renderHeute();
+    }
+
+    function deleteTask(id) {
+      state.tasks = state.tasks.filter(t => t.id !== id);
+      saveState();
+      renderHeute();
+    }
+
+    function updateTaskEffort(id, newEffort) {
+      const task = state.tasks.find(t => t.id === id);
+      if (!task) return;
+      task.effort = newEffort;
+      saveState();
+      renderHeute();
+    }
+
+    function completeTask(id) {
+      const idx = state.tasks.findIndex(t => t.id === id);
+      if (idx === -1) return;
+      const task = state.tasks[idx];
+      const todayKey = getTodayKey();
+
+      if (!state.history[todayKey]) {
+        state.history[todayKey] = [];
+      }
+
+      const bonus = task.committed ? calcBonus(task.effort) : 0;
+      state.history[todayKey].push({
+        id: task.id,
+        title: task.title,
+        type: task.type,
+        effort: task.effort,
+        bonus,
+        wasCommitted: task.committed,
+        completedAt: Date.now()
+      });
+
+      state.tasks.splice(idx, 1);
+      saveState();
+      renderHeute();
+    }
+
+    function uncompleteTask(completedId) {
+      const todayKey = getTodayKey();
+      const todayList = state.history[todayKey] || [];
+      const idx = todayList.findIndex(item => item.id === completedId);
+      if (idx === -1) return;
+
+      const [item] = todayList.splice(idx, 1);
+      state.tasks.unshift({
+        id: item.id,
+        title: item.title,
+        type: item.type,
+        effort: item.effort,
+        committed: Boolean(item.wasCommitted)
+      });
+
+      saveState();
+      renderHeute();
+    }
+
+    // HERO & LISTEN RENDERN
+    function renderHeute() {
+      const tr = t();
+      const todayKey = getTodayKey();
+      const todayDone = state.history[todayKey] || [];
+      const committedTasks = state.tasks.filter(t => t.committed);
+      const backlogTasks = state.tasks.filter(t => !t.committed);
+
+      // XP-Berechnung
+      const earnedEffort = todayDone.reduce((sum, t) => sum + t.effort, 0);
+      const earnedBonus = todayDone.reduce((sum, t) => sum + t.bonus, 0);
+      const earnedTotal = earnedEffort + earnedBonus;
+
+      const plannedEffort = committedTasks.reduce((sum, t) => sum + t.effort, 0);
+      const plannedBonus = committedTasks.reduce((sum, t) => sum + calcBonus(t.effort), 0);
+      const plannedTotal = plannedEffort + plannedBonus;
+
+      // Hero aktualisieren
+      document.getElementById('hero-date').textContent = formatLongDate(todayKey);
+      document.getElementById('hero-xp').textContent = earnedTotal;
+
+      const subtitleEl = document.getElementById('hero-subtitle');
+      if (committedTasks.length > 0) {
+        subtitleEl.textContent = tr.subtitleRemaining(plannedTotal);
+      } else if (todayDone.length > 0) {
+        subtitleEl.textContent = tr.subtitleAllDone;
+      } else {
+        subtitleEl.textContent = tr.subtitleDefault;
+      }
+
+      // XP Block Grid (1 Block = 5 XP, Standard 18x3 = 54 Blöcke = 270 XP)
+      const gridEl = document.getElementById('xp-block-grid');
+      const earnedEffortBlocks = Math.round(earnedEffort / 5);
+      const earnedBonusBlocks = Math.round(earnedBonus / 5);
+      const plannedEffortBlocks = Math.round(plannedEffort / 5);
+      const plannedBonusBlocks = Math.round(plannedBonus / 5);
+
+      const usedBlocks = earnedEffortBlocks + earnedBonusBlocks + plannedEffortBlocks + plannedBonusBlocks;
+      const minBlocks = 54; // 18 x 3
+      const totalBlocks = usedBlocks > minBlocks ? Math.ceil(usedBlocks / 18) * 18 : minBlocks;
+
+      gridEl.innerHTML = '';
+      for (let i = 0; i < totalBlocks; i++) {
+        const block = document.createElement('div');
+        block.className = 'xp-block';
+        if (i < earnedEffortBlocks) {
+          block.classList.add('earned-effort');
+        } else if (i < earnedEffortBlocks + earnedBonusBlocks) {
+          block.classList.add('earned-bonus');
+        } else if (i < earnedEffortBlocks + earnedBonusBlocks + plannedEffortBlocks) {
+          block.classList.add('planned-effort');
+        } else if (i < usedBlocks) {
+          block.classList.add('planned-bonus');
+        }
+        gridEl.appendChild(block);
+      }
+
+      // Liste: Heute vorgenommen
+      const committedEl = document.getElementById('list-committed');
+      const emptyCommitted = document.getElementById('empty-committed');
+      committedEl.innerHTML = '';
+      if (committedTasks.length === 0) {
+        committedEl.classList.add('hidden');
+        emptyCommitted.classList.remove('hidden');
+      } else {
+        committedEl.classList.remove('hidden');
+        emptyCommitted.classList.add('hidden');
+        committedTasks.forEach(task => {
+          committedEl.appendChild(createTaskCardElement(task, true));
+        });
+      }
+
+      // Liste: Alles, was ansteht
+      const backlogEl = document.getElementById('list-backlog');
+      const emptyBacklog = document.getElementById('empty-backlog');
+      backlogEl.innerHTML = '';
+      if (backlogTasks.length === 0) {
+        backlogEl.classList.add('hidden');
+        emptyBacklog.classList.remove('hidden');
+      } else {
+        backlogEl.classList.remove('hidden');
+        emptyBacklog.classList.add('hidden');
+        backlogTasks.forEach(task => {
+          backlogEl.appendChild(createTaskCardElement(task, false));
+        });
+      }
+
+      // Liste: Heute erledigt
+      const completedSection = document.getElementById('section-completed');
+      const completedEl = document.getElementById('list-completed');
+      completedEl.innerHTML = '';
+      if (todayDone.length === 0) {
+        completedSection.classList.add('hidden');
+      } else {
+        completedSection.classList.remove('hidden');
+        todayDone.forEach(item => {
+          const row = document.createElement('div');
+          row.className = 'p-4 sm:p-5 flex items-center justify-between gap-4 animate-in';
+          row.innerHTML = `
+            <div class="flex items-center gap-3.5 min-w-0">
+              <button
+                onclick="uncompleteTask('${item.id}')"
+                class="check-circle checked shrink-0"
+                title="${escapeHtml(tr.reopenTitle)}"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+                </svg>
+              </button>
+              <div class="min-w-0">
+                <p class="text-sm sm:text-base font-medium text-[#64766e] line-through truncate">${escapeHtml(item.title)}</p>
+                <p class="text-xs text-[#869990]">${escapeHtml(translateType(item.type))}</p>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-sm font-bold text-[#0f4c36]">+${item.effort} XP</div>
+              ${item.bonus > 0 ? `<div class="inline-block mt-0.5 px-2 py-0.5 rounded-md bg-[#fef4d1] text-[#6d5300] text-[11px] font-bold">+${item.bonus} ${escapeHtml(tr.bonusLabel)}</div>` : ''}
+            </div>
+          `;
+          completedEl.appendChild(row);
+        });
+      }
+    }
+
+    function createTaskCardElement(task, isCommitted) {
+      const tr = t();
+      const card = document.createElement('div');
+      card.className = 'p-4 sm:p-5 transition-colors hover:bg-[#fafcfb] animate-in';
+      const bonus = calcBonus(task.effort);
+
+      card.innerHTML = `
+        <div class="flex items-start justify-between gap-3 mb-3">
+          <div class="flex items-start gap-3.5 min-w-0">
+            <button
+              onclick="completeTask('${task.id}')"
+              class="check-circle mt-0.5 shrink-0"
+              aria-label="${escapeHtml(tr.completeAria(task.title))}"
+            ></button>
+            <div class="min-w-0">
+              <h3 class="text-sm sm:text-base font-semibold text-[#11241c] leading-snug break-words">${escapeHtml(task.title)}</h3>
+              <p class="text-xs text-[#64766e] mt-0.5">${escapeHtml(translateType(task.type))}</p>
+            </div>
+          </div>
+
+          <div class="text-right shrink-0">
+            <div class="text-sm sm:text-base font-extrabold text-[#11241c]">${task.effort} XP</div>
+            ${isCommitted ? `<span class="inline-block mt-0.5 px-2 py-0.5 rounded-md bg-[#f5c842] text-[#2a2100] text-[11px] font-bold">+${bonus} ${escapeHtml(tr.bonusLabel)}</span>` : ''}
+          </div>
+        </div>
+
+        <div class="flex items-center gap-4 pl-10">
+          <div class="flex-1 min-w-[120px]">
+            <div id="slider-${task.id}" class="effort-slider" aria-label="${escapeHtml(tr.effortLabel)}"></div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            ${isCommitted
+              ? `<button onclick="toggleCommitTask('${task.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-[#4f635a] hover:bg-[#e6eeea] hover:text-[#11241c] transition whitespace-nowrap">${escapeHtml(tr.uncommitBtn)}</button>`
+              : `<button onclick="toggleCommitTask('${task.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#e6eeea] hover:bg-[#d4e3db] text-[#0f4c36] text-xs font-semibold transition whitespace-nowrap">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="4"></circle>
+                    <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+                  </svg>
+                  ${escapeHtml(tr.commitBtn)}
+                </button>`
+            }
+            <button
+              onclick="deleteTask('${task.id}')"
+              class="p-1.5 rounded-lg text-[#7c9187] hover:text-red-600 hover:bg-red-50 transition"
+              title="${escapeHtml(tr.deleteTitle)}"
+              aria-label="${escapeHtml(tr.deleteTitle)}"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+      `;
+
+      // Slider direkt nach Erstellen binden
+      requestAnimationFrame(() => {
+        const sliderEl = card.querySelector(`#slider-${task.id}`);
+        if (sliderEl) {
+          renderEffortSlider(sliderEl, task.effort, (newVal) => {
+            updateTaskEffort(task.id, newVal);
+          });
+        }
+      });
+
+      return card;
+    }
+
+    // ============================================================
+    // KALENDER-ANSICHT
+    // ============================================================
+    function changeCalendarMonth(delta) {
+      calMonth += delta;
+      if (calMonth < 0) {
+        calMonth = 11;
+        calYear--;
+      } else if (calMonth > 11) {
+        calMonth = 0;
+        calYear++;
+      }
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      document.getElementById('calendar-month-title').textContent = formatMonthYear(calYear, calMonth);
+
+      const grid = document.getElementById('calendar-grid');
+      grid.innerHTML = '';
+
+      const firstDay = new Date(calYear, calMonth, 1);
+      const lastDay = new Date(calYear, calMonth + 1, 0);
+      const startWeekday = (firstDay.getDay() + 6) % 7; // Mo = 0, So = 6
+      const daysInMonth = lastDay.getDate();
+      const todayKey = getTodayKey();
+
+      // Leere Zellen vor dem 1.
+      for (let i = 0; i < startWeekday; i++) {
+        const empty = document.createElement('div');
+        empty.className = 'aspect-square';
+        grid.appendChild(empty);
+      }
+
+      // Tage des Monats
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateKey = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const items = state.history[dateKey] || [];
+        const dayXP = items.reduce((s, item) => s + item.effort + item.bonus, 0);
+        const isToday = dateKey === todayKey;
+        const isSelected = dateKey === selectedCalDate;
+
+        // Farbintensität je nach XP
+        let bgClass = 'bg-[#f4f8f5] hover:bg-[#e7f0ea] text-[#11241c]';
+        if (dayXP >= 100) bgClass = 'bg-[#0f4c36] text-white hover:bg-[#0c3f2c]';
+        else if (dayXP >= 50) bgClass = 'bg-[#4db87e] text-[#08291d] hover:bg-[#41a56f]';
+        else if (dayXP > 0) bgClass = 'bg-[#cde8d8] text-[#0f4c36] hover:bg-[#badcc8]';
+
+        const cell = document.createElement('button');
+        cell.onclick = () => {
+          selectedCalDate = dateKey;
+          renderCalendar();
+        };
+
+        cell.className = `aspect-square rounded-2xl flex flex-col items-center justify-center p-1 transition-all border-2 ${bgClass} ${
+          isSelected ? 'border-[#0f4c36] ring-2 ring-[#0f4c36]/20' : isToday ? 'border-[#f5c842]' : 'border-transparent'
+        }`;
+
+        cell.innerHTML = `
+          <span class="text-xs sm:text-sm font-bold leading-none">${day}</span>
+          ${dayXP > 0 ? `<span class="text-[10px] font-semibold mt-1 opacity-90">${dayXP}</span>` : ''}
+        `;
+        grid.appendChild(cell);
+      }
+
+      renderCalendarDayDetail(selectedCalDate);
+    }
+
+    function renderCalendarDayDetail(dateKey) {
+      const tr = t();
+      document.getElementById('detail-date-title').textContent = formatLongDate(dateKey);
+      const items = state.history[dateKey] || [];
+      const totalXP = items.reduce((s, item) => s + item.effort + item.bonus, 0);
+      document.getElementById('detail-total-xp').textContent = `${totalXP} XP`;
+
+      const listEl = document.getElementById('detail-task-list');
+      listEl.innerHTML = '';
+
+      if (items.length === 0) {
+        listEl.innerHTML = `<p class="text-sm text-[#64766e] py-2">${escapeHtml(tr.noTasksDay)}</p>`;
+        return;
+      }
+
+      items.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between p-3.5 rounded-xl bg-[#f4f8f5] border border-[#e3ebe6]';
+        row.innerHTML = `
+          <div>
+            <p class="text-sm font-semibold text-[#11241c]">${escapeHtml(item.title)}</p>
+            <p class="text-xs text-[#64766e]">${escapeHtml(translateType(item.type))}</p>
+          </div>
+          <div class="text-right">
+            <span class="text-sm font-bold text-[#0f4c36]">${item.effort} XP</span>
+            ${item.bonus > 0 ? `<span class="ml-1.5 px-2 py-0.5 rounded-md bg-[#f5c842] text-[#2a2100] text-[11px] font-bold">+${item.bonus}</span>` : ''}
+          </div>
+        `;
+        listEl.appendChild(row);
+      });
+    }
+
+    // XSS-Schutz
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // Initialisierung
+    window.addEventListener('DOMContentLoaded', () => {
+      applyStaticTranslations();
+      updateNewFormSlider();
+      renderHeute();
+    });
+  </script>
+</body>
+</html>
