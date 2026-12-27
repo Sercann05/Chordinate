@@ -441,31 +441,6 @@
           <span id="btn-theme-label" class="hidden md:inline text-xs sm:text-sm font-bold theme-text">Theme</span>
         </button>
 
-        <!-- Custom Sprachumschalter (Breite angepasst an oberen Button) -->
-        <div class="relative" id="lang-dropdown-wrapper">
-          <button
-            type="button"
-            id="lang-dropdown-btn"
-            onclick="toggleLangDropdown()"
-            aria-haspopup="listbox"
-            aria-expanded="false"
-            class="theme-soft border theme-text h-9 sm:h-10 px-3 rounded-2xl flex items-center justify-between gap-1.5 text-xs sm:text-sm font-bold cursor-pointer hover:opacity-90 transition min-w-[78px]"
-          >
-            <span id="lang-current-display">🇩🇪 DE</span>
-            <svg class="w-3.5 h-3.5 theme-muted shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
-            </svg>
-          </button>
-
-          <div
-            id="lang-dropdown-menu"
-            role="listbox"
-            class="hidden absolute left-0 right-0 mt-1.5 theme-card border rounded-2xl shadow-lg py-1 z-40 overflow-hidden"
-          >
-            <!-- Wird dynamisch mit exakt gleicher Breite wie der Button befüllt -->
-          </div>
-        </div>
-
         <!-- Einstellungen Button (Zahnrad) -->
         <button
           id="btn-open-settings"
@@ -607,38 +582,6 @@
               />
             </div>
 
-            <!-- Typ-Auswahl: Ziel | To-do | Aufgabe -->
-            <div class="grid grid-cols-3 theme-soft p-1 rounded-xl gap-1">
-              <button
-                type="button"
-                id="type-btn-Ziel"
-                data-type="Ziel"
-                onclick="selectNewType('Ziel')"
-                class="type-btn py-1.5 text-xs sm:text-sm font-medium rounded-lg theme-muted transition-all"
-              >
-                Ziel
-              </button>
-              <button
-                type="button"
-                id="type-btn-To-do"
-                data-type="To-do"
-                onclick="selectNewType('To-do')"
-                class="type-btn py-1.5 text-xs sm:text-sm font-medium rounded-lg theme-muted transition-all"
-              >
-                To-do
-              </button>
-              <button
-                type="button"
-                id="type-btn-Aufgabe"
-                data-type="Aufgabe"
-                onclick="selectNewType('Aufgabe')"
-                class="type-btn py-1.5 text-xs sm:text-sm font-semibold rounded-lg shadow-sm transition-all"
-                style="background-color: var(--card-bg); color: var(--text-main);"
-              >
-                Aufgabe
-              </button>
-            </div>
-
             <!-- Aufwand-Regler (0–100, Schrittweite konfigurierbar) -->
             <div>
               <div class="flex items-center justify-between mb-1.5">
@@ -684,7 +627,7 @@
 
             <!-- Minuten-Eingabe (sichtbar wenn Timer aktiv) -->
             <div id="new-timer-duration-wrap" class="hidden flex items-center justify-between gap-3 px-3.5 py-2 rounded-xl theme-soft border animate-in">
-              <label for="new-timer-minutes" class="text-xs font-semibold theme-muted">Dauer (Minuten)</label>
+              <label id="form-timer-duration-label" for="new-timer-minutes" class="text-xs font-semibold theme-muted">Dauer (Minuten)</label>
               <div class="flex items-center gap-1.5">
                 <input
                   id="new-timer-minutes"
@@ -720,12 +663,13 @@
                 aria-expanded="true"
                 id="toggle-routines-btn"
               >
-                <h3 class="text-xs font-bold uppercase tracking-wider theme-muted">Routinen</h3>
+                <h3 id="routines-heading" class="text-xs font-bold uppercase tracking-wider theme-muted">Routinen</h3>
                 <svg id="chevron-routines" class="w-3.5 h-3.5 theme-muted transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
                 </svg>
               </button>
               <button
+                id="btn-new-routine"
                 type="button"
                 onclick="toggleAddRoutineForm()"
                 class="text-[11px] font-bold px-2 py-0.5 rounded-lg theme-soft border theme-text hover:opacity-85 transition cursor-pointer"
@@ -758,6 +702,7 @@
                 />
                 <span class="text-xs font-bold theme-muted">XP</span>
                 <button
+                  id="btn-save-routine"
                   type="submit"
                   class="ml-auto px-3 py-1 rounded-lg text-xs font-bold hover:opacity-90 transition cursor-pointer"
                   style="background-color: var(--primary); color: var(--hero-text);"
@@ -986,7 +931,7 @@
   >
     <div class="theme-card border rounded-[24px] w-full max-w-md p-6 shadow-2xl modal-animate">
       <div class="flex items-center justify-between mb-4">
-        <h2 class="text-lg font-extrabold theme-text">Einstellungen</h2>
+        <h2 id="settings-modal-title" class="text-lg font-extrabold theme-text">Einstellungen</h2>
         <button type="button" onclick="closeSettingsModal()" class="p-1.5 rounded-xl theme-soft border theme-text hover:opacity-80 cursor-pointer" aria-label="Schließen">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -1007,16 +952,42 @@
       </div>
 
       <div id="settings-panel-general" class="space-y-3">
+        <!-- Sprache auswählen (ohne Flaggen) -->
+        <div class="p-3.5 rounded-2xl theme-soft border space-y-2">
+          <div>
+            <p id="settings-lang-title" class="text-sm font-bold theme-text">Sprache</p>
+            <p id="settings-lang-desc" class="text-xs theme-muted">Wähle die Anzeigesprache der App.</p>
+          </div>
+          <select
+            id="language-select"
+            onchange="setLanguage(this.value)"
+            class="w-full px-3 py-2 rounded-xl text-sm font-semibold border outline-none cursor-pointer"
+            style="background-color: var(--card-bg); color: var(--text-main); border-color: var(--border-subtle);"
+          >
+            <option value="de">Deutsch (DE)</option>
+            <option value="en">English (EN)</option>
+            <option value="es">Español (ES)</option>
+            <option value="fr">Français (FR)</option>
+            <option value="tr">Türkçe (TR)</option>
+            <option value="it">Italiano (IT)</option>
+            <option value="pt">Português (PT)</option>
+            <option value="nl">Nederlands (NL)</option>
+            <option value="pl">Polski (PL)</option>
+            <option value="pirate">Pirate English (ARRR)</option>
+            <option value="altde">Altdeutsch (DE)</option>
+          </select>
+        </div>
+
         <!-- Standard XP-Schritte -->
         <div class="p-3.5 rounded-2xl theme-soft border space-y-2.5">
           <div>
-            <p class="text-sm font-bold theme-text">Standard XP-Schritte</p>
-            <p class="text-xs theme-muted">Unter 5 wird der Regler automatisch kontinuierlich angezeigt.</p>
+            <p id="settings-xpstep-title" class="text-sm font-bold theme-text">Standard XP-Schritte</p>
+            <p id="settings-xpstep-desc" class="text-xs theme-muted">Unter 5 wird der Regler automatisch kontinuierlich angezeigt.</p>
           </div>
           <div class="grid grid-cols-4 gap-1.5">
-            <button type="button" id="xp-step-btn-5" onclick="setXPStep(5)" class="py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer">5er</button>
-            <button type="button" id="xp-step-btn-10" onclick="setXPStep(10)" class="py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer">10er</button>
-            <button type="button" id="xp-step-btn-20" onclick="setXPStep(20)" class="py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer">20er</button>
+            <button type="button" id="xp-step-btn-5" onclick="setXPStep(5)" class="py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer">5</button>
+            <button type="button" id="xp-step-btn-10" onclick="setXPStep(10)" class="py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer">10</button>
+            <button type="button" id="xp-step-btn-20" onclick="setXPStep(20)" class="py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer">20</button>
             <input
               id="xp-step-custom"
               type="number"
@@ -1033,8 +1004,8 @@
         <!-- Schriftart auswählen -->
         <div class="p-3.5 rounded-2xl theme-soft border space-y-2">
           <div>
-            <p class="text-sm font-bold theme-text">Schriftart</p>
-            <p class="text-xs theme-muted">Wähle die Typografie für die App.</p>
+            <p id="settings-font-title" class="text-sm font-bold theme-text">Schriftart</p>
+            <p id="settings-font-desc" class="text-xs theme-muted">Wähle die Typografie für die App.</p>
           </div>
           <select
             id="font-family-select"
@@ -1051,24 +1022,161 @@
         </div>
 
         <div class="p-3.5 rounded-2xl theme-soft border">
-          <p class="text-sm font-bold theme-text mb-1">Darstellung</p>
-          <p class="text-xs theme-muted">Passe Farben, Hintergrund und Akzente im Theme-Menü oben an.</p>
+          <p id="settings-appearance-title" class="text-sm font-bold theme-text mb-1">Darstellung</p>
+          <p id="settings-appearance-desc" class="text-xs theme-muted">Passe Farben, Hintergrund und Akzente im Theme-Menü oben an.</p>
         </div>
       </div>
 
       <div id="settings-panel-timer" class="hidden space-y-3">
         <div class="p-3.5 rounded-2xl theme-soft border">
-          <p class="text-sm font-bold theme-text mb-1">Countdown &amp; Überziehen</p>
-          <p class="text-xs theme-muted">Beim Erstellen einer Aufgabe kannst du einen Timer in Minuten festlegen. Bei 00:00 kannst du für Extra-XP überziehen.</p>
+          <p id="settings-timer-info-title" class="text-sm font-bold theme-text mb-1">Countdown &amp; Überziehen</p>
+          <p id="settings-timer-info-desc" class="text-xs theme-muted">Beim Erstellen einer Aufgabe kannst du einen Timer in Minuten festlegen. Bei 00:00 kannst du für Extra-XP überziehen.</p>
         </div>
       </div>
 
       <div id="settings-panel-data" class="hidden space-y-3">
+        <!-- Geräte-Sync mit E2EE -->
+        <div class="p-3.5 rounded-2xl theme-soft border space-y-3">
+          <div>
+            <p id="settings-sync-title" class="text-sm font-bold theme-text">Geräte-Sync (Verschlüsselt)</p>
+            <p id="settings-sync-desc" class="text-xs theme-muted">Deine Daten werden im Browser mit AES-256 verschlüsselt. Niemand auf dem Server kann deine Aufgaben lesen.</p>
+          </div>
+
+          <!-- Status: Noch nicht verbunden -->
+          <div id="sync-disconnected-box" class="space-y-2.5">
+            <button
+              id="btn-sync-create"
+              type="button"
+              onclick="createNewSyncCode()"
+              class="w-full py-2 rounded-xl text-xs font-bold hover:opacity-90 transition cursor-pointer"
+              style="background-color: var(--primary); color: var(--hero-text);"
+            >
+              Neuen Sync-Code erstellen
+            </button>
+
+            <div class="flex gap-1.5">
+              <input
+                id="sync-code-input"
+                type="text"
+                placeholder="SYNC-XXXX-XXXX-XXXX-XXXX"
+                class="flex-1 min-w-0 px-2.5 py-2 text-[11px] font-mono uppercase rounded-xl border outline-none"
+                style="background-color: var(--card-bg); color: var(--text-main); border-color: var(--border-subtle);"
+              />
+              <button
+                id="btn-sync-connect"
+                type="button"
+                onclick="connectWithSyncCode()"
+                class="px-3 py-2 rounded-xl text-xs font-bold theme-card border theme-text hover:opacity-85 transition cursor-pointer shrink-0"
+              >
+                Verbinden
+              </button>
+            </div>
+          </div>
+
+          <!-- Status: Verbunden -->
+          <div id="sync-connected-box" class="hidden space-y-2.5">
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border" style="background-color: var(--card-bg); border-color: var(--border-subtle);">
+              <span id="active-sync-code" class="text-[11px] font-mono font-bold theme-text truncate"></span>
+              <button
+                type="button"
+                onclick="copySyncCode()"
+                id="btn-copy-sync-code"
+                class="px-2.5 py-1 rounded-lg text-[10px] font-bold shrink-0 cursor-pointer hover:opacity-90 transition"
+                style="background-color: var(--primary); color: var(--hero-text);"
+              >
+                Kopieren
+              </button>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button
+                id="btn-sync-pull"
+                type="button"
+                onclick="manualSyncPull()"
+                class="py-1.5 rounded-xl text-xs font-bold theme-card border theme-text hover:opacity-85 transition cursor-pointer"
+              >
+                Laden (↓)
+              </button>
+              <button
+                id="btn-sync-push"
+                type="button"
+                onclick="manualSyncPush()"
+                class="py-1.5 rounded-xl text-xs font-bold theme-card border theme-text hover:opacity-85 transition cursor-pointer"
+              >
+                Speichern (↑)
+              </button>
+            </div>
+            <button
+              id="btn-sync-disconnect"
+              type="button"
+              onclick="disconnectSync()"
+              class="w-full py-1.5 rounded-xl text-[11px] font-semibold text-red-500 hover:bg-red-500/10 transition cursor-pointer"
+            >
+              Sync auf diesem Gerät trennen
+            </button>
+          </div>
+
+          <p id="sync-feedback-msg" class="hidden text-[11px] font-medium"></p>
+        </div>
+
         <div class="p-3.5 rounded-2xl theme-soft border">
-          <p class="text-sm font-bold theme-text mb-1">Lokaler Speicher</p>
-          <p class="text-xs theme-muted">Deine Aufgaben und dein XP-Verlauf werden privat im Browser (localStorage) gespeichert.</p>
+          <p id="settings-local-title" class="text-sm font-bold theme-text mb-1">Lokaler Speicher</p>
+          <p id="settings-local-desc" class="text-xs theme-muted">Deine Aufgaben und dein XP-Verlauf werden immer zusätzlich lokal im Browser (localStorage) gespeichert.</p>
+        </div>
+
+        <!-- Kurze Datenschutzerklärung -->
+        <div class="p-3.5 rounded-2xl theme-soft border flex items-center justify-between gap-3">
+          <div>
+            <p id="settings-privacy-title" class="text-sm font-bold theme-text">Datenschutz</p>
+            <p id="settings-privacy-desc" class="text-xs theme-muted">Infos zu GitHub Pages, Supabase &amp; E2EE.</p>
+          </div>
+          <button
+            id="btn-settings-privacy-view"
+            type="button"
+            onclick="openPrivacyModal()"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold theme-card border theme-text hover:opacity-85 transition cursor-pointer shrink-0"
+          >
+            Ansehen
+          </button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- DATENSCHUTZ MODAL                                            -->
+  <!-- ============================================================ -->
+  <div
+    id="privacy-modal"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="privacy-modal-title"
+    onclick="if (event.target === this) closePrivacyModal();"
+  >
+    <div class="theme-card border rounded-[24px] w-full max-w-md p-6 shadow-2xl modal-animate">
+      <div class="flex items-center justify-between mb-4">
+        <h2 id="privacy-modal-title" class="text-lg font-extrabold theme-text">Datenschutzerklärung</h2>
+        <button type="button" onclick="closePrivacyModal()" class="p-1.5 rounded-xl theme-soft border theme-text hover:opacity-80 cursor-pointer" aria-label="Schließen">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="space-y-3 text-xs sm:text-sm theme-muted leading-relaxed">
+        <p id="privacy-p1"><strong class="theme-text">Hosting (GitHub Pages):</strong> Diese App wird bei GitHub Pages gehostet. Beim Aufrufen der Seite verarbeitet GitHub aus technischen Gründen kurzzeitig deine IP-Adresse in Server-Logs.</p>
+        <p id="privacy-p2"><strong class="theme-text">Lokale Speicherung:</strong> Deine Aufgaben, Routinen, Einstellungen und dein XP-Verlauf werden lokal im <code class="font-mono text-[11px]">localStorage</code> deines Browsers gespeichert. Das ist technisch notwendig – es gibt kein Tracking, keine Werbe-Cookies und keine Analysen.</p>
+        <p id="privacy-p3"><strong class="theme-text">Freunde- &amp; Geräte-Sync (Supabase):</strong> Wenn du den optionalen Freunde-Vergleich oder den Geräte-Sync nutzt, werden Daten an Supabase übermittelt. Beim Freunde-Vergleich werden ausschließlich dein Anzeigename und dein täglicher XP-Wert geteilt.</p>
+        <p id="privacy-p4"><strong class="theme-text">Ende-zu-Ende-Verschlüsselung (E2EE):</strong> Beim Geräte-Sync werden alle Aufgabeninhalte bereits in deinem Browser mit AES-256 verschlüsselt, bevor sie hochgeladen werden. Weder der Betreiber dieser Seite noch Supabase können deine Inhalte lesen.</p>
+      </div>
+      <button
+        id="privacy-close-btn"
+        type="button"
+        onclick="closePrivacyModal()"
+        class="mt-5 w-full py-2.5 rounded-xl text-sm font-bold hover:opacity-90 transition cursor-pointer"
+        style="background-color: var(--primary); color: var(--hero-text);"
+      >
+        Verstanden
+      </button>
     </div>
   </div>
 
@@ -1297,6 +1405,7 @@
     const HERO_MINIMIZED_STORAGE_KEY = 'chordinate_hero_minimized_v1';
     const FONT_STORAGE_KEY = 'chordinate_font_v1';
     const BG_IMAGE_STORAGE_KEY = 'chordinate_bg_image_v1';
+    const SYNC_CODE_STORAGE_KEY = 'chordinate_sync_code_v1';
 
     const FONT_MAP = {
       inter: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
@@ -1466,10 +1575,201 @@
 
     // Supabase Live-Sync (feste Konfiguration)
     const SUPABASE_URL = 'https://sxyrfhxabygynsuxmumk.supabase.co';
-    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN4eXJmaHhhYnlneW5zdXhtdW1rIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzMjE2OTAsImV4cCI6MjExMzg5NzY5MH0.iRwETelFKCHVfDX2K-_tcfJYjMdW7cYz0f7Cc4xOBj4';
+    const SUPABASE_ANON_KEY = 'sb_publishable_kmwxIXwZEj5ndPMtqrqbqg_5pw0eXEb';
     const supabaseClient = (window.supabase && SUPABASE_URL && SUPABASE_ANON_KEY)
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
+
+    // ============================================================
+    // GERÄTE-SYNC MIT ENDE-ZU-ENDE-VERSCHLÜSSELUNG (AES-256-GCM)
+    // ============================================================
+    let activeSyncCode = localStorage.getItem(SYNC_CODE_STORAGE_KEY) || '';
+    let autoSyncTimer = null;
+
+    function generateSyncCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      const arr = new Uint8Array(16);
+      crypto.getRandomValues(arr);
+      const parts = [];
+      for (let i = 0; i < 4; i++) {
+        let seg = '';
+        for (let j = 0; j < 4; j++) {
+          seg += chars[arr[i * 4 + j] % chars.length];
+        }
+        parts.push(seg);
+      }
+      return `SYNC-${parts.join('-')}`;
+    }
+
+    async function sha256Hex(str) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function deriveAesKey(syncCode) {
+      const rawHash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(syncCode + '_chordinate_e2ee_v1'));
+      return crypto.subtle.importKey('raw', rawHash, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+    }
+
+    async function encryptPayload(syncCode, dataObj) {
+      const key = await deriveAesKey(syncCode);
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const encoded = new TextEncoder().encode(JSON.stringify(dataObj));
+      const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, encoded);
+      const combined = new Uint8Array(iv.length + cipher.byteLength);
+      combined.set(iv, 0);
+      combined.set(new Uint8Array(cipher), iv.length);
+      let binary = '';
+      combined.forEach(b => binary += String.fromCharCode(b));
+      return btoa(binary);
+    }
+
+    async function decryptPayload(syncCode, base64Str) {
+      const key = await deriveAesKey(syncCode);
+      const binary = atob(base64Str);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      const iv = bytes.slice(0, 12);
+      const cipher = bytes.slice(12);
+      const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, cipher);
+      return JSON.parse(new TextDecoder().decode(plainBuf));
+    }
+
+    function showSyncFeedback(msg, isError = false) {
+      const el = document.getElementById('sync-feedback-msg');
+      if (!el) return;
+      el.textContent = msg;
+      el.className = `text-[11px] font-medium ${isError ? 'text-red-500' : 'text-emerald-600'}`;
+    }
+
+    function updateSyncUI() {
+      const discBox = document.getElementById('sync-disconnected-box');
+      const connBox = document.getElementById('sync-connected-box');
+      const codeEl = document.getElementById('active-sync-code');
+      if (!discBox || !connBox) return;
+      if (activeSyncCode) {
+        discBox.classList.add('hidden');
+        connBox.classList.remove('hidden');
+        if (codeEl) codeEl.textContent = activeSyncCode;
+      } else {
+        discBox.classList.remove('hidden');
+        connBox.classList.add('hidden');
+      }
+    }
+
+    async function pushSyncData(silent = false) {
+      if (!activeSyncCode || !supabaseClient) return;
+      try {
+        const syncId = await sha256Hex(activeSyncCode);
+        const encryptedPayload = await encryptPayload(activeSyncCode, state);
+        const { error } = await supabaseClient.from('user_sync').upsert({
+          sync_id: syncId,
+          encrypted_payload: encryptedPayload,
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'sync_id' });
+        if (error) {
+          if (!silent) showSyncFeedback(`Fehler beim Speichern: ${error.message}`, true);
+        } else if (!silent) {
+          showSyncFeedback('Erfolgreich verschlüsselt gespeichert!', false);
+        }
+      } catch (e) {
+        if (!silent) showSyncFeedback(`Sync-Fehler: ${e.message || e}`, true);
+      }
+    }
+
+    async function pullSyncData(codeOverride = null) {
+      const code = (codeOverride || activeSyncCode || '').trim().toUpperCase();
+      if (!code || !supabaseClient) return false;
+      try {
+        const syncId = await sha256Hex(code);
+        const { data, error } = await supabaseClient
+          .from('user_sync')
+          .select('encrypted_payload')
+          .eq('sync_id', syncId)
+          .maybeSingle();
+
+        if (error) {
+          showSyncFeedback(`Fehler beim Laden: ${error.message}`, true);
+          return false;
+        }
+        if (!data || !data.encrypted_payload) {
+          showSyncFeedback('Kein Backup für diesen Code gefunden.', true);
+          return false;
+        }
+        const decrypted = await decryptPayload(code, data.encrypted_payload);
+        if (decrypted && typeof decrypted === 'object' && Array.isArray(decrypted.tasks)) {
+          state = decrypted;
+          ensureRoutines();
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+          renderRoutines();
+          if (currentView === 'heute') renderHeute();
+          else renderCalendar();
+          showSyncFeedback('Daten erfolgreich geladen & entschlüsselt!', false);
+          return true;
+        }
+        showSyncFeedback('Daten konnten nicht gelesen werden.', true);
+        return false;
+      } catch (e) {
+        showSyncFeedback(`Entschlüsselung fehlgeschlagen: ${e.message || e}`, true);
+        return false;
+      }
+    }
+
+    async function createNewSyncCode() {
+      if (!supabaseClient) {
+        showSyncFeedback('Supabase ist nicht verbunden.', true);
+        return;
+      }
+      activeSyncCode = generateSyncCode();
+      try { localStorage.setItem(SYNC_CODE_STORAGE_KEY, activeSyncCode); } catch (e) {}
+      updateSyncUI();
+      await pushSyncData(false);
+    }
+
+    async function connectWithSyncCode() {
+      const input = document.getElementById('sync-code-input');
+      const code = (input ? input.value : '').trim().toUpperCase();
+      if (!/^SYNC-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)) {
+        showSyncFeedback('Bitte gültigen Code eingeben (SYNC-XXXX-XXXX-XXXX-XXXX).', true);
+        return;
+      }
+      const ok = await pullSyncData(code);
+      if (ok) {
+        activeSyncCode = code;
+        try { localStorage.setItem(SYNC_CODE_STORAGE_KEY, activeSyncCode); } catch (e) {}
+        if (input) input.value = '';
+        updateSyncUI();
+      }
+    }
+
+    function disconnectSync() {
+      activeSyncCode = '';
+      try { localStorage.removeItem(SYNC_CODE_STORAGE_KEY); } catch (e) {}
+      updateSyncUI();
+      showSyncFeedback('Sync auf diesem Gerät getrennt.', false);
+    }
+
+    function copySyncCode() {
+      if (!activeSyncCode) return;
+      const btn = document.getElementById('btn-copy-sync-code');
+      const fallbackCopy = () => {
+        const ta = document.createElement('textarea');
+        ta.value = activeSyncCode; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(activeSyncCode).catch(fallbackCopy);
+      else fallbackCopy();
+      if (btn) { btn.textContent = 'Kopiert!'; setTimeout(() => { btn.textContent = 'Kopieren'; }, 1400); }
+    }
+
+    function manualSyncPush() { pushSyncData(false); }
+    function manualSyncPull() { pullSyncData(); }
+
+    function scheduleAutoSync() {
+      if (!activeSyncCode || !supabaseClient) return;
+      if (autoSyncTimer) clearTimeout(autoSyncTimer);
+      autoSyncTimer = setTimeout(() => pushSyncData(true), 1500);
+    }
 
     // Sprach-Optionen für das Custom Dropdown
     const LANG_OPTIONS = [
@@ -1601,11 +1901,20 @@
       const customInput = document.getElementById('xp-step-custom');
       if (customInput) customInput.value = ![5, 10, 20].includes(appSettings.xpStep) ? appSettings.xpStep : '';
       renderXPStepButtons();
+      updateSyncUI();
       document.getElementById('settings-modal').classList.remove('hidden');
     }
 
     function closeSettingsModal() {
       document.getElementById('settings-modal').classList.add('hidden');
+    }
+
+    function openPrivacyModal() {
+      document.getElementById('privacy-modal').classList.remove('hidden');
+    }
+
+    function closePrivacyModal() {
+      document.getElementById('privacy-modal').classList.add('hidden');
     }
 
     function switchSettingsTab(tab) {
@@ -1746,7 +2055,44 @@
         friendsTabAdd: 'Hinzufügen',
         friendsRefreshed: 'Fertig!',
         weekSummary: (xp, streak) => `Diese Woche: ${xp} XP · ${streak} ${streak === 1 ? 'Tag' : 'Tage'} Streak`,
-        streakLabel: (n) => `${n} ${n === 1 ? 'Tag' : 'Tage'} Streak`
+        streakLabel: (n) => `${n} ${n === 1 ? 'Tag' : 'Tage'} Streak`,
+        settingsTitle: 'Einstellungen',
+        settingsTabGeneral: 'Allgemein',
+        settingsTabTimer: 'Timer',
+        settingsTabData: 'Daten & Info',
+        settingsLangTitle: 'Sprache',
+        settingsLangDesc: 'Wähle die Anzeigesprache der App.',
+        settingsXpStepTitle: 'Standard XP-Schritte',
+        settingsXpStepDesc: 'Unter 5 wird der Regler automatisch kontinuierlich angezeigt.',
+        settingsFontTitle: 'Schriftart',
+        settingsFontDesc: 'Wähle die Typografie für die App.',
+        settingsAppearanceTitle: 'Darstellung',
+        settingsAppearanceDesc: 'Passe Farben, Hintergrund und Akzente im Theme-Menü oben an.',
+        settingsTimerInfoTitle: 'Countdown & Überziehen',
+        settingsTimerInfoDesc: 'Beim Erstellen einer Aufgabe kannst du einen Timer in Minuten festlegen. Bei 00:00 kannst du für Extra-XP überziehen.',
+        settingsSyncTitle: 'Geräte-Sync (Verschlüsselt)',
+        settingsSyncDesc: 'Deine Daten werden im Browser mit AES-256 verschlüsselt. Niemand auf dem Server kann deine Aufgaben lesen.',
+        syncCreateBtn: 'Neuen Sync-Code erstellen',
+        syncConnectBtn: 'Verbinden',
+        syncPullBtn: 'Laden (↓)',
+        syncPushBtn: 'Speichern (↑)',
+        syncDisconnectBtn: 'Sync auf diesem Gerät trennen',
+        settingsLocalTitle: 'Lokaler Speicher',
+        settingsLocalDesc: 'Deine Aufgaben und dein XP-Verlauf werden immer zusätzlich lokal im Browser (localStorage) gespeichert.',
+        settingsPrivacyTitle: 'Datenschutz',
+        settingsPrivacyDesc: 'Infos zu GitHub Pages, Supabase & E2EE.',
+        settingsPrivacyViewBtn: 'Ansehen',
+        timerDurationLabel: 'Dauer (Minuten)',
+        routinesHeading: 'Routinen',
+        newRoutineBtn: '+ Neu',
+        saveRoutineBtn: 'Speichern',
+        xpStepCustomPlaceholder: 'Eigen',
+        privacyModalTitle: 'Datenschutzerklärung',
+        privacyP1: '<strong class="theme-text">Hosting (GitHub Pages):</strong> Diese App wird bei GitHub Pages gehostet. Beim Aufrufen der Seite verarbeitet GitHub aus technischen Gründen kurzzeitig deine IP-Adresse in Server-Logs.',
+        privacyP2: '<strong class="theme-text">Lokale Speicherung:</strong> Deine Aufgaben, Routinen, Einstellungen und dein XP-Verlauf werden lokal im <code class="font-mono text-[11px]">localStorage</code> deines Browsers gespeichert. Das ist technisch notwendig – es gibt kein Tracking, keine Werbe-Cookies und keine Analysen.',
+        privacyP3: '<strong class="theme-text">Freunde- &amp; Geräte-Sync (Supabase):</strong> Wenn du den optionalen Freunde-Vergleich oder den Geräte-Sync nutzt, werden Daten an Supabase übermittelt. Beim Freunde-Vergleich werden ausschließlich dein Anzeigename und dein täglicher XP-Wert geteilt.',
+        privacyP4: '<strong class="theme-text">Ende-zu-Ende-Verschlüsselung (E2EE):</strong> Beim Geräte-Sync werden alle Aufgabeninhalte bereits in deinem Browser mit AES-256 verschlüsselt, bevor sie hochgeladen werden. Weder der Betreiber dieser Seite noch Supabase können deine Inhalte lesen.',
+        privacyCloseBtn: 'Verstanden'
       },
       en: {
         locale: 'en-US',
@@ -1815,7 +2161,44 @@
         friendsTabAdd: 'Add',
         friendsRefreshed: 'Updated!',
         weekSummary: (xp, streak) => `This week: ${xp} XP · ${streak}-day streak`,
-        streakLabel: (n) => `${n}-day streak`
+        streakLabel: (n) => `${n}-day streak`,
+        settingsTitle: 'Settings',
+        settingsTabGeneral: 'General',
+        settingsTabTimer: 'Timer',
+        settingsTabData: 'Data & Info',
+        settingsLangTitle: 'Language',
+        settingsLangDesc: 'Choose the display language of the app.',
+        settingsXpStepTitle: 'Default XP steps',
+        settingsXpStepDesc: 'Below 5, the slider switches to a smooth continuous bar.',
+        settingsFontTitle: 'Font',
+        settingsFontDesc: 'Choose the typography for the app.',
+        settingsAppearanceTitle: 'Appearance',
+        settingsAppearanceDesc: 'Customize colors, background, and accents in the Theme menu above.',
+        settingsTimerInfoTitle: 'Countdown & Overtime',
+        settingsTimerInfoDesc: 'When creating a task, you can set a timer in minutes. At 00:00, you can continue in overtime for extra XP.',
+        settingsSyncTitle: 'Device Sync (Encrypted)',
+        settingsSyncDesc: 'Your data is encrypted in the browser with AES-256. Nobody on the server can read your tasks.',
+        syncCreateBtn: 'Create new sync code',
+        syncConnectBtn: 'Connect',
+        syncPullBtn: 'Load (↓)',
+        syncPushBtn: 'Save (↑)',
+        syncDisconnectBtn: 'Disconnect sync on this device',
+        settingsLocalTitle: 'Local Storage',
+        settingsLocalDesc: 'Your tasks and XP history are always additionally saved locally in your browser (localStorage).',
+        settingsPrivacyTitle: 'Privacy',
+        settingsPrivacyDesc: 'Info about GitHub Pages, Supabase & E2EE.',
+        settingsPrivacyViewBtn: 'View',
+        timerDurationLabel: 'Duration (minutes)',
+        routinesHeading: 'Routines',
+        newRoutineBtn: '+ New',
+        saveRoutineBtn: 'Save',
+        xpStepCustomPlaceholder: 'Custom',
+        privacyModalTitle: 'Privacy Policy',
+        privacyP1: '<strong class="theme-text">Hosting (GitHub Pages):</strong> This app is hosted on GitHub Pages. When you visit the page, GitHub temporarily processes your IP address in server logs for technical reasons.',
+        privacyP2: '<strong class="theme-text">Local Storage:</strong> Your tasks, routines, settings, and XP history are stored locally in your browser’s <code class="font-mono text-[11px]">localStorage</code>. This is technically necessary—there is no tracking, no ad cookies, and no analytics.',
+        privacyP3: '<strong class="theme-text">Friends &amp; Device Sync (Supabase):</strong> If you use the optional Friends comparison or Device Sync, data is transmitted to Supabase. For the Friends comparison, only your display name and daily XP are shared.',
+        privacyP4: '<strong class="theme-text">End-to-End Encryption (E2EE):</strong> For Device Sync, all task contents are encrypted in your browser with AES-256 before being uploaded. Neither the site operator nor Supabase can read your contents.',
+        privacyCloseBtn: 'Got it'
       },
       es: {
         locale: 'es-ES',
@@ -1884,7 +2267,44 @@
         friendsTabAdd: 'Añadir',
         friendsRefreshed: '¡Listo!',
         weekSummary: (xp, streak) => `Esta semana: ${xp} XP · Racha de ${streak} días`,
-        streakLabel: (n) => `Racha de ${n} días`
+        streakLabel: (n) => `Racha de ${n} días`,
+        settingsTitle: 'Ajustes',
+        settingsTabGeneral: 'General',
+        settingsTabTimer: 'Temporizador',
+        settingsTabData: 'Datos e Info',
+        settingsLangTitle: 'Idioma',
+        settingsLangDesc: 'Elige el idioma de la aplicación.',
+        settingsXpStepTitle: 'Pasos de XP predeterminados',
+        settingsXpStepDesc: 'Por debajo de 5, el control deslizante se vuelve continuo.',
+        settingsFontTitle: 'Fuente',
+        settingsFontDesc: 'Elige la tipografía de la aplicación.',
+        settingsAppearanceTitle: 'Apariencia',
+        settingsAppearanceDesc: 'Personaliza colores, fondo y acentos en el menú Tema.',
+        settingsTimerInfoTitle: 'Cuenta atrás y tiempo extra',
+        settingsTimerInfoDesc: 'Al crear una tarea puedes fijar un temporizador en minutos. Al llegar a 00:00 puedes seguir para ganar XP extra.',
+        settingsSyncTitle: 'Sincronización (Cifrada)',
+        settingsSyncDesc: 'Tus datos se cifran en el navegador con AES-256. Nadie en el servidor puede leer tus tareas.',
+        syncCreateBtn: 'Crear nuevo código',
+        syncConnectBtn: 'Conectar',
+        syncPullBtn: 'Cargar (↓)',
+        syncPushBtn: 'Guardar (↑)',
+        syncDisconnectBtn: 'Desconectar en este dispositivo',
+        settingsLocalTitle: 'Almacenamiento local',
+        settingsLocalDesc: 'Tus tareas y tu historial de XP se guardan siempre localmente en el navegador (localStorage).',
+        settingsPrivacyTitle: 'Privacidad',
+        settingsPrivacyDesc: 'Info sobre GitHub Pages, Supabase y E2EE.',
+        settingsPrivacyViewBtn: 'Ver',
+        timerDurationLabel: 'Duración (minutos)',
+        routinesHeading: 'Rutinas',
+        newRoutineBtn: '+ Nueva',
+        saveRoutineBtn: 'Guardar',
+        xpStepCustomPlaceholder: 'Propia',
+        privacyModalTitle: 'Política de privacidad',
+        privacyP1: '<strong class="theme-text">Alojamiento (GitHub Pages):</strong> Esta aplicación se aloja en GitHub Pages. Al visitar la página, GitHub procesa temporalmente tu dirección IP por motivos técnicos.',
+        privacyP2: '<strong class="theme-text">Almacenamiento local:</strong> Tus tareas, rutinas, ajustes e historial de XP se guardan localmente en el <code class="font-mono text-[11px]">localStorage</code> de tu navegador. No hay rastreo ni cookies publicitarias.',
+        privacyP3: '<strong class="theme-text">Amigos y sincronización (Supabase):</strong> Si usas las funciones opcionales, los datos se envían a Supabase. En la comparativa de amigos solo se comparte tu nombre y tu XP diario.',
+        privacyP4: '<strong class="theme-text">Cifrado de extremo a extremo (E2EE):</strong> En la sincronización de dispositivos, todo se cifra en tu navegador con AES-256 antes de subirse. Nadie puede leer tus tareas.',
+        privacyCloseBtn: 'Entendido'
       },
       fr: {
         locale: 'fr-FR',
@@ -1953,7 +2373,44 @@
         friendsTabAdd: 'Ajouter',
         friendsRefreshed: 'À jour !',
         weekSummary: (xp, streak) => `Cette semaine : ${xp} XP · Série de ${streak} j`,
-        streakLabel: (n) => `Série de ${n} j`
+        streakLabel: (n) => `Série de ${n} j`,
+        settingsTitle: 'Paramètres',
+        settingsTabGeneral: 'Général',
+        settingsTabTimer: 'Minuteur',
+        settingsTabData: 'Données & Infos',
+        settingsLangTitle: 'Langue',
+        settingsLangDesc: "Choisis la langue d'affichage de l'application.",
+        settingsXpStepTitle: 'Paliers XP par défaut',
+        settingsXpStepDesc: 'En dessous de 5, le curseur devient continu.',
+        settingsFontTitle: 'Police',
+        settingsFontDesc: "Choisis la typographie de l'application.",
+        settingsAppearanceTitle: 'Apparence',
+        settingsAppearanceDesc: 'Personnalise les couleurs et le fond dans le menu Thème.',
+        settingsTimerInfoTitle: 'Compte à rebours & prolongation',
+        settingsTimerInfoDesc: 'Définis un minuteur en minutes lors de la création. À 00:00, tu peux prolonger pour des XP bonus.',
+        settingsSyncTitle: 'Synchro appareils (Chiffrée)',
+        settingsSyncDesc: 'Tes données sont chiffrées en AES-256 dans le navigateur. Personne ne peut lire tes tâches.',
+        syncCreateBtn: 'Créer un code de synchro',
+        syncConnectBtn: 'Connecter',
+        syncPullBtn: 'Charger (↓)',
+        syncPushBtn: 'Enregistrer (↑)',
+        syncDisconnectBtn: 'Déconnecter sur cet appareil',
+        settingsLocalTitle: 'Stockage local',
+        settingsLocalDesc: 'Tes tâches et ton historique XP sont toujours sauvegardés localement (localStorage).',
+        settingsPrivacyTitle: 'Confidentialité',
+        settingsPrivacyDesc: 'Infos sur GitHub Pages, Supabase & E2EE.',
+        settingsPrivacyViewBtn: 'Voir',
+        timerDurationLabel: 'Durée (minutes)',
+        routinesHeading: 'Routines',
+        newRoutineBtn: '+ Nouvelle',
+        saveRoutineBtn: 'Enregistrer',
+        xpStepCustomPlaceholder: 'Perso',
+        privacyModalTitle: 'Confidentialité',
+        privacyP1: '<strong class="theme-text">Hébergement (GitHub Pages) :</strong> Cette application est hébergée sur GitHub Pages. GitHub traite temporairement ton adresse IP pour des raisons techniques.',
+        privacyP2: '<strong class="theme-text">Stockage local :</strong> Tes tâches, routines et XP sont enregistrés localement dans le <code class="font-mono text-[11px]">localStorage</code> de ton navigateur. Aucun suivi ni cookie publicitaire.',
+        privacyP3: '<strong class="theme-text">Amis &amp; Synchro (Supabase) :</strong> Si tu utilises la synchro optionnelle, les données passent par Supabase. Seuls ton pseudo et tes XP du jour sont partagés avec tes amis.',
+        privacyP4: '<strong class="theme-text">Chiffrement de bout en bout (E2EE) :</strong> Pour la synchro d’appareils, tout est chiffré en AES-256 dans ton navigateur. Personne ne peut lire tes tâches.',
+        privacyCloseBtn: 'Compris'
       },
       tr: {
         locale: 'tr-TR',
@@ -2022,7 +2479,256 @@
         friendsTabAdd: 'Ekle',
         friendsRefreshed: 'Güncel!',
         weekSummary: (xp, streak) => `Bu hafta: ${xp} XP · ${streak} gün seri`,
-        streakLabel: (n) => `${n} gün seri`
+        streakLabel: (n) => `${n} gün seri`,
+        settingsTitle: 'Ayarlar',
+        settingsTabGeneral: 'Genel',
+        settingsTabTimer: 'Zamanlayıcı',
+        settingsTabData: 'Veri ve Bilgi',
+        settingsLangTitle: 'Dil',
+        settingsLangDesc: 'Uygulamanın görüntüleme dilini seç.',
+        settingsXpStepTitle: 'Varsayılan XP adımları',
+        settingsXpStepDesc: '5’in altında kaydırıcı otomatik olarak sürekli görünür.',
+        settingsFontTitle: 'Yazı tipi',
+        settingsFontDesc: 'Uygulama yazı tipini seç.',
+        settingsAppearanceTitle: 'Görünüm',
+        settingsAppearanceDesc: 'Renkleri ve arka planı Tema menüsünden özelleştir.',
+        settingsTimerInfoTitle: 'Geri sayım ve uzatma',
+        settingsTimerInfoDesc: 'Görev oluştururken dakika olarak zamanlayıcı ayarlayabilir, 00:00’da ekstra XP için uzatabilirsin.',
+        settingsSyncTitle: 'Cihaz Eşitleme (Şifreli)',
+        settingsSyncDesc: 'Verilerin tarayıcıda AES-256 ile şifrelenir. Sunucudaki kimse görevlerini okuyamaz.',
+        syncCreateBtn: 'Yeni eşitleme kodu oluştur',
+        syncConnectBtn: 'Bağlan',
+        syncPullBtn: 'Yükle (↓)',
+        syncPushBtn: 'Kaydet (↑)',
+        syncDisconnectBtn: 'Bu cihazda eşitlemeyi kes',
+        settingsLocalTitle: 'Yerel Depolama',
+        settingsLocalDesc: 'Görevlerin ve XP geçmişin her zaman tarayıcıda yerel olarak saklanır (localStorage).',
+        settingsPrivacyTitle: 'Gizlilik',
+        settingsPrivacyDesc: 'GitHub Pages, Supabase ve E2EE hakkında bilgi.',
+        settingsPrivacyViewBtn: 'Görüntüle',
+        timerDurationLabel: 'Süre (dakika)',
+        routinesHeading: 'Rutinler',
+        newRoutineBtn: '+ Yeni',
+        saveRoutineBtn: 'Kaydet',
+        xpStepCustomPlaceholder: 'Özel',
+        privacyModalTitle: 'Gizlilik Politikası',
+        privacyP1: '<strong class="theme-text">Barındırma (GitHub Pages):</strong> Bu uygulama GitHub Pages üzerinde barındırılır. Teknik nedenlerle IP adresin sunucu kayıtlarında kısa süreli işlenebilir.',
+        privacyP2: '<strong class="theme-text">Yerel Depolama:</strong> Görevlerin, rutinlerin ve XP geçmişin tarayıcının <code class="font-mono text-[11px]">localStorage</code> alanında saklanır. Takip veya reklam çerezi yoktur.',
+        privacyP3: '<strong class="theme-text">Arkadaşlar ve Eşitleme (Supabase):</strong> İsteğe bağlı eşitleme özelliklerini kullanırsan veriler Supabase’e gönderilir. Arkadaş karşılaştırmasında yalnızca adın ve günlük XP paylaşılır.',
+        privacyP4: '<strong class="theme-text">Uçtan Uca Şifreleme (E2EE):</strong> Cihaz eşitlemede tüm görev içerikleri yüklenmeden önce tarayıcıda AES-256 ile şifrelenir. Kimse görevlerini okuyamaz.',
+        privacyCloseBtn: 'Anladım'
+      },
+      pirate: {
+        locale: 'en-US',
+        pageTitle: 'Chordinate – Plunder & Plans, Yarr!',
+        tabToday: 'On Deck',
+        tabCalendar: "Cap'n's Log",
+        legendEffort: 'Toil',
+        legendBonus: 'Doubloons',
+        legendCommitted: 'Sworn',
+        subtitleRemaining: (xp) => `Yarr! ${xp} XP of booty still waitin' if ye finish what ye swore, matey!`,
+        subtitleAllDone: "Shiver me timbers! Ye plundered every last task today, arr!",
+        subtitleDefault: 'Swear to tasks today to grab yerself some shiny bonus doubloons, matey.',
+        formHeading: "What's on the horizon, matey?",
+        formPlaceholder: 'e.g. Swab the poop deck',
+        types: { Ziel: 'Treasure', 'To-do': 'Orders', Aufgabe: 'Toil' },
+        effortLabel: 'Toil',
+        commitForToday: 'Swear fer today',
+        timerForTask: 'With hourglass',
+        onLabel: 'Aye',
+        offLabel: 'Nay',
+        addButton: 'Log it, arr!',
+        headingCommitted: 'Sworn fer today',
+        emptyCommitted: "No oaths sworn yet, landlubber! Pick some plunder below, yarr.",
+        headingBacklog: 'Other sea duties',
+        emptyBacklog: 'Calm seas! No open orders left.',
+        headingCompleted: 'Plundered today',
+        commitBtn: 'Swear',
+        uncommitBtn: 'Later',
+        bonusLabel: 'Booty',
+        reopenTitle: 'Back to work',
+        deleteTitle: 'Walk the plank',
+        completeAria: (title) => `Plunder ${title}`,
+        prevMonth: 'Last moon',
+        nextMonth: 'Next moon',
+        noTasksDay: 'The ship stayed anchored on this day, matey.',
+        weekdays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+        themeBtn: 'Colors',
+        themeTitle: 'Paint the ship',
+        themePresets: 'Fleet colors',
+        themeCustom: 'Custom paint',
+        themePrimary: 'Hull color',
+        themeSecondary: 'Gold / Booty',
+        themeBg: 'Deck background',
+        themeReset: 'Reset',
+        themeClose: 'Batten down',
+        friendsBtn: 'Crew',
+        friendsTitle: 'Yer Crew',
+        friendsMyCode: 'Yer signal code',
+        friendsCopy: 'Copy',
+        friendsCopied: 'Aye, copied!',
+        friendsMyName: 'Yer pirate name',
+        friendsNamePlaceholder: "e.g. Cap'n Blackbeard",
+        friendsAddLabel: 'Recruit a matey',
+        friendsListHeading: "Today's plunder hunt",
+        friendsRefresh: "Crow's nest",
+        friendsEmpty: 'No scallywags aboard yet! Recruit a matey above, yarr!',
+        friendsYou: "Cap'n",
+        friendsSyncLive: 'Live',
+        friendsSyncLocal: 'Logbook',
+        friendsPrivacy: "Only yer daily XP & pirate name fly across the signal—never yer secret maps, matey.",
+        friendsInvalidCode: 'That be no valid signal code (e.g. CHORD-1A2B), yarr.',
+        friendsAlreadyAdded: 'That matey is already aboard!',
+        friendsSelfCode: "That's yer own code, ye scallywag!",
+        friendsRemove: 'Maroon',
+        friendsTabCompare: 'Booty',
+        friendsTabAdd: 'Recruit',
+        friendsRefreshed: 'Aye, updated!',
+        weekSummary: (xp, streak) => `This week: ${xp} XP · ${streak}-day voyage, yarr!`,
+        streakLabel: (n) => `${n}-day voyage`,
+        settingsTitle: "Cap'n's Quarters",
+        settingsTabGeneral: 'General',
+        settingsTabTimer: 'Hourglass',
+        settingsTabData: 'Loot & Info',
+        settingsLangTitle: 'Tongue',
+        settingsLangDesc: 'How shall the crew speak, matey?',
+        settingsXpStepTitle: 'Default XP steps',
+        settingsXpStepDesc: 'Below 5, the slider turns smooth as calm waters.',
+        settingsFontTitle: 'Quill & Script',
+        settingsFontDesc: "Pick the writin' style fer yer logbook.",
+        settingsAppearanceTitle: 'Ship Look',
+        settingsAppearanceDesc: 'Paint yer hull & sails in the Colors menu above.',
+        settingsTimerInfoTitle: 'Hourglass & Overtime',
+        settingsTimerInfoDesc: "Set an hourglass in minutes. At 00:00, keep goin' fer extra doubloons, arr!",
+        settingsSyncTitle: 'Message-in-a-Bottle Sync (E2EE)',
+        settingsSyncDesc: 'Yer treasure maps are locked with AES-256 right in yer browser. No bilge rat can read them!',
+        syncCreateBtn: 'Forge new secret code',
+        syncConnectBtn: 'Link up',
+        syncPullBtn: 'Hoist (↓)',
+        syncPushBtn: 'Bury (↑)',
+        syncDisconnectBtn: 'Cut the rope on this device',
+        settingsLocalTitle: 'Local Logbook',
+        settingsLocalDesc: 'Everything stays safe inside yer own browser (localStorage), aye.',
+        settingsPrivacyTitle: 'Privacy',
+        settingsPrivacyDesc: 'Rules on GitHub Pages, Supabase & E2EE.',
+        settingsPrivacyViewBtn: 'Read',
+        timerDurationLabel: 'Time (minutes)',
+        routinesHeading: 'Ship Duties',
+        newRoutineBtn: '+ New',
+        saveRoutineBtn: 'Log it',
+        xpStepCustomPlaceholder: 'Custom',
+        privacyModalTitle: "Pirate's Privacy Code",
+        privacyP1: '<strong class="theme-text">Harbor (GitHub Pages):</strong> This vessel docks at GitHub Pages. GitHub briefly sees yer IP address in the harbor logs fer technical reasons.',
+        privacyP2: '<strong class="theme-text">Local Logbook:</strong> Yer plans, duties & XP stay right inside yer browser’s <code class="font-mono text-[11px]">localStorage</code>. No spies, no ad-cookies, arr!',
+        privacyP3: '<strong class="theme-text">Crew Signal (Supabase):</strong> If ye use the optional Crew hunt or Bottle Sync, data sails through Supabase. Only yer pirate name & daily XP are shared with yer crew.',
+        privacyP4: '<strong class="theme-text">Secret Cipher (E2EE):</strong> Device Sync locks every task with AES-256 before it leaves yer ship. Neither the Cap’n nor Supabase can peek at yer loot!',
+        privacyCloseBtn: 'Aye, got it!'
+      },
+      altde: {
+        locale: 'de-DE',
+        pageTitle: 'Chordinate – Tagewerk & Ruhm',
+        tabToday: 'Heutiges Werk',
+        tabCalendar: 'Chronik',
+        legendEffort: 'Mühe',
+        legendBonus: 'Zulage',
+        legendCommitted: 'Gelobt',
+        subtitleRemaining: (xp) => `Noch ${xp} XP Ruhm harren Euer, so Ihr Euer Gelübde erfüllet.`,
+        subtitleAllDone: 'Vortrefflich! Ihr habet all Euer heutiges Tagewerk vollbracht.',
+        subtitleDefault: 'Gelobet Euch Aufgaben für heute, um extra Zulage zu erringen.',
+        formHeading: 'Welch Werk steht an?',
+        formPlaceholder: 'z. B. Die Gemächer fegen',
+        types: { Ziel: 'Begehr', 'To-do': 'Pflicht', Aufgabe: 'Werk' },
+        effortLabel: 'Mühe',
+        commitForToday: 'Für heute geloben',
+        timerForTask: 'Mit Stundenglas',
+        onLabel: 'Wohlan',
+        offLabel: 'Nicht',
+        addButton: 'Ins Buch eintragen',
+        headingCommitted: 'Heute gelobet',
+        emptyCommitted: 'Noch habet Ihr heute kein Werk gelobet. Wählet eines weiter unten!',
+        headingBacklog: 'Übrige Pflichten',
+        emptyBacklog: 'Keine offenen Pflichten in der Chronik.',
+        headingCompleted: 'Heute vollbracht',
+        commitBtn: 'Geloben',
+        uncommitBtn: 'Aufschieben',
+        bonusLabel: 'Zulage',
+        reopenTitle: 'Wieder aufnehmen',
+        deleteTitle: 'Aus dem Buch tilgen',
+        completeAria: (title) => `${title} vollbringen`,
+        prevMonth: 'Voriger Mond',
+        nextMonth: 'Nächster Mond',
+        noTasksDay: 'An diesem Tage ruhte die Feder.',
+        weekdays: ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'],
+        themeBtn: 'Gewand',
+        themeTitle: 'Gewand wählen',
+        themePresets: 'Vorlagen',
+        themeCustom: 'Eigene Farben',
+        themePrimary: 'Hauptfarbe',
+        themeSecondary: 'Gold / Zulage',
+        themeBg: 'Pergamentgrund',
+        themeReset: 'Zurücksetzen',
+        themeClose: 'Schließen',
+        friendsBtn: 'Gefährten',
+        friendsTitle: 'Eure Gefährten',
+        friendsMyCode: 'Euer Siegel',
+        friendsCopy: 'Abschreiben',
+        friendsCopied: 'Abgeschrieben!',
+        friendsMyName: 'Euer Rufname',
+        friendsNamePlaceholder: 'z. B. Kunibert',
+        friendsAddLabel: 'Gefährten laden',
+        friendsListHeading: 'Heutiger Wettstreit',
+        friendsRefresh: 'Erneuern',
+        friendsEmpty: 'Noch weilen keine Gefährten in Eurer Runde.',
+        friendsYou: 'Ihr',
+        friendsSyncLive: 'Kundig',
+        friendsSyncLocal: 'Privat',
+        friendsPrivacy: 'Lediglich Euer Tagesruhm und Rufname werden geteilet – niemals Eure Werke.',
+        friendsInvalidCode: 'Kein rechtes Siegel (z. B. CHORD-1A2B).',
+        friendsAlreadyAdded: 'Dieser Gefährte ist bereits verzeichnet.',
+        friendsSelfCode: 'Dies ist Euer eigenes Siegel!',
+        friendsRemove: 'Entfernen',
+        friendsTabCompare: 'Wettstreit',
+        friendsTabAdd: 'Laden',
+        friendsRefreshed: 'Erneuert!',
+        weekSummary: (xp, streak) => `Diese Woche: ${xp} XP · ${streak} ${streak === 1 ? 'Tag' : 'Tage'} Beständigkeit`,
+        streakLabel: (n) => `${n} Tage in Folge`,
+        settingsTitle: 'Gemach der Einstellungen',
+        settingsTabGeneral: 'Allgemein',
+        settingsTabTimer: 'Stundenglas',
+        settingsTabData: 'Schrift & Kunde',
+        settingsLangTitle: 'Zunge',
+        settingsLangDesc: 'In welcher Zunge soll die App sprechen?',
+        settingsXpStepTitle: 'Standard XP-Schritte',
+        settingsXpStepDesc: 'Unter 5 gleitet der Regler sanft und ohne Stufen.',
+        settingsFontTitle: 'Schriftbild',
+        settingsFontDesc: 'Wählet die rechte Feder für Euer Buch.',
+        settingsAppearanceTitle: 'Erscheinung',
+        settingsAppearanceDesc: 'Ändert Farben und Grund im Gewand-Menü oben.',
+        settingsTimerInfoTitle: 'Stundenglas & Überziehen',
+        settingsTimerInfoDesc: 'Setzet ein Stundenglas in Minuten. Ist der Sand verronnen, möget Ihr für extra Zulage fortfahren.',
+        settingsSyncTitle: 'Fern-Abgleich (Verschlüsselt)',
+        settingsSyncDesc: 'Eure Daten werden im Browser mit AES-256 versiegelt. Kein Fremder kann sie lesen.',
+        syncCreateBtn: 'Neues Geheimsiegel schmieden',
+        syncConnectBtn: 'Verbinden',
+        syncPullBtn: 'Empfangen (↓)',
+        syncPushBtn: 'Entsenden (↑)',
+        syncDisconnectBtn: 'Verbindung lösen',
+        settingsLocalTitle: 'Eigene Schatulle',
+        settingsLocalDesc: 'All Eure Werke ruhen stets sicher in Eurem Browser (localStorage).',
+        settingsPrivacyTitle: 'Datenschutz',
+        settingsPrivacyDesc: 'Kunde zu GitHub Pages, Supabase & E2EE.',
+        settingsPrivacyViewBtn: 'Einsehen',
+        timerDurationLabel: 'Dauer (Minuten)',
+        routinesHeading: 'Tägliche Sitten',
+        newRoutineBtn: '+ Neu',
+        saveRoutineBtn: 'Vermerken',
+        xpStepCustomPlaceholder: 'Eigen',
+        privacyModalTitle: 'Datenschutz-Urkunde',
+        privacyP1: '<strong class="theme-text">Herberge (GitHub Pages):</strong> Diese Seite ruhet bei GitHub Pages. Beim Besuche vermerkt GitHub aus technischer Notwendigkeit kurzzeitig Eure Adresse.',
+        privacyP2: '<strong class="theme-text">Eigene Schatulle:</strong> Eure Werke, Sitten und XP liegen sicher in Eurem eigenen Browser (<code class="font-mono text-[11px]">localStorage</code>). Keine Späher, keine Werbekekse!',
+        privacyP3: '<strong class="theme-text">Gefährten-Kunde (Supabase):</strong> Nutzet Ihr den freiwilligen Abgleich, fließen Daten über Supabase. Mit Gefährten werden nur Rufname &amp; Tages-XP geteilet.',
+        privacyP4: '<strong class="theme-text">Geheimsiegel (E2EE):</strong> Beim Fern-Abgleich wird alles vor dem Senden mit AES-256 verschlüsselt. Niemand außer Euch kann den Inhalt lesen.',
+        privacyCloseBtn: 'Wohlan!'
       },
       it: {
         locale: 'it-IT', pageTitle: 'Chordinate – Attività e XP', tabToday: 'Oggi', tabCalendar: 'Calendario',
@@ -2155,12 +2861,8 @@
       document.documentElement.lang = currentLang;
       document.title = tr.pageTitle;
 
-      const opt = LANG_OPTIONS.find(o => o.code === currentLang) || LANG_OPTIONS[0];
-      const currentLangEl = document.getElementById('lang-current-display');
-      if (currentLangEl) {
-        currentLangEl.className = 'inline-flex items-center gap-1.5';
-        currentLangEl.innerHTML = `${opt.flag}<span>${opt.label}</span>`;
-      }
+      const langSelect = document.getElementById('language-select');
+      if (langSelect) langSelect.value = currentLang;
 
       setText('tab-heute', tr.tabToday);
       setText('tab-kalender', tr.tabCalendar);
@@ -2170,14 +2872,56 @@
 
       setText('form-heading', tr.formHeading);
       setPlaceholder('new-task-title', tr.formPlaceholder);
-      setText('type-btn-Ziel', tr.types.Ziel);
-      setText('type-btn-To-do', tr.types['To-do']);
-      setText('type-btn-Aufgabe', tr.types.Aufgabe);
       setText('form-effort-label', tr.effortLabel);
       setText('form-commit-label', tr.commitForToday);
       setText('form-timer-label', tr.timerForTask);
+      setText('form-timer-duration-label', tr.timerDurationLabel || 'Dauer (Minuten)');
       setText('new-timer-badge', newFormUseTimer ? tr.onLabel : tr.offLabel);
       setText('form-submit-btn', tr.addButton);
+
+      setText('routines-heading', tr.routinesHeading || 'Routinen');
+      setText('btn-new-routine', tr.newRoutineBtn || '+ Neu');
+      setText('btn-save-routine', tr.saveRoutineBtn || 'Speichern');
+
+      setText('settings-modal-title', tr.settingsTitle || 'Einstellungen');
+      setText('settings-tab-general', tr.settingsTabGeneral || 'Allgemein');
+      setText('settings-tab-timer', tr.settingsTabTimer || 'Timer');
+      setText('settings-tab-data', tr.settingsTabData || 'Daten & Info');
+      setText('settings-lang-title', tr.settingsLangTitle || 'Sprache');
+      setText('settings-lang-desc', tr.settingsLangDesc || 'Wähle die Anzeigesprache der App.');
+      setText('settings-xpstep-title', tr.settingsXpStepTitle || 'Standard XP-Schritte');
+      setText('settings-xpstep-desc', tr.settingsXpStepDesc || 'Unter 5 wird der Regler automatisch kontinuierlich angezeigt.');
+      setText('settings-font-title', tr.settingsFontTitle || 'Schriftart');
+      setText('settings-font-desc', tr.settingsFontDesc || 'Wähle die Typografie für die App.');
+      setText('settings-appearance-title', tr.settingsAppearanceTitle || 'Darstellung');
+      setText('settings-appearance-desc', tr.settingsAppearanceDesc || 'Passe Farben, Hintergrund und Akzente im Theme-Menü oben an.');
+      setText('settings-timer-info-title', tr.settingsTimerInfoTitle || 'Countdown & Überziehen');
+      setText('settings-timer-info-desc', tr.settingsTimerInfoDesc || 'Beim Erstellen einer Aufgabe kannst du einen Timer in Minuten festlegen. Bei 00:00 kannst du für Extra-XP überziehen.');
+      setText('settings-sync-title', tr.settingsSyncTitle || 'Geräte-Sync (Verschlüsselt)');
+      setText('settings-sync-desc', tr.settingsSyncDesc || 'Deine Daten werden im Browser mit AES-256 verschlüsselt. Niemand auf dem Server kann deine Aufgaben lesen.');
+      setText('btn-sync-create', tr.syncCreateBtn || 'Neuen Sync-Code erstellen');
+      setText('btn-sync-connect', tr.syncConnectBtn || 'Verbinden');
+      setText('btn-sync-pull', tr.syncPullBtn || 'Laden (↓)');
+      setText('btn-sync-push', tr.syncPushBtn || 'Speichern (↑)');
+      setText('btn-sync-disconnect', tr.syncDisconnectBtn || 'Sync auf diesem Gerät trennen');
+      setText('btn-copy-sync-code', tr.friendsCopy || 'Kopieren');
+      setText('settings-local-title', tr.settingsLocalTitle || 'Lokaler Speicher');
+      setText('settings-local-desc', tr.settingsLocalDesc || 'Deine Aufgaben und dein XP-Verlauf werden immer zusätzlich lokal im Browser (localStorage) gespeichert.');
+      setText('settings-privacy-title', tr.settingsPrivacyTitle || 'Datenschutz');
+      setText('settings-privacy-desc', tr.settingsPrivacyDesc || 'Infos zu GitHub Pages, Supabase & E2EE.');
+      setText('btn-settings-privacy-view', tr.settingsPrivacyViewBtn || 'Ansehen');
+      setPlaceholder('xp-step-custom', tr.xpStepCustomPlaceholder || 'Eigen');
+
+      const setHtml = (id, html) => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = html;
+      };
+      setText('privacy-modal-title', tr.privacyModalTitle || 'Datenschutzerklärung');
+      if (tr.privacyP1) setHtml('privacy-p1', tr.privacyP1);
+      if (tr.privacyP2) setHtml('privacy-p2', tr.privacyP2);
+      if (tr.privacyP3) setHtml('privacy-p3', tr.privacyP3);
+      if (tr.privacyP4) setHtml('privacy-p4', tr.privacyP4);
+      setText('privacy-close-btn', tr.privacyCloseBtn || 'Verstanden');
 
       setText('heading-committed', tr.headingCommitted);
       setText('empty-committed', tr.emptyCommitted);
@@ -2315,6 +3059,7 @@
 
     function saveState() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      scheduleAutoSync();
     }
 
     let state = loadState();
@@ -2328,7 +3073,7 @@
       if (!Array.isArray(state.routines)) {
         state.routines = [
           { id: 'rt_gym', title: 'Gym', effort: 40 },
-          { id: 'rt_shower', title: 'Duschen', effort: 10 }
+          { id: 'rt_trash', title: 'Mülleimer leeren', effort: 20 }
         ];
         saveState();
       }
@@ -2414,8 +3159,9 @@
       ensureRoutines();
       const listEl = document.getElementById('routines-list');
       if (!listEl) return;
+      const tr = t();
       if (state.routines.length === 0) {
-        listEl.innerHTML = `<p class="text-[11px] theme-muted py-1">Noch keine Routinen angelegt.</p>`;
+        listEl.innerHTML = `<p class="text-[11px] theme-muted py-1">${escapeHtml(tr.routinesEmpty || 'Noch keine Routinen angelegt.')}</p>`;
         return;
       }
       listEl.innerHTML = state.routines.map(r => `
@@ -2426,7 +3172,7 @@
               onclick="completeRoutineDirectly('${r.id}')"
               class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 hover:opacity-80 transition cursor-pointer"
               style="border-color: var(--primary); background-color: var(--card-bg);"
-              title="Sofort abhaken (+${r.effort} XP)"
+              title="+${r.effort} XP"
             ></button>
             <div class="min-w-0">
               <p class="text-xs font-semibold theme-text truncate">${escapeHtml(r.title)}</p>
@@ -2439,15 +3185,15 @@
               onclick="commitRoutineForToday('${r.id}')"
               class="px-2 py-1 rounded-lg text-[10px] font-bold transition hover:opacity-85 cursor-pointer"
               style="background-color: var(--card-bg); color: var(--primary); border: 1px solid var(--primary-border);"
-              title="Für heute vornehmen"
+              title="${escapeHtml(tr.commitBtn)}"
             >
-              Vornehmen
+              ${escapeHtml(tr.commitBtn)}
             </button>
             <button
               type="button"
               onclick="deleteRoutine('${r.id}')"
               class="p-1 rounded-md theme-muted hover:text-red-500 transition cursor-pointer"
-              title="Routine löschen"
+              title="${escapeHtml(tr.deleteTitle)}"
             >
               <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -2978,9 +3724,8 @@
               </button>
               <div class="min-w-0">
                 <p class="text-sm sm:text-base font-medium theme-muted line-through truncate">${escapeHtml(item.title)}</p>
-                <div class="flex items-center gap-2 mt-0.5">
-                  <span class="text-xs theme-muted opacity-80">${escapeHtml(translateType(item.type))}</span>
-                  ${timeLabel ? `
+                ${timeLabel ? `
+                  <div class="flex items-center gap-2 mt-0.5">
                     <button
                       type="button"
                       onclick="toggleCompletedTimeFormat('${item.id}')"
@@ -2989,8 +3734,9 @@
                     >
                       ⏱ ${timeLabel}
                     </button>
-                  ` : ''}
-                </div>
+                  </div>
+                ` : ''}
+              </div>
               </div>
             </div>
             <div class="text-right shrink-0">
@@ -3035,7 +3781,6 @@
             ></button>
             <div class="min-w-0">
               <h3 class="text-sm sm:text-base font-semibold theme-text leading-snug break-words">${escapeHtml(task.title)}</h3>
-              <p class="text-xs theme-muted mt-0.5">${escapeHtml(translateType(task.type))}</p>
             </div>
           </div>
 
@@ -3186,9 +3931,8 @@
         row.innerHTML = `
           <div>
             <p class="text-sm font-semibold theme-text">${escapeHtml(item.title)}</p>
-            <div class="flex items-center gap-2 mt-0.5">
-              <span class="text-xs theme-muted">${escapeHtml(translateType(item.type))}</span>
-              ${timeLabel ? `
+            ${timeLabel ? `
+              <div class="flex items-center gap-2 mt-0.5">
                 <button
                   type="button"
                   onclick="toggleCompletedTimeFormat('${item.id}')"
@@ -3196,8 +3940,9 @@
                 >
                   ⏱ ${timeLabel}
                 </button>
-              ` : ''}
-            </div>
+              </div>
+            ` : ''}
+          </div>
           </div>
           <div class="text-right">
             <span class="text-sm font-bold" style="color: var(--primary);">${item.effort} XP</span>
@@ -3304,7 +4049,10 @@
               .in('friend_code', codes)
               .order('updated_at', { ascending: false });
 
-            if (!error && data) {
+            if (error) {
+              console.error('Supabase fetch error:', error);
+              showFriendsFeedback(`Sync-Fehler: ${error.message}`, true);
+            } else if (data) {
               const todayMap = new Map();
               const latestNameMap = new Map();
               data.forEach(row => {
@@ -3322,7 +4070,8 @@
           }
         }
       } catch (e) {
-        console.warn('Supabase fetch failed:', e);
+        console.error('Supabase fetch failed:', e);
+        showFriendsFeedback(`Verbindungsfehler: ${e.message || e}`, true);
       } finally {
         if (showFeedback) {
           const elapsed = Date.now() - startTime;
@@ -3401,14 +4150,20 @@
     async function syncMyDailyXP(xpValue) {
       if (!supabaseClient) return;
       try {
-        await supabaseClient.from('daily_xp').upsert({
+        const { error } = await supabaseClient.from('daily_xp').upsert({
           friend_code: friendsState.myCode,
           display_name: friendsState.myName || friendsState.myCode,
           date: getTodayKey(),
           xp: xpValue,
           updated_at: new Date().toISOString()
         }, { onConflict: 'friend_code,date' });
-      } catch (e) { console.warn('Supabase sync failed:', e); }
+        if (error) {
+          console.error('Supabase sync error:', error);
+          showFriendsFeedback(`Upload-Fehler: ${error.message}`, true);
+        }
+      } catch (e) {
+        console.error('Supabase sync failed:', e);
+      }
     }
 
     function renderFriendsList() {
@@ -3457,6 +4212,7 @@
       applyStaticTranslations();
       renderXPStepButtons();
       updateNewFormSlider();
+      updateSyncUI();
       renderRoutines();
       renderHeute();
     });
