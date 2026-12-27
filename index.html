@@ -14,7 +14,7 @@
   <!-- Schriftart: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lora:wght@400;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -53,13 +53,20 @@
     }
 
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-family: var(--app-font, 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
       background-color: var(--bg-page);
       color: var(--text-main);
       margin: 0;
       padding: 0;
       min-height: 100vh;
       transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    body.has-custom-bg {
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      background-repeat: no-repeat;
     }
 
     /* Segmented & Kontinuierlicher Aufwand-Regler */
@@ -119,6 +126,23 @@
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
       pointer-events: none;
       transition: left 0.1s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    /* Dark Mode Overrides */
+    body.dark-mode {
+      --bg-page: #0f1613;
+      --card-bg: #16201c;
+      --card-hover: #1b2823;
+      --primary-soft: #1d2b25;
+      --primary-border: #2a3d35;
+      --border-subtle: #25362f;
+      --text-main: #eaf2ee;
+      --text-muted: #93aba0;
+      --segment-bg: #263830;
+      --cal-empty-bg: #1a2621;
+      --cal-mid-bg: #1f4d3a;
+      --bonus-gold-soft: #3a3010;
+      --bonus-soft-text: #f8d86b;
     }
 
     /* XP Block Grid im Hero-Dashboard */
@@ -266,9 +290,79 @@
       border-color: var(--border-subtle);
     }
 
-    .theme-soft {
-      background-color: var(--primary-soft);
-      border-color: var(--primary-border);
+    /* Sanfte Übergänge beim Minimieren der Hero-Karte */
+    .hero-card {
+      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+    }
+
+    .hero-grid-wrap {
+      transition: opacity 0.25s ease, max-height 0.35s cubic-bezier(0.22, 1, 0.36, 1), transform 0.3s ease;
+      max-height: 400px;
+      opacity: 1;
+    }
+
+    .hero-card.minimized {
+      padding-top: 1rem;
+      padding-bottom: 1rem;
+    }
+
+    @media (min-width: 1024px) {
+      #heute-layout.hero-minimized {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        grid-template-rows: auto 1fr;
+        column-gap: 1.5rem;
+        row-gap: 1.5rem;
+        align-items: start;
+      }
+
+      #heute-layout.hero-minimized > #hero-card {
+        grid-column: 1 / span 4;
+        grid-row: 1;
+        width: 100%;
+      }
+
+      #heute-layout.hero-minimized > #heute-columns {
+        display: contents;
+      }
+
+      #heute-layout.hero-minimized #heute-left-col {
+        grid-column: 1 / span 4;
+        grid-row: 2;
+        position: static;
+      }
+
+      #heute-layout.hero-minimized #heute-right-col {
+        grid-column: 5 / span 8;
+        grid-row: 1 / span 2;
+      }
+    }
+
+    .hero-card.minimized .hero-left-inner {
+      width: 100%;
+      padding-right: 2.5rem;
+    }
+
+    .hero-card.minimized .hero-grid-wrap {
+      display: none;
+    }
+
+    .hero-card.minimized #hero-subtitle {
+      display: none;
+    }
+
+    .hero-card.minimized .hero-xp-row {
+      margin-bottom: 0;
+    }
+
+    .hero-card.minimized #hero-xp {
+      font-size: 2rem;
+      line-height: 1.1;
+    }
+
+    .hero-card.minimized #hero-toggle-icon {
+      transform: rotate(180deg);
     }
 
     .theme-hero {
@@ -415,12 +509,27 @@
     <!-- VIEW 1: HEUTE                                                -->
     <!-- ============================================================ -->
     <main id="view-heute" class="space-y-6">
+      <div id="heute-layout" class="space-y-6">
 
       <!-- HERO DASHBOARD CARD -->
-      <section class="theme-hero rounded-[22px] p-5 sm:p-7 shadow-lg shadow-black/10 transition-colors">
+      <section id="hero-card" class="theme-hero hero-card relative rounded-[22px] p-5 sm:p-7 shadow-lg shadow-black/10">
+        <!-- Minimieren-Button (oben rechts) -->
+        <button
+          type="button"
+          id="hero-minimize-btn"
+          onclick="toggleHeroMinimize()"
+          aria-label="XP-Blöcke ein- oder ausklappen"
+          title="XP-Blöcke ein- oder ausklappen"
+          class="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center transition cursor-pointer z-10"
+        >
+          <svg id="hero-toggle-icon" class="w-4 h-4 transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
+          </svg>
+        </button>
+
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <!-- Linke Seite: Datum, XP, Streak, Untertitel -->
-          <div class="lg:w-[36%] shrink-0">
+          <div class="hero-left-inner lg:w-[36%] shrink-0 pr-8">
             <div class="flex flex-wrap items-center gap-2 mb-1">
               <p id="hero-date" class="text-sm sm:text-base font-medium opacity-90">
                 <!-- Dynamisches Datum -->
@@ -435,7 +544,7 @@
                 <span id="hero-streak-count">0</span>
               </span>
             </div>
-            <div class="flex items-baseline gap-2 mb-3">
+            <div class="hero-xp-row flex items-baseline gap-2 mb-3">
               <span id="hero-xp" class="text-4xl sm:text-5xl font-extrabold tracking-tight">0</span>
               <span class="text-xl sm:text-2xl font-bold opacity-85">XP</span>
             </div>
@@ -445,7 +554,7 @@
           </div>
 
           <!-- Rechte Seite: XP Block Grid + Legende -->
-          <div class="lg:w-[62%]">
+          <div class="hero-grid-wrap lg:w-[62%]">
             <div id="xp-block-grid" class="xp-grid mb-3">
               <!-- Wird dynamisch per JS gefüllt -->
             </div>
@@ -468,13 +577,24 @@
       </section>
 
       <!-- TWO-COLUMN LAYOUT -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div id="heute-columns" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
         <!-- LINKE SPALTE: "Was steht an?" -->
-        <aside class="lg:col-span-4 theme-card border rounded-[20px] p-5 shadow-sm lg:sticky lg:top-6 transition-colors">
-          <h2 id="form-heading" class="text-base font-bold theme-text mb-3">Was steht an?</h2>
+        <aside id="heute-left-col" class="lg:col-span-4 theme-card border rounded-[20px] p-5 shadow-sm lg:sticky lg:top-6 transition-colors">
+          <button
+            type="button"
+            onclick="toggleSection('form')"
+            class="w-full flex items-center justify-between text-left cursor-pointer group"
+            aria-expanded="true"
+            id="toggle-form-btn"
+          >
+            <h2 id="form-heading" class="text-base font-bold theme-text">Was steht an?</h2>
+            <svg id="chevron-form" class="w-4 h-4 theme-muted transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+            </svg>
+          </button>
 
-          <form id="add-task-form" onsubmit="handleAddTask(event)" class="space-y-4">
+          <form id="add-task-form" onsubmit="handleAddTask(event)" class="space-y-4 mt-3">
             <!-- Text Input -->
             <div>
               <input
@@ -593,7 +713,18 @@
           <!-- Kleine Liste für vorgefertigte Routinen (z. B. Gym, Duschen) -->
           <div class="mt-5 pt-4 border-t" style="border-color: var(--border-subtle);">
             <div class="flex items-center justify-between mb-2.5">
-              <h3 class="text-xs font-bold uppercase tracking-wider theme-muted">Routinen</h3>
+              <button
+                type="button"
+                onclick="toggleSection('routines')"
+                class="flex items-center gap-1.5 text-left cursor-pointer"
+                aria-expanded="true"
+                id="toggle-routines-btn"
+              >
+                <h3 class="text-xs font-bold uppercase tracking-wider theme-muted">Routinen</h3>
+                <svg id="chevron-routines" class="w-3.5 h-3.5 theme-muted transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+                </svg>
+              </button>
               <button
                 type="button"
                 onclick="toggleAddRoutineForm()"
@@ -603,6 +734,7 @@
               </button>
             </div>
 
+            <div id="routines-body">
             <form id="add-routine-form" onsubmit="handleAddRoutine(event)" class="hidden mb-3 space-y-2 p-2.5 rounded-xl theme-soft border animate-in">
               <input
                 id="new-routine-title"
@@ -636,11 +768,12 @@
             </form>
 
             <div id="routines-list" class="space-y-1.5"></div>
+            </div>
           </div>
         </aside>
 
         <!-- RECHTE SPALTE: Aufgabenlisten -->
-        <section class="lg:col-span-8 space-y-6">
+        <section id="heute-right-col" class="lg:col-span-8 space-y-6">
 
           <!-- Abschnitt 1: Heute vorgenommen -->
           <div>
@@ -673,6 +806,7 @@
           </div>
 
         </section>
+      </div>
       </div>
     </main>
 
@@ -749,6 +883,28 @@
       <p id="theme-presets-label" class="text-xs font-bold uppercase tracking-wider theme-muted mb-2">Voreinstellungen</p>
       <div id="theme-preset-grid" class="grid grid-cols-3 gap-2 mb-5"></div>
 
+      <!-- Dark Mode Schalter -->
+      <div class="flex items-center justify-between p-3 rounded-2xl theme-soft border mb-5">
+        <div>
+          <p class="text-sm font-bold theme-text">Dark Mode</p>
+          <p class="text-[11px] theme-muted">Angenehmer dunkler Hintergrund</p>
+        </div>
+        <button
+          type="button"
+          id="btn-dark-mode-toggle"
+          onclick="toggleDarkMode()"
+          role="switch"
+          aria-checked="false"
+          class="relative w-12 h-7 rounded-full transition-colors cursor-pointer shrink-0"
+          style="background-color: var(--segment-bg);"
+        >
+          <span
+            id="dark-mode-knob"
+            class="absolute top-1 left-1 w-5 h-5 rounded-full bg-white shadow transition-transform duration-200"
+          ></span>
+        </button>
+      </div>
+
       <p id="theme-custom-label" class="text-xs font-bold uppercase tracking-wider theme-muted mb-2">Eigene Farben</p>
       <div class="space-y-2.5 mb-5">
         <div class="flex items-center justify-between p-2.5 rounded-2xl theme-soft border">
@@ -779,6 +935,31 @@
             <span id="theme-bg-label" class="text-sm font-semibold theme-text">Hintergrund</span>
           </div>
           <span id="hex-bg" class="text-xs font-mono theme-muted">#edf3ef</span>
+        </div>
+
+        <!-- Custom Hintergrundbild hochladen -->
+        <div class="p-3 rounded-2xl theme-soft border space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <p class="text-sm font-semibold theme-text">Hintergrundbild</p>
+              <p class="text-[11px] theme-muted">Eigenes Bild aus deinen Dateien</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <label class="px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer hover:opacity-90 transition" style="background-color: var(--primary); color: var(--hero-text);">
+                Hochladen
+                <input id="bg-image-input" type="file" accept="image/*" class="hidden" onchange="handleBgImageUpload(event)" />
+              </label>
+              <button
+                type="button"
+                id="btn-remove-bg-image"
+                onclick="removeBgImage()"
+                class="hidden px-2.5 py-1.5 rounded-xl text-xs font-bold theme-card border theme-text hover:text-red-500 transition cursor-pointer"
+                title="Hintergrundbild entfernen"
+              >
+                ×
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -847,6 +1028,26 @@
               style="background-color: var(--card-bg); color: var(--text-main); border-color: var(--border-subtle);"
             />
           </div>
+        </div>
+
+        <!-- Schriftart auswählen -->
+        <div class="p-3.5 rounded-2xl theme-soft border space-y-2">
+          <div>
+            <p class="text-sm font-bold theme-text">Schriftart</p>
+            <p class="text-xs theme-muted">Wähle die Typografie für die App.</p>
+          </div>
+          <select
+            id="font-family-select"
+            onchange="setFontFamily(this.value)"
+            class="w-full px-3 py-2 rounded-xl text-sm font-semibold border outline-none cursor-pointer"
+            style="background-color: var(--card-bg); color: var(--text-main); border-color: var(--border-subtle);"
+          >
+            <option value="inter">Inter (Standard)</option>
+            <option value="nunito">Nunito (Weich &amp; Rund)</option>
+            <option value="lora">Lora (Klassische Serif)</option>
+            <option value="system">System Sans</option>
+            <option value="mono">Monospace</option>
+          </select>
         </div>
 
         <div class="p-3.5 rounded-2xl theme-soft border">
@@ -1092,6 +1293,124 @@
     const LANG_STORAGE_KEY = 'chordinate_lang_v1';
     const FRIENDS_STORAGE_KEY = 'chordinate_friends_v1';
     const SETTINGS_STORAGE_KEY = 'chordinate_settings_v1';
+    const DARK_MODE_STORAGE_KEY = 'chordinate_dark_mode_v1';
+    const HERO_MINIMIZED_STORAGE_KEY = 'chordinate_hero_minimized_v1';
+    const FONT_STORAGE_KEY = 'chordinate_font_v1';
+    const BG_IMAGE_STORAGE_KEY = 'chordinate_bg_image_v1';
+
+    const FONT_MAP = {
+      inter: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+      nunito: "'Nunito', 'Inter', sans-serif",
+      lora: "'Lora', Georgia, serif",
+      system: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+      mono: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
+    };
+
+    let currentFont = localStorage.getItem(FONT_STORAGE_KEY) || 'inter';
+
+    function applyFontFamily(fontKey) {
+      currentFont = FONT_MAP[fontKey] ? fontKey : 'inter';
+      document.documentElement.style.setProperty('--app-font', FONT_MAP[currentFont]);
+      const sel = document.getElementById('font-family-select');
+      if (sel) sel.value = currentFont;
+      try { localStorage.setItem(FONT_STORAGE_KEY, currentFont); } catch (e) {}
+    }
+
+    function setFontFamily(fontKey) {
+      applyFontFamily(fontKey);
+    }
+
+    function applyBgImage(dataUrl) {
+      const removeBtn = document.getElementById('btn-remove-bg-image');
+      if (dataUrl) {
+        document.body.style.backgroundImage = `url("${dataUrl}")`;
+        document.body.classList.add('has-custom-bg');
+        if (removeBtn) removeBtn.classList.remove('hidden');
+      } else {
+        document.body.style.backgroundImage = '';
+        document.body.classList.remove('has-custom-bg');
+        if (removeBtn) removeBtn.classList.add('hidden');
+      }
+    }
+
+    function handleBgImageUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const dataUrl = e.target.result;
+        applyBgImage(dataUrl);
+        try {
+          localStorage.setItem(BG_IMAGE_STORAGE_KEY, dataUrl);
+        } catch (err) {
+          console.warn('Hintergrundbild zu groß für localStorage:', err);
+        }
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function removeBgImage() {
+      applyBgImage(null);
+      try { localStorage.removeItem(BG_IMAGE_STORAGE_KEY); } catch (e) {}
+    }
+
+    let isDarkMode = localStorage.getItem(DARK_MODE_STORAGE_KEY) === 'true';
+    let isHeroMinimized = localStorage.getItem(HERO_MINIMIZED_STORAGE_KEY) === 'true';
+
+    function applyHeroMinimized(minimized) {
+      isHeroMinimized = Boolean(minimized);
+      const card = document.getElementById('hero-card');
+      const layout = document.getElementById('heute-layout');
+      if (card) card.classList.toggle('minimized', isHeroMinimized);
+      if (layout) layout.classList.toggle('hero-minimized', isHeroMinimized);
+      try { localStorage.setItem(HERO_MINIMIZED_STORAGE_KEY, String(isHeroMinimized)); } catch (e) {}
+    }
+
+    function toggleHeroMinimize() {
+      applyHeroMinimized(!isHeroMinimized);
+    }
+
+    function applyDarkMode(enabled) {
+      isDarkMode = Boolean(enabled);
+      document.body.classList.toggle('dark-mode', isDarkMode);
+      const toggle = document.getElementById('btn-dark-mode-toggle');
+      const knob = document.getElementById('dark-mode-knob');
+      if (toggle) {
+        toggle.setAttribute('aria-checked', String(isDarkMode));
+        toggle.style.backgroundColor = isDarkMode ? 'var(--primary)' : 'var(--segment-bg)';
+      }
+      if (knob) {
+        knob.style.transform = isDarkMode ? 'translateX(20px)' : 'translateX(0)';
+      }
+      try { localStorage.setItem(DARK_MODE_STORAGE_KEY, String(isDarkMode)); } catch (e) {}
+    }
+
+    function toggleDarkMode() {
+      applyDarkMode(!isDarkMode);
+    }
+
+    function toggleSection(section) {
+      if (section === 'form') {
+        const body = document.getElementById('add-task-form');
+        const chevron = document.getElementById('chevron-form');
+        const btn = document.getElementById('toggle-form-btn');
+        if (!body) return;
+        const willHide = !body.classList.contains('hidden');
+        body.classList.toggle('hidden', willHide);
+        if (chevron) chevron.style.transform = willHide ? 'rotate(-90deg)' : 'rotate(0deg)';
+        if (btn) btn.setAttribute('aria-expanded', String(!willHide));
+      } else if (section === 'routines') {
+        const body = document.getElementById('routines-body');
+        const chevron = document.getElementById('chevron-routines');
+        const btn = document.getElementById('toggle-routines-btn');
+        if (!body) return;
+        const willHide = !body.classList.contains('hidden');
+        body.classList.toggle('hidden', willHide);
+        if (chevron) chevron.style.transform = willHide ? 'rotate(-90deg)' : 'rotate(0deg)';
+        if (btn) btn.setAttribute('aria-expanded', String(!willHide));
+      }
+    }
 
     // Einstellungen (XP-Schrittweite)
     function loadSettings() {
@@ -3127,6 +3446,13 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       applyTheme(currentTheme);
+      applyDarkMode(isDarkMode);
+      applyHeroMinimized(isHeroMinimized);
+      applyFontFamily(currentFont);
+      try {
+        const savedBg = localStorage.getItem(BG_IMAGE_STORAGE_KEY);
+        if (savedBg) applyBgImage(savedBg);
+      } catch (e) {}
       ensureRoutines();
       applyStaticTranslations();
       renderXPStepButtons();
