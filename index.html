@@ -62,7 +62,7 @@
       transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    /* Segmented 10-Block Aufwand-Regler */
+    /* Segmented & Kontinuierlicher Aufwand-Regler */
     .effort-slider {
       position: relative;
       display: grid;
@@ -73,6 +73,27 @@
       cursor: pointer;
       user-select: none;
       touch-action: none;
+    }
+
+    .effort-slider.continuous {
+      display: flex;
+      gap: 0;
+    }
+
+    .effort-track {
+      position: relative;
+      width: 100%;
+      height: 10px;
+      border-radius: 9999px;
+      background-color: var(--segment-bg);
+      overflow: hidden;
+    }
+
+    .effort-track-fill {
+      height: 100%;
+      background-color: var(--primary);
+      border-radius: 9999px;
+      transition: width 0.08s ease;
     }
 
     .effort-segment {
@@ -97,7 +118,7 @@
       border: 2.5px solid var(--primary);
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
       pointer-events: none;
-      transition: left 0.12s cubic-bezier(0.25, 0.8, 0.25, 1);
+      transition: left 0.1s cubic-bezier(0.25, 0.8, 0.25, 1);
     }
 
     /* XP Block Grid im Hero-Dashboard */
@@ -164,6 +185,19 @@
       color: var(--hero-text);
     }
 
+    .check-circle.timer-running {
+      background-color: var(--primary);
+      border-color: var(--primary);
+      color: var(--hero-text);
+      animation: pulse-ring 1.6s infinite;
+    }
+
+    @keyframes pulse-ring {
+      0% { box-shadow: 0 0 0 0 rgba(15, 76, 54, 0.35); }
+      70% { box-shadow: 0 0 0 6px rgba(15, 76, 54, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(15, 76, 54, 0); }
+    }
+
     /* Theme Color Swatch Input */
     .color-picker-wrap {
       position: relative;
@@ -189,7 +223,7 @@
       background: transparent;
     }
 
-    /* Theme Modal Animation */
+    /* Modal Animation */
     @keyframes fadeInScale {
       from {
         opacity: 0;
@@ -280,7 +314,7 @@
         Chordinate
       </h1>
 
-      <div class="flex items-center gap-2 sm:gap-3">
+      <div class="flex items-center gap-2 sm:gap-2.5">
         <!-- Freunde Button (öffnet rechten Slide-Over Drawer) -->
         <button
           id="btn-open-friends"
@@ -289,43 +323,68 @@
           title="Freunde"
           class="theme-soft border theme-text hover:opacity-90 h-9 sm:h-10 px-3 rounded-2xl flex items-center gap-1.5 transition cursor-pointer"
         >
-          <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+          <svg class="w-4 h-4 sm:w-[18px] sm:h-[18px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="9.5" cy="7.5" r="3.2" stroke-linecap="round" stroke-linejoin="round" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.5 19c0-3 2.7-5 6-5s6 2 6 5" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M18.5 8.5v5m-2.5-2.5h5" />
           </svg>
           <span id="btn-friends-label" class="hidden sm:inline text-xs sm:text-sm font-bold">Freunde</span>
         </button>
 
-        <!-- Theme / Palette Button -->
+        <!-- Theme / Design Button mit integrierten Farbbalken -->
         <button
           id="btn-open-theme"
           onclick="openThemeModal()"
           aria-label="Theme"
           title="Theme"
-          class="theme-soft border theme-text hover:opacity-90 w-9 h-9 sm:w-10 sm:h-10 rounded-2xl flex items-center justify-center transition cursor-pointer"
+          class="theme-soft border hover:opacity-90 h-9 sm:h-10 px-2.5 rounded-2xl flex items-center gap-2 transition cursor-pointer"
         >
-          <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
-          </svg>
+          <span class="flex items-stretch h-4 sm:h-5 w-6 sm:w-7 rounded-md overflow-hidden border border-black/15 shadow-xs">
+            <span id="theme-swatch-primary" class="flex-1" style="background-color: var(--primary);"></span>
+            <span id="theme-swatch-secondary" class="flex-1" style="background-color: var(--bonus-gold);"></span>
+            <span id="theme-swatch-bg" class="flex-1" style="background-color: var(--bg-page);"></span>
+          </span>
+          <span id="btn-theme-label" class="hidden md:inline text-xs sm:text-sm font-bold theme-text">Theme</span>
         </button>
 
-        <!-- Sprachumschalter (DE, EN, ES, FR, TR) -->
-        <div class="relative">
-          <select
-            id="lang-select"
-            onchange="setLanguage(this.value)"
-            aria-label="Language"
-            class="appearance-none theme-soft border theme-text text-xs sm:text-sm font-bold pl-3 pr-7 py-2 rounded-2xl cursor-pointer outline-none focus:ring-2 focus:ring-[#0f4c36]/20 transition"
+        <!-- Custom Sprachumschalter (Breite angepasst an oberen Button) -->
+        <div class="relative" id="lang-dropdown-wrapper">
+          <button
+            type="button"
+            id="lang-dropdown-btn"
+            onclick="toggleLangDropdown()"
+            aria-haspopup="listbox"
+            aria-expanded="false"
+            class="theme-soft border theme-text h-9 sm:h-10 px-3 rounded-2xl flex items-center justify-between gap-1.5 text-xs sm:text-sm font-bold cursor-pointer hover:opacity-90 transition min-w-[78px]"
           >
-            <option value="de">DE</option>
-            <option value="en">EN</option>
-            <option value="es">ES</option>
-            <option value="fr">FR</option>
-            <option value="tr">TR</option>
-          </select>
-          <svg class="w-3.5 h-3.5 theme-muted pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
-          </svg>
+            <span id="lang-current-display">🇩🇪 DE</span>
+            <svg class="w-3.5 h-3.5 theme-muted shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+            </svg>
+          </button>
+
+          <div
+            id="lang-dropdown-menu"
+            role="listbox"
+            class="hidden absolute left-0 right-0 mt-1.5 theme-card border rounded-2xl shadow-lg py-1 z-40 overflow-hidden"
+          >
+            <!-- Wird dynamisch mit exakt gleicher Breite wie der Button befüllt -->
+          </div>
         </div>
+
+        <!-- Einstellungen Button (Zahnrad) -->
+        <button
+          id="btn-open-settings"
+          onclick="openSettingsModal()"
+          aria-label="Einstellungen"
+          title="Einstellungen"
+          class="theme-soft border theme-text hover:opacity-90 h-9 sm:h-10 w-9 sm:w-10 rounded-2xl flex items-center justify-center transition cursor-pointer"
+        >
+          <svg class="w-4 h-4 sm:w-[18px] sm:h-[18px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+        </button>
 
         <!-- Segmented Tab Toggle: Heute / Kalender -->
         <nav class="inline-flex theme-soft p-1 rounded-2xl border" role="tablist">
@@ -360,11 +419,22 @@
       <!-- HERO DASHBOARD CARD -->
       <section class="theme-hero rounded-[22px] p-5 sm:p-7 shadow-lg shadow-black/10 transition-colors">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <!-- Linke Seite: Datum, XP, Untertitel -->
+          <!-- Linke Seite: Datum, XP, Streak, Untertitel -->
           <div class="lg:w-[36%] shrink-0">
-            <p id="hero-date" class="text-sm sm:text-base font-medium mb-1 opacity-90">
-              <!-- Dynamisches Datum -->
-            </p>
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+              <p id="hero-date" class="text-sm sm:text-base font-medium opacity-90">
+                <!-- Dynamisches Datum -->
+              </p>
+              <!-- Dezentes Streak-Badge im Hero-Bereich -->
+              <span
+                id="hero-streak-badge"
+                class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-white/15 backdrop-blur-xs"
+                title="Streak"
+              >
+                <span aria-hidden="true">🔥</span>
+                <span id="hero-streak-count">0</span>
+              </span>
+            </div>
             <div class="flex items-baseline gap-2 mb-3">
               <span id="hero-xp" class="text-4xl sm:text-5xl font-extrabold tracking-tight">0</span>
               <span class="text-xl sm:text-2xl font-bold opacity-85">XP</span>
@@ -377,7 +447,7 @@
           <!-- Rechte Seite: XP Block Grid + Legende -->
           <div class="lg:w-[62%]">
             <div id="xp-block-grid" class="xp-grid mb-3">
-              <!-- Wird dynamisch per JS gefüllt (18 x 3 = 54 Blöcke à 5 XP = 270 XP, erweitert sich bei Bedarf) -->
+              <!-- Wird dynamisch per JS gefüllt -->
             </div>
             <div class="flex flex-wrap items-center gap-4 text-[11px] sm:text-xs opacity-90">
               <span class="inline-flex items-center gap-1.5">
@@ -449,7 +519,7 @@
               </button>
             </div>
 
-            <!-- Aufwand-Regler (0–100 in 10er Schritten) -->
+            <!-- Aufwand-Regler (0–100, Schrittweite konfigurierbar) -->
             <div>
               <div class="flex items-center justify-between mb-1.5">
                 <span id="form-effort-label" class="text-xs font-medium theme-muted">Aufwand</span>
@@ -463,10 +533,9 @@
               type="button"
               id="toggle-commit-new"
               onclick="toggleNewCommit()"
-              class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl theme-soft theme-text text-sm font-medium transition-all border"
+              class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl theme-soft theme-text text-sm font-medium transition-all border cursor-pointer"
             >
               <span class="inline-flex items-center gap-2">
-                <!-- Sun SVG Icon -->
                 <svg class="w-4 h-4" style="color: var(--primary);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <circle cx="12" cy="12" r="4"></circle>
                   <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l1.41 1.41"></path>
@@ -476,16 +545,98 @@
               <span id="new-bonus-preview" class="text-xs font-bold" style="color: var(--primary);">+15 XP</span>
             </button>
 
+            <!-- Toggle: Mit Timer erledigen -->
+            <button
+              type="button"
+              id="toggle-timer-new"
+              onclick="toggleNewTimerMode()"
+              class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl theme-soft theme-text text-sm font-medium transition-all border cursor-pointer"
+            >
+              <span class="inline-flex items-center gap-2">
+                <svg class="w-4 h-4" style="color: var(--primary);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <circle cx="12" cy="13" r="8"></circle>
+                  <path stroke-linecap="round" d="M12 9v4l2.5 2.5M9 2h6"></path>
+                </svg>
+                <span id="form-timer-label">Mit Timer erledigen</span>
+              </span>
+              <span id="new-timer-badge" class="text-xs font-bold theme-muted">Aus</span>
+            </button>
+
+            <!-- Minuten-Eingabe (sichtbar wenn Timer aktiv) -->
+            <div id="new-timer-duration-wrap" class="hidden flex items-center justify-between gap-3 px-3.5 py-2 rounded-xl theme-soft border animate-in">
+              <label for="new-timer-minutes" class="text-xs font-semibold theme-muted">Dauer (Minuten)</label>
+              <div class="flex items-center gap-1.5">
+                <input
+                  id="new-timer-minutes"
+                  type="number"
+                  min="1"
+                  max="240"
+                  value="25"
+                  class="w-16 px-2 py-1 text-sm font-bold text-center rounded-lg border outline-none"
+                  style="background-color: var(--card-bg); color: var(--text-main); border-color: var(--border-subtle);"
+                />
+                <span class="text-xs font-bold theme-muted">min</span>
+              </div>
+            </div>
+
             <!-- Primary Submit Button -->
             <button
               type="submit"
               id="form-submit-btn"
-              class="w-full py-2.5 rounded-xl text-sm font-bold transition-all active:scale-[0.98] hover:opacity-90"
+              class="w-full py-2.5 rounded-xl text-sm font-bold transition-all active:scale-[0.98] hover:opacity-90 cursor-pointer"
               style="background-color: var(--primary); color: var(--hero-text);"
             >
               Hinzufügen
             </button>
           </form>
+
+          <!-- Kleine Liste für vorgefertigte Routinen (z. B. Gym, Duschen) -->
+          <div class="mt-5 pt-4 border-t" style="border-color: var(--border-subtle);">
+            <div class="flex items-center justify-between mb-2.5">
+              <h3 class="text-xs font-bold uppercase tracking-wider theme-muted">Routinen</h3>
+              <button
+                type="button"
+                onclick="toggleAddRoutineForm()"
+                class="text-[11px] font-bold px-2 py-0.5 rounded-lg theme-soft border theme-text hover:opacity-85 transition cursor-pointer"
+              >
+                + Neu
+              </button>
+            </div>
+
+            <form id="add-routine-form" onsubmit="handleAddRoutine(event)" class="hidden mb-3 space-y-2 p-2.5 rounded-xl theme-soft border animate-in">
+              <input
+                id="new-routine-title"
+                type="text"
+                placeholder="z. B. Gym, Duschen"
+                required
+                class="w-full px-2.5 py-1.5 text-xs rounded-lg border outline-none"
+                style="background-color: var(--card-bg); color: var(--text-main); border-color: var(--border-subtle);"
+              />
+              <div class="flex items-center gap-2">
+                <input
+                  id="new-routine-xp"
+                  type="number"
+                  min="5"
+                  max="200"
+                  step="5"
+                  value="20"
+                  required
+                  class="w-16 px-2 py-1 text-xs font-bold text-center rounded-lg border outline-none"
+                  style="background-color: var(--card-bg); color: var(--text-main); border-color: var(--border-subtle);"
+                />
+                <span class="text-xs font-bold theme-muted">XP</span>
+                <button
+                  type="submit"
+                  class="ml-auto px-3 py-1 rounded-lg text-xs font-bold hover:opacity-90 transition cursor-pointer"
+                  style="background-color: var(--primary); color: var(--hero-text);"
+                >
+                  Speichern
+                </button>
+              </div>
+            </form>
+
+            <div id="routines-list" class="space-y-1.5"></div>
+          </div>
         </aside>
 
         <!-- RECHTE SPALTE: Aufgabenlisten -->
@@ -516,7 +667,7 @@
           <!-- Abschnitt 3: Heute erledigt (nur sichtbar wenn >= 1 erledigt) -->
           <div id="section-completed" class="hidden">
             <h2 id="heading-completed" class="text-lg font-bold theme-text mb-3 px-0.5">Heute erledigt</h2>
-            <div id="list-completed" class="theme-card border rounded-[20px] divide-y theme-divider overflow-hidden shadow-sm opacity-90">
+            <div id="list-completed" class="theme-card border rounded-[20px] divide-y theme-divider overflow-hidden shadow-sm opacity-95">
               <!-- Dynamisch befüllt -->
             </div>
           </div>
@@ -529,155 +680,113 @@
     <!-- VIEW 2: KALENDER                                             -->
     <!-- ============================================================ -->
     <main id="view-kalender" class="hidden space-y-6">
-      <section class="theme-card border rounded-[22px] p-5 sm:p-7 shadow-sm">
-        <!-- Kalender Header -->
-        <div class="flex items-center justify-between mb-6">
-          <h2 id="calendar-month-title" class="text-xl font-extrabold theme-text">
-            <!-- Monat Jahr -->
-          </h2>
-          <div class="flex items-center gap-2">
-            <button
-              onclick="changeCalendarMonth(-1)"
-              class="w-9 h-9 rounded-xl theme-soft hover:opacity-80 flex items-center justify-center transition"
-              style="color: var(--primary);"
-              aria-label="Vorheriger Monat"
-            >
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
-              </svg>
-            </button>
-            <button
-              onclick="changeCalendarMonth(1)"
-              class="w-9 h-9 rounded-xl theme-soft hover:opacity-80 flex items-center justify-center transition"
-              style="color: var(--primary);"
-              aria-label="Nächster Monat"
-            >
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
-              </svg>
-            </button>
-          </div>
+      <!-- Wochen-Zusammenfassung über dem Kalender -->
+      <div class="theme-soft border rounded-2xl px-4 py-2.5 text-center">
+        <p id="calendar-week-summary" class="text-xs sm:text-sm font-bold theme-text">
+          Diese Woche: 0 XP · 0 Tage Streak
+        </p>
+      </div>
+
+      <section class="theme-card border rounded-[22px] p-5 sm:p-6 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+          <button
+            type="button"
+            onclick="changeCalendarMonth(-1)"
+            class="p-2 rounded-xl theme-soft border theme-text hover:opacity-85 transition cursor-pointer"
+            aria-label="Vorheriger Monat"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+          <h2 id="calendar-month-title" class="text-base sm:text-lg font-extrabold theme-text"></h2>
+          <button
+            type="button"
+            onclick="changeCalendarMonth(1)"
+            class="p-2 rounded-xl theme-soft border theme-text hover:opacity-85 transition cursor-pointer"
+            aria-label="Nächster Monat"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
         </div>
 
-        <!-- Wochentage (Mo–So) -->
-        <div id="calendar-weekdays" class="grid grid-cols-7 gap-1.5 sm:gap-2 mb-2 text-center">
-          <div class="text-xs font-semibold theme-muted py-1">Mo</div>
-          <div class="text-xs font-semibold theme-muted py-1">Di</div>
-          <div class="text-xs font-semibold theme-muted py-1">Mi</div>
-          <div class="text-xs font-semibold theme-muted py-1">Do</div>
-          <div class="text-xs font-semibold theme-muted py-1">Fr</div>
-          <div class="text-xs font-semibold theme-muted py-1">Sa</div>
-          <div class="text-xs font-semibold theme-muted py-1">So</div>
-        </div>
-
-        <!-- Tage-Grid -->
-        <div id="calendar-grid" class="grid grid-cols-7 gap-1.5 sm:gap-2">
-          <!-- Dynamisch befüllt -->
-        </div>
+        <div id="calendar-weekdays" class="grid grid-cols-7 gap-1.5 sm:gap-2 text-center mb-1.5"></div>
+        <div id="calendar-grid" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div>
       </section>
 
-      <!-- Detail-Karte für den ausgewählten Tag -->
-      <section id="calendar-day-detail" class="theme-card border rounded-[22px] p-5 sm:p-6 shadow-sm animate-in">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <h3 id="detail-date-title" class="text-lg font-bold theme-text">
-            <!-- Ausgewähltes Datum -->
-          </h3>
-          <span id="detail-total-xp" class="px-3 py-1 rounded-full theme-soft text-sm font-bold" style="color: var(--primary);">
-            0 XP
-          </span>
+      <section class="theme-card border rounded-[22px] p-5 sm:p-6 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h3 id="detail-date-title" class="text-base font-bold theme-text"></h3>
+          <span id="detail-total-xp" class="px-3 py-1 rounded-xl text-sm font-extrabold" style="background-color: var(--primary); color: var(--hero-text);">0 XP</span>
         </div>
-        <div id="detail-task-list" class="space-y-2.5">
-          <!-- Dynamisch befüllt -->
-        </div>
+        <div id="detail-task-list" class="space-y-2.5"></div>
       </section>
     </main>
-
   </div>
 
   <!-- ============================================================ -->
-  <!-- THEME CUSTOMIZATION MODAL                                    -->
+  <!-- THEME MODAL                                                  -->
   <!-- ============================================================ -->
   <div
     id="theme-modal"
-    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 backdrop-blur-xs"
-    onclick="if (event.target === this) closeThemeModal();"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
     role="dialog"
     aria-modal="true"
-    aria-labelledby="theme-modal-title"
+    onclick="if (event.target === this) closeThemeModal();"
   >
-    <div class="theme-card border rounded-[24px] w-full max-w-md p-5 sm:p-6 shadow-2xl modal-animate">
-      <div class="flex items-center justify-between mb-5">
+    <div class="theme-card border rounded-[24px] w-full max-w-md p-6 shadow-2xl modal-animate">
+      <div class="flex items-center justify-between mb-4">
         <h2 id="theme-modal-title" class="text-lg font-extrabold theme-text">Theme anpassen</h2>
-        <button
-          onclick="closeThemeModal()"
-          class="w-8 h-8 rounded-xl theme-soft theme-text flex items-center justify-center hover:opacity-80 transition cursor-pointer"
-          aria-label="Close"
-        >
+        <button type="button" onclick="closeThemeModal()" class="p-1.5 rounded-xl theme-soft border theme-text hover:opacity-80 cursor-pointer" aria-label="Schließen">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
       </div>
 
-      <!-- Preset Themes -->
-      <div class="mb-6">
-        <h3 id="theme-presets-label" class="text-xs font-bold uppercase tracking-wider theme-muted mb-3">Voreinstellungen</h3>
-        <div id="theme-preset-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-          <!-- Dynamisch per JS befüllt -->
-        </div>
-      </div>
+      <p id="theme-presets-label" class="text-xs font-bold uppercase tracking-wider theme-muted mb-2">Voreinstellungen</p>
+      <div id="theme-preset-grid" class="grid grid-cols-3 gap-2 mb-5"></div>
 
-      <!-- Custom Colors -->
-      <div class="mb-6 pt-5 border-t" style="border-color: var(--border-subtle);">
-        <h3 id="theme-custom-label" class="text-xs font-bold uppercase tracking-wider theme-muted mb-3">Eigene Farben</h3>
-        <div class="space-y-3">
-          <label class="flex items-center justify-between gap-3 cursor-pointer p-2.5 rounded-2xl theme-soft border transition hover:opacity-95">
-            <div>
-              <p id="theme-primary-label" class="text-sm font-semibold theme-text">Primärfarbe</p>
-              <p id="hex-primary" class="text-xs theme-muted font-mono">#0f4c36</p>
-            </div>
-            <div class="color-picker-wrap">
+      <p id="theme-custom-label" class="text-xs font-bold uppercase tracking-wider theme-muted mb-2">Eigene Farben</p>
+      <div class="space-y-2.5 mb-5">
+        <div class="flex items-center justify-between p-2.5 rounded-2xl theme-soft border">
+          <div class="flex items-center gap-3">
+            <label class="color-picker-wrap">
               <input id="picker-primary" type="color" value="#0f4c36" oninput="handleCustomColorInput()" />
-            </div>
-          </label>
+            </label>
+            <span id="theme-primary-label" class="text-sm font-semibold theme-text">Primärfarbe</span>
+          </div>
+          <span id="hex-primary" class="text-xs font-mono theme-muted">#0f4c36</span>
+        </div>
 
-          <label class="flex items-center justify-between gap-3 cursor-pointer p-2.5 rounded-2xl theme-soft border transition hover:opacity-95">
-            <div>
-              <p id="theme-secondary-label" class="text-sm font-semibold theme-text">Sekundär / Bonus</p>
-              <p id="hex-secondary" class="text-xs theme-muted font-mono">#f5c842</p>
-            </div>
-            <div class="color-picker-wrap">
+        <div class="flex items-center justify-between p-2.5 rounded-2xl theme-soft border">
+          <div class="flex items-center gap-3">
+            <label class="color-picker-wrap">
               <input id="picker-secondary" type="color" value="#f5c842" oninput="handleCustomColorInput()" />
-            </div>
-          </label>
+            </label>
+            <span id="theme-secondary-label" class="text-sm font-semibold theme-text">Sekundär / Bonus</span>
+          </div>
+          <span id="hex-secondary" class="text-xs font-mono theme-muted">#f5c842</span>
+        </div>
 
-          <label class="flex items-center justify-between gap-3 cursor-pointer p-2.5 rounded-2xl theme-soft border transition hover:opacity-95">
-            <div>
-              <p id="theme-bg-label" class="text-sm font-semibold theme-text">Hintergrund</p>
-              <p id="hex-bg" class="text-xs theme-muted font-mono">#edf3ef</p>
-            </div>
-            <div class="color-picker-wrap">
+        <div class="flex items-center justify-between p-2.5 rounded-2xl theme-soft border">
+          <div class="flex items-center gap-3">
+            <label class="color-picker-wrap">
               <input id="picker-bg" type="color" value="#edf3ef" oninput="handleCustomColorInput()" />
-            </div>
-          </label>
+            </label>
+            <span id="theme-bg-label" class="text-sm font-semibold theme-text">Hintergrund</span>
+          </div>
+          <span id="hex-bg" class="text-xs font-mono theme-muted">#edf3ef</span>
         </div>
       </div>
 
-      <!-- Footer Buttons -->
-      <div class="flex items-center justify-between gap-3">
-        <button
-          id="theme-reset-btn"
-          onclick="resetTheme()"
-          class="px-4 py-2.5 rounded-xl theme-soft border theme-text text-sm font-semibold hover:opacity-85 transition cursor-pointer"
-        >
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="theme-reset-btn" type="button" onclick="resetTheme()" class="py-2.5 rounded-xl theme-soft border theme-text text-sm font-bold hover:opacity-85 transition cursor-pointer">
           Zurücksetzen
         </button>
-        <button
-          id="theme-close-btn"
-          onclick="closeThemeModal()"
-          class="px-5 py-2.5 rounded-xl text-sm font-bold hover:opacity-90 transition cursor-pointer"
-          style="background-color: var(--primary); color: var(--hero-text);"
-        >
+        <button id="theme-close-btn" type="button" onclick="closeThemeModal()" class="py-2.5 rounded-xl text-sm font-bold hover:opacity-90 transition cursor-pointer" style="background-color: var(--primary); color: var(--hero-text);">
           Schließen
         </button>
       </div>
@@ -685,55 +794,163 @@
   </div>
 
   <!-- ============================================================ -->
-  <!-- FREUNDE SLIDE-OVER DRAWER (RECHTS)                           -->
+  <!-- EINSTELLUNGEN MODAL                                          -->
   <!-- ============================================================ -->
   <div
-    id="friends-drawer"
-    class="friends-drawer-backdrop fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-xs"
-    onclick="if (event.target === this) closeFriendsDrawer();"
+    id="settings-modal"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
     role="dialog"
     aria-modal="true"
-    aria-labelledby="friends-drawer-title"
+    onclick="if (event.target === this) closeSettingsModal();"
   >
-    <aside class="friends-drawer-panel theme-card border-l w-full max-w-sm h-full p-5 sm:p-6 shadow-2xl flex flex-col overflow-y-auto">
-      <!-- Drawer Header -->
-      <div class="flex items-center justify-between mb-5">
-        <div class="flex items-center gap-2.5">
-          <h2 id="friends-drawer-title" class="text-lg font-extrabold theme-text">Freunde</h2>
-          <span id="sync-status-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold theme-soft theme-muted">
-            Lokal
-          </span>
-        </div>
-        <button
-          onclick="closeFriendsDrawer()"
-          class="w-8 h-8 rounded-xl theme-soft theme-text flex items-center justify-center hover:opacity-80 transition cursor-pointer"
-          aria-label="Close"
-        >
+    <div class="theme-card border rounded-[24px] w-full max-w-md p-6 shadow-2xl modal-animate">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-extrabold theme-text">Einstellungen</h2>
+        <button type="button" onclick="closeSettingsModal()" class="p-1.5 rounded-xl theme-soft border theme-text hover:opacity-80 cursor-pointer" aria-label="Schließen">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
       </div>
 
-      <!-- Eigener Freundschaftscode & Name -->
-      <div class="theme-soft border rounded-2xl p-4 mb-5 space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <span id="friends-my-code-label" class="text-xs font-bold uppercase tracking-wider theme-muted">Dein Code</span>
+      <div class="grid grid-cols-3 theme-soft p-1 rounded-2xl border gap-1 mb-4">
+        <button id="settings-tab-general" type="button" onclick="switchSettingsTab('general')" class="py-1.5 px-2 rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer" style="background-color: var(--card-bg); color: var(--text-main);">
+          Allgemein
+        </button>
+        <button id="settings-tab-timer" type="button" onclick="switchSettingsTab('timer')" class="py-1.5 px-2 rounded-xl text-xs font-semibold transition-all theme-muted hover:opacity-80 cursor-pointer">
+          Timer
+        </button>
+        <button id="settings-tab-data" type="button" onclick="switchSettingsTab('data')" class="py-1.5 px-2 rounded-xl text-xs font-semibold transition-all theme-muted hover:opacity-80 cursor-pointer">
+          Daten &amp; Info
+        </button>
+      </div>
+
+      <div id="settings-panel-general" class="space-y-3">
+        <!-- Standard XP-Schritte -->
+        <div class="p-3.5 rounded-2xl theme-soft border space-y-2.5">
+          <div>
+            <p class="text-sm font-bold theme-text">Standard XP-Schritte</p>
+            <p class="text-xs theme-muted">Unter 5 wird der Regler automatisch kontinuierlich angezeigt.</p>
+          </div>
+          <div class="grid grid-cols-4 gap-1.5">
+            <button type="button" id="xp-step-btn-5" onclick="setXPStep(5)" class="py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer">5er</button>
+            <button type="button" id="xp-step-btn-10" onclick="setXPStep(10)" class="py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer">10er</button>
+            <button type="button" id="xp-step-btn-20" onclick="setXPStep(20)" class="py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer">20er</button>
+            <input
+              id="xp-step-custom"
+              type="number"
+              min="1"
+              max="50"
+              placeholder="Eigen"
+              oninput="handleCustomXPStep(this.value)"
+              class="py-1.5 px-2 rounded-xl text-xs font-bold text-center border outline-none"
+              style="background-color: var(--card-bg); color: var(--text-main); border-color: var(--border-subtle);"
+            />
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl theme-soft border">
+          <p class="text-sm font-bold theme-text mb-1">Darstellung</p>
+          <p class="text-xs theme-muted">Passe Farben, Hintergrund und Akzente im Theme-Menü oben an.</p>
+        </div>
+      </div>
+
+      <div id="settings-panel-timer" class="hidden space-y-3">
+        <div class="p-3.5 rounded-2xl theme-soft border">
+          <p class="text-sm font-bold theme-text mb-1">Countdown &amp; Überziehen</p>
+          <p class="text-xs theme-muted">Beim Erstellen einer Aufgabe kannst du einen Timer in Minuten festlegen. Bei 00:00 kannst du für Extra-XP überziehen.</p>
+        </div>
+      </div>
+
+      <div id="settings-panel-data" class="hidden space-y-3">
+        <div class="p-3.5 rounded-2xl theme-soft border">
+          <p class="text-sm font-bold theme-text mb-1">Lokaler Speicher</p>
+          <p class="text-xs theme-muted">Deine Aufgaben und dein XP-Verlauf werden privat im Browser (localStorage) gespeichert.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- FREUNDE SLIDE-OVER DRAWER                                    -->
+  <!-- ============================================================ -->
+  <div
+    id="friends-drawer"
+    class="friends-drawer-backdrop fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-xs"
+    onclick="if (event.target === this) closeFriendsDrawer();"
+  >
+    <div class="friends-drawer-panel theme-card border-l w-full max-w-md h-full p-5 sm:p-6 flex flex-col shadow-2xl overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2">
+          <h2 id="friends-drawer-title" class="text-lg font-extrabold theme-text">Freunde</h2>
+          <span id="sync-status-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider theme-soft border theme-text">Live</span>
+        </div>
+        <button type="button" onclick="closeFriendsDrawer()" class="p-1.5 rounded-xl theme-soft border theme-text hover:opacity-80 cursor-pointer" aria-label="Schließen">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Zwei horizontale Register: Vergleich | Hinzufügen -->
+      <div class="grid grid-cols-2 theme-soft p-1 rounded-2xl border gap-1 mb-5">
+        <button
+          id="friends-tab-compare"
+          type="button"
+          onclick="switchFriendsTab('compare')"
+          class="py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all shadow-sm cursor-pointer"
+          style="background-color: var(--card-bg); color: var(--text-main);"
+        >
+          Vergleich
+        </button>
+        <button
+          id="friends-tab-add"
+          type="button"
+          onclick="switchFriendsTab('add')"
+          class="py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all theme-muted hover:opacity-80 cursor-pointer"
+        >
+          Hinzufügen
+        </button>
+      </div>
+
+      <!-- Panel 1: Vergleich -->
+      <div id="friends-panel-compare" class="space-y-3 flex-1">
+        <div class="flex items-center justify-between">
+          <h3 id="friends-list-heading" class="text-xs font-bold uppercase tracking-wider theme-muted">Heute im Vergleich</h3>
           <button
             type="button"
-            onclick="copyMyFriendCode()"
-            id="btn-copy-code"
-            class="px-2.5 py-1 rounded-lg text-xs font-bold transition hover:opacity-90 cursor-pointer"
-            style="background-color: var(--primary); color: var(--hero-text);"
+            onclick="refreshFriendsXP(true)"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl theme-soft border text-xs font-bold theme-text hover:opacity-85 transition cursor-pointer"
           >
-            Kopieren
+            <svg id="friends-refresh-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span id="friends-refresh-label">Aktualisieren</span>
           </button>
         </div>
-        <div id="my-friend-code" class="text-xl font-extrabold font-mono tracking-wider theme-text select-all">
-          CHORD-0000
+        <div id="friends-list" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Panel 2: Hinzufügen -->
+      <div id="friends-panel-add" class="hidden space-y-4 flex-1">
+        <div class="p-4 rounded-2xl theme-soft border space-y-2">
+          <p id="friends-my-code-label" class="text-xs font-bold uppercase tracking-wider theme-muted">Dein Code</p>
+          <div class="flex items-center justify-between gap-2">
+            <span id="my-friend-code" class="text-lg font-mono font-extrabold theme-text tracking-wider">CHORD-XXXX</span>
+            <button
+              id="btn-copy-code"
+              type="button"
+              onclick="copyMyFriendCode()"
+              class="px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer"
+              style="background-color: var(--primary); color: var(--hero-text);"
+            >
+              Kopieren
+            </button>
+          </div>
         </div>
-        <div>
-          <label for="my-display-name" id="friends-my-name-label" class="block text-xs font-medium theme-muted mb-1">Dein Anzeigename</label>
+
+        <div class="space-y-1.5">
+          <label id="friends-my-name-label" for="my-display-name" class="text-xs font-bold uppercase tracking-wider theme-muted">Dein Anzeigename</label>
           <input
             id="my-display-name"
             type="text"
@@ -741,250 +958,278 @@
             placeholder="z. B. Lukas"
             oninput="handleDisplayNameInput()"
             onblur="saveMyDisplayName()"
-            onkeydown="if (event.key === 'Enter') { this.blur(); }"
-            class="w-full px-3 py-2 text-sm rounded-xl border outline-none transition"
+            class="w-full px-3.5 py-2.5 text-sm rounded-xl border outline-none transition"
             style="background-color: var(--card-bg); color: var(--text-main); border-color: var(--border-subtle);"
           />
         </div>
+
+        <form onsubmit="handleAddFriend(event)" class="space-y-1.5">
+          <label id="friends-add-label" for="friend-code-input" class="text-xs font-bold uppercase tracking-wider theme-muted">Freund hinzufügen</label>
+          <div class="flex gap-2">
+            <input
+              id="friend-code-input"
+              type="text"
+              placeholder="CHORD-1A2B"
+              class="flex-1 px-3.5 py-2.5 text-sm font-mono uppercase rounded-xl border outline-none transition"
+              style="background-color: var(--card-bg); color: var(--text-main); border-color: var(--border-subtle);"
+            />
+            <button
+              type="submit"
+              class="px-4 py-2.5 rounded-xl text-sm font-bold hover:opacity-90 transition cursor-pointer"
+              style="background-color: var(--primary); color: var(--hero-text);"
+            >
+              +
+            </button>
+          </div>
+          <p id="friends-feedback" class="hidden text-xs mt-1.5 font-medium"></p>
+        </form>
       </div>
 
-      <!-- Freund hinzufügen -->
-      <form onsubmit="handleAddFriend(event)" class="mb-5">
-        <label for="friend-code-input" id="friends-add-label" class="block text-xs font-bold uppercase tracking-wider theme-muted mb-2">Freund hinzufügen</label>
-        <div class="flex gap-2">
-          <input
-            id="friend-code-input"
-            type="text"
-            placeholder="CHORD-XXXX"
-            class="flex-1 min-w-0 px-3 py-2 text-sm font-mono uppercase rounded-xl border outline-none transition"
-            style="background-color: var(--card-bg); color: var(--text-main); border-color: var(--border-subtle);"
-          />
-          <button
-            type="submit"
-            id="btn-add-friend"
-            class="px-4 py-2 rounded-xl text-sm font-bold shrink-0 hover:opacity-90 transition cursor-pointer"
-            style="background-color: var(--primary); color: var(--hero-text);"
-          >
-            +
-          </button>
-        </div>
-        <p id="friends-feedback" class="hidden text-xs mt-1.5 font-medium"></p>
-      </form>
-
-      <!-- Freunde-Liste (Tägliche XP) -->
-      <div class="flex items-center justify-between mb-2.5">
-        <h3 id="friends-list-heading" class="text-xs font-bold uppercase tracking-wider theme-muted">Heute im Vergleich</h3>
-        <button
-          type="button"
-          onclick="refreshFriendsXP()"
-          id="btn-refresh-friends"
-          class="text-xs font-semibold theme-muted hover:opacity-80 flex items-center gap-1 cursor-pointer"
-        >
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-          </svg>
-          <span id="friends-refresh-label">Aktualisieren</span>
-        </button>
-      </div>
-
-      <div id="friends-list" class="space-y-2.5 flex-1">
-        <!-- Dynamisch befüllt -->
-      </div>
-
-      <p id="friends-privacy-note" class="mt-5 pt-4 border-t text-[11px] leading-relaxed theme-muted" style="border-color: var(--border-subtle);">
+      <p id="friends-privacy-note" class="text-[11px] theme-muted mt-6 pt-4 border-t" style="border-color: var(--border-subtle);">
         Es wird nur dein heutiger XP-Wert und dein Anzeigename geteilt – niemals deine Aufgaben.
       </p>
-    </aside>
+    </div>
   </div>
 
   <!-- ============================================================ -->
-  <!-- JAVASCRIPT: LOGIK, STATE & LOCALSTORAGE                      -->
+  <!-- TIMER ABGELAUFEN / ÜBERZIEHEN MODAL                          -->
+  <!-- ============================================================ -->
+  <div
+    id="overtime-modal"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="overtime-modal-title"
+  >
+    <div class="theme-card border rounded-[24px] w-full max-w-sm p-6 shadow-2xl modal-animate text-center">
+      <div class="w-14 h-14 mx-auto mb-4 rounded-2xl flex items-center justify-center" style="background-color: var(--bonus-gold-soft); color: var(--bonus-soft-text);">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <circle cx="12" cy="13" r="8"></circle>
+          <path stroke-linecap="round" d="M12 9v4l2.5 2.5M9 2h6"></path>
+        </svg>
+      </div>
+      <h2 id="overtime-modal-title" class="text-lg font-extrabold theme-text mb-1">Zeit abgelaufen!</h2>
+      <p id="overtime-modal-subtitle" class="text-sm theme-muted mb-5">
+        Möchtest du überziehen und Extra-XP sammeln?
+      </p>
+      <div id="overtime-rate-info" class="text-xs font-bold px-3 py-2 rounded-xl theme-soft border theme-text mb-5">
+        <!-- z. B. +1 XP alle 60 Sek. -->
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button
+          type="button"
+          onclick="finishTaskFromOvertimeModal()"
+          class="py-2.5 px-4 rounded-xl theme-soft border theme-text text-sm font-bold hover:opacity-85 transition cursor-pointer"
+        >
+          Fertig
+        </button>
+        <button
+          type="button"
+          onclick="startOvertimeMode()"
+          class="py-2.5 px-4 rounded-xl text-sm font-bold hover:opacity-90 transition cursor-pointer"
+          style="background-color: var(--bonus-gold); color: var(--bonus-text);"
+        >
+          Überziehen (+XP)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- TIMER NACHTRÄGLICH EINSTELLEN MODAL                          -->
+  <!-- ============================================================ -->
+  <div
+    id="set-timer-modal"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
+    role="dialog"
+    aria-modal="true"
+    onclick="if (event.target === this) closeSetTimerModal();"
+  >
+    <div class="theme-card border rounded-[24px] w-full max-w-xs p-6 shadow-2xl modal-animate text-center">
+      <h2 class="text-lg font-extrabold theme-text mb-1">Timer einstellen</h2>
+      <p id="set-timer-task-title" class="text-xs theme-muted mb-4 truncate"></p>
+      <form onsubmit="saveSetTimerModal(event)" class="space-y-4">
+        <div class="flex items-center justify-center gap-2">
+          <input
+            id="set-timer-minutes-input"
+            type="number"
+            min="1"
+            max="240"
+            value="25"
+            required
+            class="w-24 px-3 py-2 text-lg font-extrabold text-center rounded-xl border outline-none"
+            style="background-color: var(--card-bg); color: var(--text-main); border-color: var(--border-subtle);"
+          />
+          <span class="text-sm font-bold theme-muted">min</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            onclick="closeSetTimerModal()"
+            class="py-2.5 rounded-xl theme-soft border theme-text text-sm font-bold hover:opacity-85 transition cursor-pointer"
+          >
+            Abbrechen
+          </button>
+          <button
+            type="submit"
+            class="py-2.5 rounded-xl text-sm font-bold hover:opacity-90 transition cursor-pointer"
+            style="background-color: var(--primary); color: var(--hero-text);"
+          >
+            Starten
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- JAVASCRIPT                                                   -->
   <!-- ============================================================ -->
   <script>
-    const STORAGE_KEY = 'chordination_data_v1';
-    const LEGACY_STORAGE_KEY = 'tagwerk_data_v1';
-    const LANG_STORAGE_KEY = 'chordination_lang_v1';
-    const THEME_STORAGE_KEY = 'chordination_theme_v1';
-    const FRIENDS_STORAGE_KEY = 'chordination_friends_v1';
+    const STORAGE_KEY = 'chordinate_data_v1';
+    const LEGACY_STORAGE_KEY = 'chordination_data_v1';
+    const THEME_STORAGE_KEY = 'chordinate_theme_v1';
+    const LANG_STORAGE_KEY = 'chordinate_lang_v1';
+    const FRIENDS_STORAGE_KEY = 'chordinate_friends_v1';
+    const SETTINGS_STORAGE_KEY = 'chordinate_settings_v1';
 
-    // ============================================================
-    // SUPABASE KONFIGURATION (für Live-XP-Sync mit Freunden)
-    // Trage hier deine Project URL und deinen anon public Key ein:
-    // ============================================================
+    // Einstellungen (XP-Schrittweite)
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return { xpStep: Math.max(1, Math.min(50, parseInt(parsed.xpStep, 10) || 10)) };
+        }
+      } catch (e) {}
+      return { xpStep: 10 };
+    }
+
+    let appSettings = loadSettings();
+
+    function saveSettings() {
+      try { localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(appSettings)); } catch (e) {}
+    }
+
+    function setXPStep(step) {
+      const clamped = Math.max(1, Math.min(50, parseInt(step, 10) || 10));
+      appSettings.xpStep = clamped;
+      saveSettings();
+      const customInput = document.getElementById('xp-step-custom');
+      if (customInput && ![5, 10, 20].includes(clamped)) customInput.value = clamped;
+      else if (customInput) customInput.value = '';
+      renderXPStepButtons();
+      updateNewFormSlider();
+      renderHeute();
+    }
+
+    function handleCustomXPStep(val) {
+      const parsed = parseInt(val, 10);
+      if (!isNaN(parsed) && parsed >= 1 && parsed <= 50) {
+        appSettings.xpStep = parsed;
+        saveSettings();
+        renderXPStepButtons();
+        updateNewFormSlider();
+        renderHeute();
+      }
+    }
+
+    function renderXPStepButtons() {
+      [5, 10, 20].forEach(val => {
+        const btn = document.getElementById(`xp-step-btn-${val}`);
+        if (!btn) return;
+        const active = appSettings.xpStep === val;
+        btn.style.backgroundColor = active ? 'var(--primary)' : 'var(--card-bg)';
+        btn.style.color = active ? 'var(--hero-text)' : 'var(--text-main)';
+        btn.style.borderColor = active ? 'var(--primary)' : 'var(--border-subtle)';
+      });
+    }
+
+    // Supabase Live-Sync (feste Konfiguration)
     const SUPABASE_URL = 'https://sxyrfhxabygynsuxmumk.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_kmwxIXwZEj5ndPMtqrqbqg_5pw0eXEb';
-
-    const supabaseClient = (
-      SUPABASE_URL &&
-      SUPABASE_ANON_KEY &&
-      window.supabase &&
-      typeof window.supabase.createClient === 'function'
-    )
+    const supabaseClient = (window.supabase && SUPABASE_URL && SUPABASE_ANON_KEY)
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
 
-    // Voreingestellte Themes
-    const THEME_PRESETS = {
-      forest: {
-        id: 'forest',
-        names: { de: 'Wald', en: 'Forest', es: 'Bosque', fr: 'Forêt', tr: 'Orman' },
-        primary: '#0f4c36',
-        secondary: '#f5c842',
-        bg: '#edf3ef'
+    // Sprach-Optionen für das Custom Dropdown
+    const LANG_OPTIONS = [
+      { code: 'de', flag: '🇩🇪', label: 'DE' },
+      { code: 'en', flag: '🇬🇧', label: 'EN' },
+      { code: 'es', flag: '🇪🇸', label: 'ES' },
+      { code: 'fr', flag: '🇫🇷', label: 'FR' },
+      {
+        code: 'tr',
+        label: 'TR',
+        flag: `<svg class="w-4 h-3 rounded-[2px] shrink-0" viewBox="0 0 24 16" aria-hidden="true">
+          <rect width="24" height="16" fill="#E30A17"/>
+          <circle cx="9.2" cy="8" r="4" fill="#FFFFFF"/>
+          <circle cx="10.4" cy="8" r="3.2" fill="#E30A17"/>
+          <circle cx="15.2" cy="8" r="1.45" fill="#FFFFFF"/>
+        </svg>`
       },
-      ocean: {
-        id: 'ocean',
-        names: { de: 'Ozean', en: 'Ocean', es: 'Océano', fr: 'Océan', tr: 'Okyanus' },
-        primary: '#0f4c81',
-        secondary: '#f97316',
-        bg: '#f0f5fa'
+      { code: 'it', flag: '🇮🇹', label: 'IT' },
+      {
+        code: 'pt',
+        label: 'PT',
+        flag: `<svg class="w-4 h-3 rounded-[2px] shrink-0" viewBox="0 0 24 16" aria-hidden="true">
+          <rect width="9.6" height="16" fill="#006600"/>
+          <rect x="9.6" width="14.4" height="16" fill="#FF0000"/>
+          <circle cx="9.6" cy="8" r="3" fill="#FFCC00"/>
+        </svg>`
       },
-      terracotta: {
-        id: 'terracotta',
-        names: { de: 'Terrakotta', en: 'Terracotta', es: 'Terracota', fr: 'Terre cuite', tr: 'Terakota' },
-        primary: '#8c3b2b',
-        secondary: '#d4a373',
-        bg: '#faf6f2'
-      },
-      plum: {
-        id: 'plum',
-        names: { de: 'Pflaume', en: 'Plum', es: 'Ciruela', fr: 'Prune', tr: 'Mürdüm' },
-        primary: '#4a2545',
-        secondary: '#eab308',
-        bg: '#f7f4f8'
-      },
-      midnight: {
-        id: 'midnight',
-        names: { de: 'Nacht', en: 'Midnight', es: 'Medianoche', fr: 'Minuit', tr: 'Gece' },
-        primary: '#10b981',
-        secondary: '#f59e0b',
-        bg: '#111827'
-      }
-    };
+      { code: 'nl', flag: '🇳🇱', label: 'NL' },
+      { code: 'pl', flag: '🇵🇱', label: 'PL' }
+    ];
 
-    // Farb-Hilfsfunktionen für automatische Kontrast- & Ableitungsfarben
-    function hexToRgb(hex) {
-      const clean = (hex || '#0f4c36').replace('#', '');
-      const full = clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean;
-      const num = parseInt(full, 16);
-      return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
-    }
-
-    function rgbToHex(r, g, b) {
-      const clamp = v => Math.max(0, Math.min(255, Math.round(v)));
-      return '#' + [r, g, b].map(v => clamp(v).toString(16).padStart(2, '0')).join('');
-    }
-
-    function mixHex(hex1, hex2, weight) {
-      const a = hexToRgb(hex1);
-      const b = hexToRgb(hex2);
-      return rgbToHex(
-        a.r * (1 - weight) + b.r * weight,
-        a.g * (1 - weight) + b.g * weight,
-        a.b * (1 - weight) + b.b * weight
-      );
-    }
-
-    function getLuminance(hex) {
-      const { r, g, b } = hexToRgb(hex);
-      const toLin = v => {
-        const s = v / 255;
-        return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
-      };
-      return 0.2126 * toLin(r) + 0.7152 * toLin(g) + 0.0722 * toLin(b);
-    }
-
-    function isDarkColor(hex) {
-      return getLuminance(hex) < 0.36;
-    }
+    // Theme-Voreinstellungen
+    const DEFAULT_THEME = { primary: '#0f4c36', secondary: '#f5c842', bg: '#edf3ef' };
+    const THEME_PRESETS = [
+      { id: 'forest', primary: '#0f4c36', secondary: '#f5c842', bg: '#edf3ef', names: { de: 'Wald', en: 'Forest', es: 'Bosque', fr: 'Forêt', tr: 'Orman' } },
+      { id: 'ocean', primary: '#1e3a8a', secondary: '#38bdf8', bg: '#eff6ff', names: { de: 'Ozean', en: 'Ocean', es: 'Océano', fr: 'Océan', tr: 'Okyanus' } },
+      { id: 'berry', primary: '#701a75', secondary: '#f472b6', bg: '#fdf4ff', names: { de: 'Beere', en: 'Berry', es: 'Baya', fr: 'Baie', tr: 'Böğürtlen' } },
+      { id: 'slate', primary: '#1e293b', secondary: '#f59e0b', bg: '#f1f5f9', names: { de: 'Schiefer', en: 'Slate', es: 'Pizarra', fr: 'Ardoise', tr: 'Arduvaz' } },
+      { id: 'terracotta', primary: '#9a3412', secondary: '#fbbf24', bg: '#fff7ed', names: { de: 'Terrakotta', en: 'Terracotta', es: 'Terracota', fr: 'Terre cuite', tr: 'Toprak' } },
+      { id: 'mint', primary: '#065f46', secondary: '#34d399', bg: '#ecfdf5', names: { de: 'Minze', en: 'Mint', es: 'Menta', fr: 'Menthe', tr: 'Nane' } }
+    ];
 
     function loadTheme() {
       try {
         const raw = localStorage.getItem(THEME_STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && parsed.primary && parsed.secondary && parsed.bg) {
-            return parsed;
-          }
-        }
+        if (raw) return { ...DEFAULT_THEME, ...JSON.parse(raw) };
       } catch (e) {}
-      return { preset: 'forest', primary: '#0f4c36', secondary: '#f5c842', bg: '#edf3ef' };
+      return { ...DEFAULT_THEME };
     }
 
     let currentTheme = loadTheme();
 
-    function saveTheme() {
-      try {
-        localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(currentTheme));
-      } catch (e) {}
-    }
-
-    function applyTheme(themeObj) {
+    function applyTheme(theme) {
+      currentTheme = { ...DEFAULT_THEME, ...theme };
       const root = document.documentElement;
-      const { primary, secondary, bg } = themeObj;
-      const darkBg = isDarkColor(bg);
-      const darkPrimary = isDarkColor(primary);
-      const darkSecondary = isDarkColor(secondary);
+      root.style.setProperty('--primary', currentTheme.primary);
+      root.style.setProperty('--bonus-gold', currentTheme.secondary);
+      root.style.setProperty('--bg-page', currentTheme.bg);
 
-      const cardBg = darkBg ? mixHex(bg, '#ffffff', 0.07) : '#ffffff';
-      const cardHover = darkBg ? mixHex(bg, '#ffffff', 0.11) : mixHex(bg, '#ffffff', 0.6);
-      const textMain = darkBg ? '#f3f4f6' : '#11241c';
-      const textMuted = darkBg ? '#9ca3af' : '#64766e';
-      const borderSubtle = darkBg ? mixHex(bg, '#ffffff', 0.14) : mixHex(bg, '#11241c', 0.12);
-      const primarySoft = darkBg ? mixHex(bg, primary, 0.22) : mixHex(primary, '#ffffff', 0.88);
-      const primaryBorder = darkBg ? mixHex(bg, primary, 0.35) : mixHex(primary, '#ffffff', 0.78);
-      const primaryHover = darkPrimary ? mixHex(primary, '#000000', 0.18) : mixHex(primary, '#000000', 0.12);
-      const heroText = darkPrimary ? '#ffffff' : '#111827';
-      const xpGreen = darkPrimary ? mixHex(primary, '#ffffff', 0.38) : mixHex(primary, '#000000', 0.28);
-      const xpEmpty = darkPrimary ? mixHex(primary, '#ffffff', 0.16) : mixHex(primary, '#000000', 0.16);
-      const bonusSoft = darkBg ? mixHex(bg, secondary, 0.2) : mixHex(secondary, '#ffffff', 0.82);
-      const bonusText = darkSecondary ? '#ffffff' : '#2a2100';
-      const bonusSoftText = darkBg ? mixHex(secondary, '#ffffff', 0.35) : mixHex(secondary, '#000000', 0.55);
-      const segmentBg = darkBg ? mixHex(bg, '#ffffff', 0.16) : mixHex(primary, '#ffffff', 0.84);
-      const calEmptyBg = darkBg ? mixHex(bg, '#ffffff', 0.05) : mixHex(bg, '#ffffff', 0.45);
-      const calMidBg = darkBg ? mixHex(bg, primary, 0.35) : mixHex(primary, '#ffffff', 0.72);
-
-      root.style.setProperty('--bg-page', bg);
-      root.style.setProperty('--primary', primary);
-      root.style.setProperty('--primary-hover', primaryHover);
-      root.style.setProperty('--primary-soft', primarySoft);
-      root.style.setProperty('--primary-border', primaryBorder);
-      root.style.setProperty('--card-bg', cardBg);
-      root.style.setProperty('--card-hover', cardHover);
-      root.style.setProperty('--border-subtle', borderSubtle);
-      root.style.setProperty('--bonus-gold', secondary);
-      root.style.setProperty('--bonus-gold-soft', bonusSoft);
-      root.style.setProperty('--bonus-text', bonusText);
-      root.style.setProperty('--bonus-soft-text', bonusSoftText);
-      root.style.setProperty('--xp-green', xpGreen);
-      root.style.setProperty('--xp-empty', xpEmpty);
-      root.style.setProperty('--hero-text', heroText);
-      root.style.setProperty('--text-main', textMain);
-      root.style.setProperty('--text-muted', textMuted);
-      root.style.setProperty('--segment-bg', segmentBg);
-      root.style.setProperty('--cal-empty-bg', calEmptyBg);
-      root.style.setProperty('--cal-mid-bg', calMidBg);
+      const sp = document.getElementById('theme-swatch-primary');
+      const ss = document.getElementById('theme-swatch-secondary');
+      const sb = document.getElementById('theme-swatch-bg');
+      if (sp) sp.style.backgroundColor = currentTheme.primary;
+      if (ss) ss.style.backgroundColor = currentTheme.secondary;
+      if (sb) sb.style.backgroundColor = currentTheme.bg;
 
       const metaTheme = document.querySelector('meta[name="theme-color"]');
-      if (metaTheme) metaTheme.setAttribute('content', primary);
+      if (metaTheme) metaTheme.setAttribute('content', currentTheme.primary);
 
-      // Modal Color-Picker synchronisieren
-      const pPrimary = document.getElementById('picker-primary');
-      const pSecondary = document.getElementById('picker-secondary');
-      const pBg = document.getElementById('picker-bg');
-      if (pPrimary) pPrimary.value = primary;
-      if (pSecondary) pSecondary.value = secondary;
-      if (pBg) pBg.value = bg;
-
-      const hPrimary = document.getElementById('hex-primary');
-      const hSecondary = document.getElementById('hex-secondary');
-      const hBg = document.getElementById('hex-bg');
-      if (hPrimary) hPrimary.textContent = primary.toLowerCase();
-      if (hSecondary) hSecondary.textContent = secondary.toLowerCase();
-      if (hBg) hBg.textContent = bg.toLowerCase();
+      try { localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(currentTheme)); } catch (e) {}
     }
 
     function openThemeModal() {
+      document.getElementById('picker-primary').value = currentTheme.primary;
+      document.getElementById('picker-secondary').value = currentTheme.secondary;
+      document.getElementById('picker-bg').value = currentTheme.bg;
+      document.getElementById('hex-primary').textContent = currentTheme.primary;
+      document.getElementById('hex-secondary').textContent = currentTheme.secondary;
+      document.getElementById('hex-bg').textContent = currentTheme.bg;
       renderThemePresets();
       document.getElementById('theme-modal').classList.remove('hidden');
     }
@@ -993,55 +1238,38 @@
       document.getElementById('theme-modal').classList.add('hidden');
     }
 
-    function selectPresetTheme(presetId) {
-      const preset = THEME_PRESETS[presetId];
-      if (!preset) return;
-      currentTheme = {
-        preset: preset.id,
-        primary: preset.primary,
-        secondary: preset.secondary,
-        bg: preset.bg
-      };
-      saveTheme();
-      applyTheme(currentTheme);
-      renderThemePresets();
-      if (currentView === 'kalender') renderCalendar();
-    }
-
     function handleCustomColorInput() {
       const primary = document.getElementById('picker-primary').value;
       const secondary = document.getElementById('picker-secondary').value;
       const bg = document.getElementById('picker-bg').value;
-      currentTheme = { preset: 'custom', primary, secondary, bg };
-      saveTheme();
-      applyTheme(currentTheme);
-      renderThemePresets();
-      if (currentView === 'kalender') renderCalendar();
+      document.getElementById('hex-primary').textContent = primary;
+      document.getElementById('hex-secondary').textContent = secondary;
+      document.getElementById('hex-bg').textContent = bg;
+      applyTheme({ primary, secondary, bg });
     }
 
     function resetTheme() {
-      selectPresetTheme('forest');
+      applyTheme({ ...DEFAULT_THEME });
+      openThemeModal();
     }
 
     function renderThemePresets() {
       const grid = document.getElementById('theme-preset-grid');
       if (!grid) return;
       grid.innerHTML = '';
-      Object.values(THEME_PRESETS).forEach(preset => {
-        const isActive = currentTheme.preset === preset.id;
+      THEME_PRESETS.forEach(preset => {
+        const isActive = preset.primary.toLowerCase() === currentTheme.primary.toLowerCase() && preset.bg.toLowerCase() === currentTheme.bg.toLowerCase();
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.onclick = () => selectPresetTheme(preset.id);
-        btn.className = `flex flex-col items-start gap-2 p-2.5 rounded-2xl border-2 text-left transition cursor-pointer ${
-          isActive ? 'shadow-sm' : 'hover:opacity-90'
-        }`;
-        btn.style.backgroundColor = 'var(--primary-soft)';
+        btn.onclick = () => { applyTheme(preset); openThemeModal(); };
+        btn.className = 'flex flex-col items-start gap-1.5 p-2.5 rounded-2xl border transition cursor-pointer hover:opacity-90';
+        btn.style.backgroundColor = isActive ? 'var(--primary-soft)' : 'var(--card-bg)';
         btn.style.borderColor = isActive ? 'var(--primary)' : 'var(--border-subtle)';
         btn.innerHTML = `
-          <div class="flex items-center -space-x-1.5">
-            <span class="w-5 h-5 rounded-full border border-white/60 shadow-xs" style="background-color:${preset.primary}"></span>
-            <span class="w-5 h-5 rounded-full border border-white/60 shadow-xs" style="background-color:${preset.secondary}"></span>
-            <span class="w-5 h-5 rounded-full border border-black/10 shadow-xs" style="background-color:${preset.bg}"></span>
+          <div class="flex w-full h-3 rounded-md overflow-hidden border border-black/10">
+            <span class="flex-1" style="background-color:${preset.primary};"></span>
+            <span class="flex-1" style="background-color:${preset.secondary};"></span>
+            <span class="flex-1" style="background-color:${preset.bg};"></span>
           </div>
           <span class="text-xs font-bold theme-text truncate w-full">${preset.names[currentLang] || preset.names.de}</span>
         `;
@@ -1049,7 +1277,88 @@
       });
     }
 
-    // Vollständige Übersetzungen (i18n) für DE, EN, ES, FR, TR
+    // Einstellungen-Modal Steuerung
+    function openSettingsModal() {
+      const customInput = document.getElementById('xp-step-custom');
+      if (customInput) customInput.value = ![5, 10, 20].includes(appSettings.xpStep) ? appSettings.xpStep : '';
+      renderXPStepButtons();
+      document.getElementById('settings-modal').classList.remove('hidden');
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settings-modal').classList.add('hidden');
+    }
+
+    function switchSettingsTab(tab) {
+      const tabs = ['general', 'timer', 'data'];
+      tabs.forEach(tName => {
+        const btn = document.getElementById(`settings-tab-${tName}`);
+        const panel = document.getElementById(`settings-panel-${tName}`);
+        if (tName === tab) {
+          panel.classList.remove('hidden');
+          btn.className = 'py-1.5 px-2 rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer';
+          btn.style.backgroundColor = 'var(--card-bg)';
+          btn.style.color = 'var(--text-main)';
+        } else {
+          panel.classList.add('hidden');
+          btn.className = 'py-1.5 px-2 rounded-xl text-xs font-semibold transition-all theme-muted hover:opacity-80 cursor-pointer';
+          btn.style.backgroundColor = 'transparent';
+          btn.style.color = 'var(--text-muted)';
+        }
+      });
+    }
+
+    // Custom Sprach-Dropdown
+    function toggleLangDropdown() {
+      const menu = document.getElementById('lang-dropdown-menu');
+      const btn = document.getElementById('lang-dropdown-btn');
+      const isHidden = menu.classList.contains('hidden');
+      if (isHidden) {
+        renderLangDropdownMenu();
+        menu.classList.remove('hidden');
+        btn.setAttribute('aria-expanded', 'true');
+      } else {
+        menu.classList.add('hidden');
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    }
+
+    function renderLangDropdownMenu() {
+      const menu = document.getElementById('lang-dropdown-menu');
+      if (!menu) return;
+      menu.innerHTML = LANG_OPTIONS.map(opt => {
+        const isActive = opt.code === currentLang;
+        return `
+          <button
+            type="button"
+            onclick="selectLangFromDropdown('${opt.code}')"
+            class="w-full px-3 py-1.5 text-left text-xs sm:text-sm font-bold flex items-center gap-1.5 transition cursor-pointer hover:opacity-85"
+            style="background-color: ${isActive ? 'var(--primary-soft)' : 'transparent'}; color: var(--text-main);"
+          >
+            <span>${opt.flag}</span>
+            <span>${opt.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectLangFromDropdown(code) {
+      setLanguage(code);
+      const menu = document.getElementById('lang-dropdown-menu');
+      const btn = document.getElementById('lang-dropdown-btn');
+      if (menu) menu.classList.add('hidden');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
+
+    document.addEventListener('click', (e) => {
+      const wrapper = document.getElementById('lang-dropdown-wrapper');
+      const menu = document.getElementById('lang-dropdown-menu');
+      if (wrapper && menu && !wrapper.contains(e.target)) {
+        menu.classList.add('hidden');
+      }
+    });
+
+    // Übersetzungen
     const I18N = {
       de: {
         locale: 'de-DE',
@@ -1067,6 +1376,9 @@
         types: { Ziel: 'Ziel', 'To-do': 'To-do', Aufgabe: 'Aufgabe' },
         effortLabel: 'Aufwand',
         commitForToday: 'Für heute vornehmen',
+        timerForTask: 'Mit Timer erledigen',
+        onLabel: 'An',
+        offLabel: 'Aus',
         addButton: 'Hinzufügen',
         headingCommitted: 'Heute vorgenommen',
         emptyCommitted: 'Für heute hast du dir noch nichts vorgenommen. Wähle unten eine Aufgabe mit „Vornehmen“ aus!',
@@ -1110,7 +1422,12 @@
         friendsInvalidCode: 'Bitte gib einen gültigen Code ein (z. B. CHORD-1A2B).',
         friendsAlreadyAdded: 'Dieser Code ist bereits in deiner Liste.',
         friendsSelfCode: 'Das ist dein eigener Code.',
-        friendsRemove: 'Entfernen'
+        friendsRemove: 'Entfernen',
+        friendsTabCompare: 'Vergleich',
+        friendsTabAdd: 'Hinzufügen',
+        friendsRefreshed: 'Fertig!',
+        weekSummary: (xp, streak) => `Diese Woche: ${xp} XP · ${streak} ${streak === 1 ? 'Tag' : 'Tage'} Streak`,
+        streakLabel: (n) => `${n} ${n === 1 ? 'Tag' : 'Tage'} Streak`
       },
       en: {
         locale: 'en-US',
@@ -1128,6 +1445,9 @@
         types: { Ziel: 'Goal', 'To-do': 'To-do', Aufgabe: 'Task' },
         effortLabel: 'Effort',
         commitForToday: 'Commit for today',
+        timerForTask: 'Track with timer',
+        onLabel: 'On',
+        offLabel: 'Off',
         addButton: 'Add task',
         headingCommitted: 'Committed today',
         emptyCommitted: 'Nothing committed for today yet. Pick a task below and tap "Commit"!',
@@ -1171,7 +1491,12 @@
         friendsInvalidCode: 'Please enter a valid code (e.g. CHORD-1A2B).',
         friendsAlreadyAdded: 'This code is already in your list.',
         friendsSelfCode: 'That is your own code.',
-        friendsRemove: 'Remove'
+        friendsRemove: 'Remove',
+        friendsTabCompare: 'Compare',
+        friendsTabAdd: 'Add',
+        friendsRefreshed: 'Updated!',
+        weekSummary: (xp, streak) => `This week: ${xp} XP · ${streak}-day streak`,
+        streakLabel: (n) => `${n}-day streak`
       },
       es: {
         locale: 'es-ES',
@@ -1189,6 +1514,9 @@
         types: { Ziel: 'Meta', 'To-do': 'Pendiente', Aufgabe: 'Tarea' },
         effortLabel: 'Esfuerzo',
         commitForToday: 'Proponerse para hoy',
+        timerForTask: 'Con temporizador',
+        onLabel: 'Sí',
+        offLabel: 'No',
         addButton: 'Añadir',
         headingCommitted: 'Propuesto para hoy',
         emptyCommitted: 'Aún no te has propuesto nada para hoy. ¡Elige una tarea abajo!',
@@ -1224,7 +1552,7 @@
         friendsAddLabel: 'Añadir amigo',
         friendsListHeading: 'Comparativa de hoy',
         friendsRefresh: 'Actualizar',
-        friendsEmpty: 'Aún no hay amigos añadidos. ¡Introduce un código arriba!',
+        friendsEmpty: 'Aún no hay amigos añadidos.',
         friendsYou: 'Tú',
         friendsSyncLive: 'En vivo',
         friendsSyncLocal: 'Local',
@@ -1232,7 +1560,12 @@
         friendsInvalidCode: 'Introduce un código válido (p. ej. CHORD-1A2B).',
         friendsAlreadyAdded: 'Este código ya está en tu lista.',
         friendsSelfCode: 'Ese es tu propio código.',
-        friendsRemove: 'Eliminar'
+        friendsRemove: 'Eliminar',
+        friendsTabCompare: 'Comparar',
+        friendsTabAdd: 'Añadir',
+        friendsRefreshed: '¡Listo!',
+        weekSummary: (xp, streak) => `Esta semana: ${xp} XP · Racha de ${streak} días`,
+        streakLabel: (n) => `Racha de ${n} días`
       },
       fr: {
         locale: 'fr-FR',
@@ -1250,6 +1583,9 @@
         types: { Ziel: 'Objectif', 'To-do': 'À faire', Aufgabe: 'Tâche' },
         effortLabel: 'Effort',
         commitForToday: "Prévoir pour aujourd'hui",
+        timerForTask: 'Avec minuteur',
+        onLabel: 'Oui',
+        offLabel: 'Non',
         addButton: 'Ajouter',
         headingCommitted: "Prévu aujourd'hui",
         emptyCommitted: "Rien de prévu pour aujourd'hui. Choisis une tâche ci-dessous !",
@@ -1285,7 +1621,7 @@
         friendsAddLabel: 'Ajouter un ami',
         friendsListHeading: "Aujourd'hui en direct",
         friendsRefresh: 'Actualiser',
-        friendsEmpty: "Aucun ami ajouté pour l'instant. Saisis un code ci-dessus !",
+        friendsEmpty: "Aucun ami ajouté pour l'instant.",
         friendsYou: 'Toi',
         friendsSyncLive: 'Direct',
         friendsSyncLocal: 'Local',
@@ -1293,7 +1629,12 @@
         friendsInvalidCode: 'Saisis un code valide (ex. CHORD-1A2B).',
         friendsAlreadyAdded: 'Ce code est déjà dans ta liste.',
         friendsSelfCode: "C'est ton propre code.",
-        friendsRemove: 'Retirer'
+        friendsRemove: 'Retirer',
+        friendsTabCompare: 'Comparer',
+        friendsTabAdd: 'Ajouter',
+        friendsRefreshed: 'À jour !',
+        weekSummary: (xp, streak) => `Cette semaine : ${xp} XP · Série de ${streak} j`,
+        streakLabel: (n) => `Série de ${n} j`
       },
       tr: {
         locale: 'tr-TR',
@@ -1311,6 +1652,9 @@
         types: { Ziel: 'Hedef', 'To-do': 'Yapılacak', Aufgabe: 'Görev' },
         effortLabel: 'Efor',
         commitForToday: 'Bugüne hedefle',
+        timerForTask: 'Zamanlayıcı ile',
+        onLabel: 'Açık',
+        offLabel: 'Kapalı',
         addButton: 'Ekle',
         headingCommitted: 'Bugün hedeflenenler',
         emptyCommitted: 'Bugün için henüz bir görev hedeflemedin. Aşağıdan bir görev seç!',
@@ -1346,7 +1690,7 @@
         friendsAddLabel: 'Arkadaş ekle',
         friendsListHeading: 'Bugün karşılaştırma',
         friendsRefresh: 'Yenile',
-        friendsEmpty: 'Henüz arkadaş eklenmedi. Yukarıya bir kod gir!',
+        friendsEmpty: 'Henüz arkadaş eklenmedi.',
         friendsYou: 'Sen',
         friendsSyncLive: 'Canlı',
         friendsSyncLocal: 'Yerel',
@@ -1354,7 +1698,100 @@
         friendsInvalidCode: 'Lütfen geçerli bir kod gir (örn. CHORD-1A2B).',
         friendsAlreadyAdded: 'Bu kod zaten listende.',
         friendsSelfCode: 'Bu senin kendi kodun.',
-        friendsRemove: 'Kaldır'
+        friendsRemove: 'Kaldır',
+        friendsTabCompare: 'Karşılaştır',
+        friendsTabAdd: 'Ekle',
+        friendsRefreshed: 'Güncel!',
+        weekSummary: (xp, streak) => `Bu hafta: ${xp} XP · ${streak} gün seri`,
+        streakLabel: (n) => `${n} gün seri`
+      },
+      it: {
+        locale: 'it-IT', pageTitle: 'Chordinate – Attività e XP', tabToday: 'Oggi', tabCalendar: 'Calendario',
+        legendEffort: 'Impegno', legendBonus: 'Bonus', legendCommitted: 'In programma',
+        subtitleRemaining: (xp) => `Ancora ${xp} XP disponibili.`, subtitleAllDone: 'Ottimo!', subtitleDefault: 'Imposta attività per oggi.',
+        formHeading: 'Cosa c’è in programma?', formPlaceholder: 'es. Pulire le finestre',
+        types: { Ziel: 'Obiettivo', 'To-do': 'Da fare', Aufgabe: 'Attività' }, effortLabel: 'Impegno',
+        commitForToday: 'Programma per oggi', timerForTask: 'Con timer', onLabel: 'Sì', offLabel: 'No', addButton: 'Aggiungi',
+        headingCommitted: 'In programma oggi', emptyCommitted: 'Nulla in programma.', headingBacklog: 'Tutto il resto',
+        emptyBacklog: 'Nessuna attività aperta.', headingCompleted: 'Completato oggi', commitBtn: 'Programma',
+        uncommitBtn: 'Non oggi', bonusLabel: 'Bonus', reopenTitle: 'Riapri', deleteTitle: 'Elimina',
+        completeAria: (title) => `Completa ${title}`, prevMonth: 'Mese precedente', nextMonth: 'Mese successivo',
+        noTasksDay: 'Nessuna attività.', weekdays: ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'],
+        themeBtn: 'Tema', themeTitle: 'Personalizza Tema', themePresets: 'Preimpostati', themeCustom: 'Colori',
+        themePrimary: 'Primario', themeSecondary: 'Secondario', themeBg: 'Sfondo', themeReset: 'Reimposta', themeClose: 'Chiudi',
+        friendsBtn: 'Amici', friendsTitle: 'Amici', friendsMyCode: 'Il tuo codice', friendsCopy: 'Copia', friendsCopied: 'Copiato!',
+        friendsMyName: 'Nome', friendsNamePlaceholder: 'es. Marco', friendsAddLabel: 'Aggiungi amico',
+        friendsListHeading: 'Confronto', friendsRefresh: 'Aggiorna', friendsEmpty: 'Nessun amico.', friendsYou: 'Tu',
+        friendsSyncLive: 'Live', friendsSyncLocal: 'Locale', friendsPrivacy: 'Solo XP giornalieri condivisi.',
+        friendsInvalidCode: 'Codice non valido.', friendsAlreadyAdded: 'Già presente.', friendsSelfCode: 'È il tuo codice.',
+        friendsRemove: 'Rimuovi', friendsTabCompare: 'Confronto', friendsTabAdd: 'Aggiungi', friendsRefreshed: 'Fatto!',
+        weekSummary: (xp, streak) => `Questa settimana: ${xp} XP · ${streak}g streak`, streakLabel: (n) => `${n}g streak`
+      },
+      pt: {
+        locale: 'pt-PT', pageTitle: 'Chordinate – Tarefas e XP', tabToday: 'Hoje', tabCalendar: 'Calendário',
+        legendEffort: 'Esforço', legendBonus: 'Bónus', legendCommitted: 'Planeado',
+        subtitleRemaining: (xp) => `Ainda ${xp} XP disponíveis.`, subtitleAllDone: 'Excelente!', subtitleDefault: 'Define tarefas para hoje.',
+        formHeading: 'O que há para fazer?', formPlaceholder: 'ex. Limpar janelas',
+        types: { Ziel: 'Objetivo', 'To-do': 'Pendente', Aufgabe: 'Tarefa' }, effortLabel: 'Esforço',
+        commitForToday: 'Planear para hoje', timerForTask: 'Com temporizador', onLabel: 'Sim', offLabel: 'Não', addButton: 'Adicionar',
+        headingCommitted: 'Planeado para hoje', emptyCommitted: 'Nada planeado.', headingBacklog: 'Tudo o resto',
+        emptyBacklog: 'Sem tarefas abertas.', headingCompleted: 'Concluído hoje', commitBtn: 'Planear',
+        uncommitBtn: 'Hoje não', bonusLabel: 'Bónus', reopenTitle: 'Reabrir', deleteTitle: 'Eliminar',
+        completeAria: (title) => `Concluir ${title}`, prevMonth: 'Mês anterior', nextMonth: 'Mês seguinte',
+        noTasksDay: 'Nenhuma tarefa.', weekdays: ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'],
+        themeBtn: 'Tema', themeTitle: 'Personalizar Tema', themePresets: 'Predefinições', themeCustom: 'Cores',
+        themePrimary: 'Primária', themeSecondary: 'Secundária', themeBg: 'Fundo', themeReset: 'Repor', themeClose: 'Fechar',
+        friendsBtn: 'Amigos', friendsTitle: 'Amigos', friendsMyCode: 'O teu código', friendsCopy: 'Copiar', friendsCopied: 'Copiado!',
+        friendsMyName: 'Nome', friendsNamePlaceholder: 'ex. Tiago', friendsAddLabel: 'Adicionar amigo',
+        friendsListHeading: 'Comparação', friendsRefresh: 'Atualizar', friendsEmpty: 'Sem amigos.', friendsYou: 'Tu',
+        friendsSyncLive: 'Live', friendsSyncLocal: 'Local', friendsPrivacy: 'Apenas XP diários partilhados.',
+        friendsInvalidCode: 'Código inválido.', friendsAlreadyAdded: 'Já está na lista.', friendsSelfCode: 'É o teu código.',
+        friendsRemove: 'Remover', friendsTabCompare: 'Comparar', friendsTabAdd: 'Adicionar', friendsRefreshed: 'Pronto!',
+        weekSummary: (xp, streak) => `Esta semana: ${xp} XP · ${streak}d streak`, streakLabel: (n) => `${n}d streak`
+      },
+      nl: {
+        locale: 'nl-NL', pageTitle: 'Chordinate – Taken & XP', tabToday: 'Vandaag', tabCalendar: 'Kalender',
+        legendEffort: 'Inspanning', legendBonus: 'Bonus', legendCommitted: 'Gepland',
+        subtitleRemaining: (xp) => `Nog ${xp} XP mogelijk.`, subtitleAllDone: 'Top!', subtitleDefault: 'Plan taken voor vandaag.',
+        formHeading: 'Wat staat er op?', formPlaceholder: 'bijv. Ramen lappen',
+        types: { Ziel: 'Doel', 'To-do': 'To-do', Aufgabe: 'Taak' }, effortLabel: 'Inspanning',
+        commitForToday: 'Plannen voor vandaag', timerForTask: 'Met timer', onLabel: 'Aan', offLabel: 'Uit', addButton: 'Toevoegen',
+        headingCommitted: 'Vandaag gepland', emptyCommitted: 'Nog niets gepland.', headingBacklog: 'Alle andere taken',
+        emptyBacklog: 'Geen open taken.', headingCompleted: 'Vandaag afgerond', commitBtn: 'Plannen',
+        uncommitBtn: 'Niet vandaag', bonusLabel: 'Bonus', reopenTitle: 'Heropenen', deleteTitle: 'Verwijderen',
+        completeAria: (title) => `Voltooi ${title}`, prevMonth: 'Vorige maand', nextMonth: 'Volgende maand',
+        noTasksDay: 'Geen taken.', weekdays: ['Ma', 'Di', 'Wo', 'Do', 'Vr', 'Za', 'Zo'],
+        themeBtn: 'Thema', themeTitle: 'Thema Aanpassen', themePresets: 'Presets', themeCustom: 'Kleuren',
+        themePrimary: 'Primair', themeSecondary: 'Secundair', themeBg: 'Achtergrond', themeReset: 'Resetten', themeClose: 'Sluiten',
+        friendsBtn: 'Vrienden', friendsTitle: 'Vrienden', friendsMyCode: 'Jouw code', friendsCopy: 'Kopiëren', friendsCopied: 'Gekopieerd!',
+        friendsMyName: 'Naam', friendsNamePlaceholder: 'bijv. Bram', friendsAddLabel: 'Vriend toevoegen',
+        friendsListHeading: 'Vandaag', friendsRefresh: 'Vernieuwen', friendsEmpty: 'Geen vrienden.', friendsYou: 'Jij',
+        friendsSyncLive: 'Live', friendsSyncLocal: 'Lokaal', friendsPrivacy: 'Alleen dagelijkse XP gedeeld.',
+        friendsInvalidCode: 'Ongeldige code.', friendsAlreadyAdded: 'Staat al in je lijst.', friendsSelfCode: 'Dat is je eigen code.',
+        friendsRemove: 'Verwijderen', friendsTabCompare: 'Vergelijk', friendsTabAdd: 'Toevoegen', friendsRefreshed: 'Klaar!',
+        weekSummary: (xp, streak) => `Deze week: ${xp} XP · ${streak}d streak`, streakLabel: (n) => `${n}d streak`
+      },
+      pl: {
+        locale: 'pl-PL', pageTitle: 'Chordinate – Zadania i XP', tabToday: 'Dziś', tabCalendar: 'Kalendarz',
+        legendEffort: 'Wysiłek', legendBonus: 'Bonus', legendCommitted: 'Zaplanowane',
+        subtitleRemaining: (xp) => `Jeszcze ${xp} XP do zdobycia.`, subtitleAllDone: 'Świetnie!', subtitleDefault: 'Zaplanuj zadania na dziś.',
+        formHeading: 'Co jest do zrobienia?', formPlaceholder: 'np. Umyć okna',
+        types: { Ziel: 'Cel', 'To-do': 'Do zrobienia', Aufgabe: 'Zadanie' }, effortLabel: 'Wysiłek',
+        commitForToday: 'Zaplanuj na dziś', timerForTask: 'Z timerem', onLabel: 'Wł.', offLabel: 'Wył.', addButton: 'Dodaj',
+        headingCommitted: 'Zaplanowane na dziś', emptyCommitted: 'Nic nie zaplanowano.', headingBacklog: 'Wszystko inne',
+        emptyBacklog: 'Brak otwartych zadań.', headingCompleted: 'Ukończone dziś', commitBtn: 'Zaplanuj',
+        uncommitBtn: 'Nie dziś', bonusLabel: 'Bonus', reopenTitle: 'Otwórz', deleteTitle: 'Usuń',
+        completeAria: (title) => `Ukończ ${title}`, prevMonth: 'Poprzedni miesiąc', nextMonth: 'Następny miesiąc',
+        noTasksDay: 'Brak zadań.', weekdays: ['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb', 'Nd'],
+        themeBtn: 'Motyw', themeTitle: 'Dostosuj Motyw', themePresets: 'Gotowe', themeCustom: 'Kolory',
+        themePrimary: 'Główny', themeSecondary: 'Dodatkowy', themeBg: 'Tło', themeReset: 'Resetuj', themeClose: 'Zamknij',
+        friendsBtn: 'Znajomi', friendsTitle: 'Znajomi', friendsMyCode: 'Twój kod', friendsCopy: 'Kopiuj', friendsCopied: 'Skopiowano!',
+        friendsMyName: 'Nazwa', friendsNamePlaceholder: 'np. Piotr', friendsAddLabel: 'Dodaj znajomego',
+        friendsListHeading: 'Dziś', friendsRefresh: 'Odśwież', friendsEmpty: 'Brak znajomych.', friendsYou: 'Ty',
+        friendsSyncLive: 'Live', friendsSyncLocal: 'Lokalnie', friendsPrivacy: 'Udostępniane są tylko XP.',
+        friendsInvalidCode: 'Niepoprawny kod.', friendsAlreadyAdded: 'Już na liście.', friendsSelfCode: 'To Twój kod.',
+        friendsRemove: 'Usuń', friendsTabCompare: 'Porównanie', friendsTabAdd: 'Dodaj', friendsRefreshed: 'Gotowe!',
+        weekSummary: (xp, streak) => `Ten tydzień: ${xp} XP · ${streak}d streak`, streakLabel: (n) => `${n}d streak`
       }
     };
 
@@ -1379,95 +1816,89 @@
     function setLanguage(lang) {
       if (!I18N[lang]) return;
       currentLang = lang;
-      try {
-        localStorage.setItem(LANG_STORAGE_KEY, lang);
-      } catch (e) {}
+      try { localStorage.setItem(LANG_STORAGE_KEY, lang); } catch (e) {}
       applyStaticTranslations();
-      if (currentView === 'heute') {
-        renderHeute();
-      } else {
-        renderCalendar();
-      }
+      if (currentView === 'heute') renderHeute();
+      else renderCalendar();
     }
 
     function applyStaticTranslations() {
       const tr = t();
+      const setText = (id, text) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = text;
+      };
+      const setPlaceholder = (id, text) => {
+        const el = document.getElementById(id);
+        if (el) el.placeholder = text;
+      };
+
       document.documentElement.lang = currentLang;
       document.title = tr.pageTitle;
 
-      const selectEl = document.getElementById('lang-select');
-      if (selectEl) selectEl.value = currentLang;
+      const opt = LANG_OPTIONS.find(o => o.code === currentLang) || LANG_OPTIONS[0];
+      const currentLangEl = document.getElementById('lang-current-display');
+      if (currentLangEl) {
+        currentLangEl.className = 'inline-flex items-center gap-1.5';
+        currentLangEl.innerHTML = `${opt.flag}<span>${opt.label}</span>`;
+      }
 
-      document.getElementById('tab-heute').textContent = tr.tabToday;
-      document.getElementById('tab-kalender').textContent = tr.tabCalendar;
+      setText('tab-heute', tr.tabToday);
+      setText('tab-kalender', tr.tabCalendar);
+      setText('legend-effort', tr.legendEffort);
+      setText('legend-bonus', tr.legendBonus);
+      setText('legend-committed', tr.legendCommitted);
 
-      document.getElementById('legend-effort').textContent = tr.legendEffort;
-      document.getElementById('legend-bonus').textContent = tr.legendBonus;
-      document.getElementById('legend-committed').textContent = tr.legendCommitted;
+      setText('form-heading', tr.formHeading);
+      setPlaceholder('new-task-title', tr.formPlaceholder);
+      setText('type-btn-Ziel', tr.types.Ziel);
+      setText('type-btn-To-do', tr.types['To-do']);
+      setText('type-btn-Aufgabe', tr.types.Aufgabe);
+      setText('form-effort-label', tr.effortLabel);
+      setText('form-commit-label', tr.commitForToday);
+      setText('form-timer-label', tr.timerForTask);
+      setText('new-timer-badge', newFormUseTimer ? tr.onLabel : tr.offLabel);
+      setText('form-submit-btn', tr.addButton);
 
-      document.getElementById('form-heading').textContent = tr.formHeading;
-      document.getElementById('new-task-title').placeholder = tr.formPlaceholder;
-      document.getElementById('type-btn-Ziel').textContent = tr.types.Ziel;
-      document.getElementById('type-btn-To-do').textContent = tr.types['To-do'];
-      document.getElementById('type-btn-Aufgabe').textContent = tr.types.Aufgabe;
-      document.getElementById('form-effort-label').textContent = tr.effortLabel;
-      document.getElementById('form-commit-label').textContent = tr.commitForToday;
-      document.getElementById('form-submit-btn').textContent = tr.addButton;
-
-      document.getElementById('heading-committed').textContent = tr.headingCommitted;
-      document.getElementById('empty-committed').textContent = tr.emptyCommitted;
-      document.getElementById('heading-backlog').textContent = tr.headingBacklog;
-      document.getElementById('empty-backlog').textContent = tr.emptyBacklog;
-      document.getElementById('heading-completed').textContent = tr.headingCompleted;
+      setText('heading-committed', tr.headingCommitted);
+      setText('empty-committed', tr.emptyCommitted);
+      setText('heading-backlog', tr.headingBacklog);
+      setText('empty-backlog', tr.emptyBacklog);
+      setText('heading-completed', tr.headingCompleted);
 
       const weekdaysEl = document.getElementById('calendar-weekdays');
       if (weekdaysEl) {
-        weekdaysEl.innerHTML = tr.weekdays
-          .map(day => `<div class="text-xs font-semibold theme-muted py-1">${day}</div>`)
-          .join('');
+        weekdaysEl.innerHTML = tr.weekdays.map(d => `<div class="text-xs font-semibold theme-muted py-1">${d}</div>`).join('');
       }
 
-      const btnTheme = document.getElementById('btn-open-theme');
-      if (btnTheme) {
-        btnTheme.title = tr.themeBtn;
-        btnTheme.setAttribute('aria-label', tr.themeBtn);
-      }
-      document.getElementById('theme-modal-title').textContent = tr.themeTitle;
-      document.getElementById('theme-presets-label').textContent = tr.themePresets;
-      document.getElementById('theme-custom-label').textContent = tr.themeCustom;
-      document.getElementById('theme-primary-label').textContent = tr.themePrimary;
-      document.getElementById('theme-secondary-label').textContent = tr.themeSecondary;
-      document.getElementById('theme-bg-label').textContent = tr.themeBg;
-      document.getElementById('theme-reset-btn').textContent = tr.themeReset;
-      document.getElementById('theme-close-btn').textContent = tr.themeClose;
+      setText('theme-modal-title', tr.themeTitle);
+      setText('theme-presets-label', tr.themePresets);
+      setText('theme-custom-label', tr.themeCustom);
+      setText('theme-primary-label', tr.themePrimary);
+      setText('theme-secondary-label', tr.themeSecondary);
+      setText('theme-bg-label', tr.themeBg);
+      setText('theme-reset-btn', tr.themeReset);
+      setText('theme-close-btn', tr.themeClose);
       renderThemePresets();
 
-      const btnFriends = document.getElementById('btn-open-friends');
-      if (btnFriends) {
-        btnFriends.title = tr.friendsBtn;
-        btnFriends.setAttribute('aria-label', tr.friendsBtn);
-      }
-      document.getElementById('btn-friends-label').textContent = tr.friendsBtn;
-      document.getElementById('friends-drawer-title').textContent = tr.friendsTitle;
-      document.getElementById('friends-my-code-label').textContent = tr.friendsMyCode;
-      document.getElementById('btn-copy-code').textContent = tr.friendsCopy;
-      document.getElementById('friends-my-name-label').textContent = tr.friendsMyName;
-      document.getElementById('my-display-name').placeholder = tr.friendsNamePlaceholder;
-      document.getElementById('friends-add-label').textContent = tr.friendsAddLabel;
-      document.getElementById('friends-list-heading').textContent = tr.friendsListHeading;
-      document.getElementById('friends-refresh-label').textContent = tr.friendsRefresh;
-      document.getElementById('friends-privacy-note').textContent = tr.friendsPrivacy;
-      const syncBadge = document.getElementById('sync-status-badge');
-      if (syncBadge) {
-        syncBadge.textContent = supabaseClient ? tr.friendsSyncLive : tr.friendsSyncLocal;
-      }
+      setText('btn-friends-label', tr.friendsBtn);
+      setText('friends-drawer-title', tr.friendsTitle);
+      setText('friends-my-code-label', tr.friendsMyCode);
+      setText('btn-copy-code', tr.friendsCopy);
+      setText('friends-my-name-label', tr.friendsMyName);
+      setPlaceholder('my-display-name', tr.friendsNamePlaceholder);
+      setText('friends-add-label', tr.friendsAddLabel);
+      setText('friends-list-heading', tr.friendsListHeading);
+      setText('friends-refresh-label', tr.friendsRefresh);
+      setText('friends-tab-compare', tr.friendsTabCompare);
+      setText('friends-tab-add', tr.friendsTabAdd);
+      setText('friends-privacy-note', tr.friendsPrivacy);
+      setText('sync-status-badge', supabaseClient ? tr.friendsSyncLive : tr.friendsSyncLocal);
       renderFriendsList();
     }
 
-    // Hilfsfunktion: lokales Datum als YYYY-MM-DD
     function getTodayKey() {
-      const now = new Date();
-      return formatDateKey(now);
+      return formatDateKey(new Date());
     }
 
     function formatDateKey(date) {
@@ -1479,66 +1910,75 @@
 
     function formatLongDate(dateStr) {
       const [y, m, d] = dateStr.split('-').map(Number);
-      const dateObj = new Date(y, m - 1, d);
-      return new Intl.DateTimeFormat(t().locale, {
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long',
-      }).format(dateObj);
+      return new Intl.DateTimeFormat(t().locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(y, m - 1, d));
     }
 
     function formatMonthYear(year, month) {
-      const dateObj = new Date(year, month, 1);
-      const formatted = new Intl.DateTimeFormat(t().locale, {
-        month: 'long',
-        year: 'numeric',
-      }).format(dateObj);
+      const formatted = new Intl.DateTimeFormat(t().locale, { month: 'long', year: 'numeric' }).format(new Date(year, month, 1));
       return formatted.charAt(0).toUpperCase() + formatted.slice(1);
-    }
-
-    function formatDateKey(date) {
-      const y = date.getFullYear();
-      const m = String(date.getMonth() + 1).padStart(2, '0');
-      const d = String(date.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
-    }
-
-    function formatGermanLongDate(dateStr) {
-      const [y, m, d] = dateStr.split('-').map(Number);
-      const dateObj = new Date(y, m - 1, d);
-      return dateObj.toLocaleDateString('de-DE', {
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long',
-      });
     }
 
     function calcBonus(effort) {
       return Math.round(effort * 0.5);
     }
 
-    // Standard-Daten für neue Nutzer (neutrale Beispiele)
+    // Streak & Wochen-XP berechnen
+    function calculateStreak() {
+      let streak = 0;
+      const d = new Date();
+      const todayItems = state.history[formatDateKey(d)] || [];
+      if (todayItems.length === 0) {
+        d.setDate(d.getDate() - 1);
+      }
+      while (true) {
+        const key = formatDateKey(d);
+        const items = state.history[key] || [];
+        if (items.length > 0) {
+          streak++;
+          d.setDate(d.getDate() - 1);
+        } else {
+          break;
+        }
+      }
+      return streak;
+    }
+
+    function calculateThisWeekXP() {
+      const now = new Date();
+      const dayOfWeek = (now.getDay() + 6) % 7;
+      const monday = new Date(now);
+      monday.setDate(now.getDate() - dayOfWeek);
+      monday.setHours(0, 0, 0, 0);
+
+      let total = 0;
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(monday);
+        d.setDate(monday.getDate() + i);
+        const items = state.history[formatDateKey(d)] || [];
+        total += items.reduce((s, item) => s + item.effort + item.bonus, 0);
+      }
+      return total;
+    }
+
+    // Standard-Daten
     function createInitialState() {
       return {
         tasks: [
-          { id: 't1', title: '15 Minuten spazieren gehen', type: 'Aufgabe', effort: 10, committed: true },
-          { id: 't2', title: 'Schreibtisch aufräumen', type: 'To-do', effort: 20, committed: true },
-          { id: 't3', title: 'Genug Wasser trinken', type: 'Ziel', effort: 10, committed: true },
-          { id: 't4', title: 'E-Mails beantworten', type: 'To-do', effort: 30, committed: false },
-          { id: 't5', title: 'Wocheneinkauf planen', type: 'Aufgabe', effort: 20, committed: false },
-          { id: 't6', title: '30 Minuten lesen oder lernen', type: 'Ziel', effort: 40, committed: false },
+          { id: 't1', title: '15 Minuten spazieren gehen', type: 'Aufgabe', effort: 10, committed: true, useTimer: false },
+          { id: 't2', title: 'Schreibtisch aufräumen', type: 'To-do', effort: 20, committed: true, useTimer: false },
+          { id: 't3', title: 'Genug Wasser trinken', type: 'Ziel', effort: 10, committed: true, useTimer: false },
+          { id: 't4', title: 'E-Mails beantworten', type: 'To-do', effort: 30, committed: false, useTimer: true },
+          { id: 't5', title: 'Wocheneinkauf planen', type: 'Aufgabe', effort: 20, committed: false, useTimer: false },
+          { id: 't6', title: '30 Minuten lesen oder lernen', type: 'Ziel', effort: 40, committed: false, useTimer: true },
         ],
-        // history[YYYY-MM-DD] = [{ id, title, type, effort, bonus, completedAt }]
         history: {}
       };
     }
 
-    // State laden & speichern
     function loadState() {
       try {
         let raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) {
-          // Bestehende Daten aus der alten Tagwerk-Version übernehmen
           const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
           if (legacyRaw) {
             localStorage.setItem(STORAGE_KEY, legacyRaw);
@@ -1555,24 +1995,321 @@
     }
 
     function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        console.warn('Konnte nicht in localStorage speichern:', e);
-      }
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
     }
 
     let state = loadState();
     let newFormType = 'Aufgabe';
     let newFormEffort = 30;
     let newFormCommit = false;
+    let newFormUseTimer = false;
+
+    // Vorgefertigte Routinen
+    function ensureRoutines() {
+      if (!Array.isArray(state.routines)) {
+        state.routines = [
+          { id: 'rt_gym', title: 'Gym', effort: 40 },
+          { id: 'rt_shower', title: 'Duschen', effort: 10 }
+        ];
+        saveState();
+      }
+    }
+
+    function toggleAddRoutineForm() {
+      const form = document.getElementById('add-routine-form');
+      if (!form) return;
+      form.classList.toggle('hidden');
+      if (!form.classList.contains('hidden')) {
+        const input = document.getElementById('new-routine-title');
+        if (input) input.focus();
+      }
+    }
+
+    function handleAddRoutine(event) {
+      event.preventDefault();
+      const titleInput = document.getElementById('new-routine-title');
+      const xpInput = document.getElementById('new-routine-xp');
+      const title = titleInput.value.trim();
+      if (!title) return;
+      const effort = Math.max(1, Math.min(200, parseInt(xpInput.value, 10) || 20));
+      ensureRoutines();
+      state.routines.push({
+        id: 'rt_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        title,
+        effort
+      });
+      saveState();
+      titleInput.value = '';
+      xpInput.value = '20';
+      document.getElementById('add-routine-form').classList.add('hidden');
+      renderRoutines();
+    }
+
+    function deleteRoutine(id) {
+      ensureRoutines();
+      state.routines = state.routines.filter(r => r.id !== id);
+      saveState();
+      renderRoutines();
+    }
+
+    function completeRoutineDirectly(id) {
+      ensureRoutines();
+      const routine = state.routines.find(r => r.id === id);
+      if (!routine) return;
+      const todayKey = getTodayKey();
+      if (!state.history[todayKey]) state.history[todayKey] = [];
+      state.history[todayKey].push({
+        id: 't_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        title: routine.title,
+        type: 'Aufgabe',
+        effort: routine.effort,
+        bonus: 0,
+        timeSpentSec: 0,
+        wasCommitted: false,
+        useTimer: false,
+        timerMinutes: null,
+        completedAt: Date.now()
+      });
+      saveState();
+      renderHeute();
+    }
+
+    function commitRoutineForToday(id) {
+      ensureRoutines();
+      const routine = state.routines.find(r => r.id === id);
+      if (!routine) return;
+      state.tasks.unshift({
+        id: 't_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        title: routine.title,
+        type: 'Aufgabe',
+        effort: routine.effort,
+        committed: true,
+        useTimer: false,
+        timerMinutes: null
+      });
+      saveState();
+      renderHeute();
+    }
+
+    function renderRoutines() {
+      ensureRoutines();
+      const listEl = document.getElementById('routines-list');
+      if (!listEl) return;
+      if (state.routines.length === 0) {
+        listEl.innerHTML = `<p class="text-[11px] theme-muted py-1">Noch keine Routinen angelegt.</p>`;
+        return;
+      }
+      listEl.innerHTML = state.routines.map(r => `
+        <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl theme-soft border transition">
+          <div class="flex items-center gap-2 min-w-0">
+            <button
+              type="button"
+              onclick="completeRoutineDirectly('${r.id}')"
+              class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 hover:opacity-80 transition cursor-pointer"
+              style="border-color: var(--primary); background-color: var(--card-bg);"
+              title="Sofort abhaken (+${r.effort} XP)"
+            ></button>
+            <div class="min-w-0">
+              <p class="text-xs font-semibold theme-text truncate">${escapeHtml(r.title)}</p>
+              <p class="text-[10px] font-bold theme-muted">${r.effort} XP</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button
+              type="button"
+              onclick="commitRoutineForToday('${r.id}')"
+              class="px-2 py-1 rounded-lg text-[10px] font-bold transition hover:opacity-85 cursor-pointer"
+              style="background-color: var(--card-bg); color: var(--primary); border: 1px solid var(--primary-border);"
+              title="Für heute vornehmen"
+            >
+              Vornehmen
+            </button>
+            <button
+              type="button"
+              onclick="deleteRoutine('${r.id}')"
+              class="p-1 rounded-md theme-muted hover:text-red-500 transition cursor-pointer"
+              title="Routine löschen"
+            >
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Timer State
+    let activeTimerTaskId = null;
+    let taskTimerInterval = null;
+    let taskElapsedMap = {};
+    let taskOvertimeMap = {};
+    let taskOvertimeSecMap = {};
+    let pendingOvertimeTaskId = null;
+    let pendingSetTimerTaskId = null;
+    let expandedTimeIds = new Set();
+
+    function getSecondsPerBonusXP(task) {
+      const targetSec = (task.timerMinutes || 25) * 60;
+      const baseXP = Math.max(1, task.effort || 10);
+      return Math.max(1, targetSec / baseXP);
+    }
+
+    function calcOvertimeXP(task, overtimeSec) {
+      if (!task || !overtimeSec || overtimeSec <= 0) return 0;
+      return Math.floor(overtimeSec / getSecondsPerBonusXP(task));
+    }
+
+    function formatTimerSeconds(totalSeconds) {
+      const s = Math.max(0, Math.floor(totalSeconds || 0));
+      const hrs = Math.floor(s / 3600);
+      const mins = Math.floor((s % 3600) / 60);
+      const secs = s % 60;
+      const mm = String(mins).padStart(2, '0');
+      const ss = String(secs).padStart(2, '0');
+      return hrs > 0 ? `${hrs}:${mm}:${ss}` : `${mm}:${ss}`;
+    }
+
+    function formatCompletedDuration(sec, isExpanded) {
+      if (!sec || sec <= 0) return '';
+      if (sec >= 300 && !isExpanded) {
+        return `${Math.round(sec / 60)} min`;
+      }
+      return formatTimerSeconds(sec);
+    }
+
+    function toggleCompletedTimeFormat(itemId) {
+      if (expandedTimeIds.has(itemId)) expandedTimeIds.delete(itemId);
+      else expandedTimeIds.add(itemId);
+      renderHeute();
+      if (currentView === 'kalender') renderCalendarDayDetail(selectedCalDate);
+    }
+
+    function openOvertimeModal(taskId) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      pendingOvertimeTaskId = taskId;
+      const secPerXP = Math.round(getSecondsPerBonusXP(task));
+      document.getElementById('overtime-modal-subtitle').textContent = `„${task.title}“ hat 00:00 erreicht. Möchtest du überziehen?`;
+      document.getElementById('overtime-rate-info').textContent = `+1 Extra-XP alle ${secPerXP} Sekunden`;
+      document.getElementById('overtime-modal').classList.remove('hidden');
+    }
+
+    function closeOvertimeModal() {
+      document.getElementById('overtime-modal').classList.add('hidden');
+      pendingOvertimeTaskId = null;
+    }
+
+    function finishTaskFromOvertimeModal() {
+      const id = pendingOvertimeTaskId;
+      closeOvertimeModal();
+      if (id) completeTask(id);
+    }
+
+    function startOvertimeMode() {
+      const id = pendingOvertimeTaskId;
+      closeOvertimeModal();
+      if (!id) return;
+      taskOvertimeMap[id] = true;
+      if (!taskOvertimeSecMap[id]) taskOvertimeSecMap[id] = 0;
+      startTaskInterval(id);
+      renderHeute();
+    }
+
+    function openSetTimerModal(taskId) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      pendingSetTimerTaskId = taskId;
+      document.getElementById('set-timer-task-title').textContent = task.title;
+      document.getElementById('set-timer-minutes-input').value = task.timerMinutes || 25;
+      document.getElementById('set-timer-modal').classList.remove('hidden');
+    }
+
+    function closeSetTimerModal() {
+      document.getElementById('set-timer-modal').classList.add('hidden');
+      pendingSetTimerTaskId = null;
+    }
+
+    function saveSetTimerModal(event) {
+      event.preventDefault();
+      const id = pendingSetTimerTaskId;
+      const input = document.getElementById('set-timer-minutes-input');
+      const minutes = Math.max(1, Math.min(240, parseInt(input ? input.value : '25', 10) || 25));
+      closeSetTimerModal();
+      if (!id) return;
+      const task = state.tasks.find(t => t.id === id);
+      if (!task) return;
+      task.useTimer = true;
+      task.timerMinutes = minutes;
+      saveState();
+      startTaskInterval(id);
+      renderHeute();
+    }
+
+    function startTaskInterval(taskId) {
+      if (taskTimerInterval) clearInterval(taskTimerInterval);
+      activeTimerTaskId = taskId;
+      if (!taskElapsedMap[taskId]) taskElapsedMap[taskId] = 0;
+
+      taskTimerInterval = setInterval(() => {
+        const task = state.tasks.find(t => t.id === taskId);
+        if (!task || !task.timerMinutes) {
+          clearInterval(taskTimerInterval);
+          taskTimerInterval = null;
+          activeTimerTaskId = null;
+          return;
+        }
+
+        const targetSec = task.timerMinutes * 60;
+
+        if (taskOvertimeMap[taskId]) {
+          taskOvertimeSecMap[taskId] = (taskOvertimeSecMap[taskId] || 0) + 1;
+          taskElapsedMap[taskId] = (taskElapsedMap[taskId] || 0) + 1;
+          const otXP = calcOvertimeXP(task, taskOvertimeSecMap[taskId]);
+          const displayEl = document.getElementById(`timer-display-${taskId}`);
+          if (displayEl) displayEl.textContent = `+${formatTimerSeconds(taskOvertimeSecMap[taskId])} (+${otXP} XP)`;
+        } else {
+          taskElapsedMap[taskId] = (taskElapsedMap[taskId] || 0) + 1;
+          const remaining = Math.max(0, targetSec - taskElapsedMap[taskId]);
+          const displayEl = document.getElementById(`timer-display-${taskId}`);
+          if (displayEl) displayEl.textContent = formatTimerSeconds(remaining);
+          if (remaining <= 0) {
+            clearInterval(taskTimerInterval);
+            taskTimerInterval = null;
+            activeTimerTaskId = null;
+            renderHeute();
+            openOvertimeModal(taskId);
+          }
+        }
+      }, 1000);
+    }
+
+    function toggleTaskTimer(taskId) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      if (!task.useTimer || !task.timerMinutes) {
+        openSetTimerModal(taskId);
+        return;
+      }
+      if (activeTimerTaskId === taskId) {
+        clearInterval(taskTimerInterval);
+        taskTimerInterval = null;
+        activeTimerTaskId = null;
+      } else {
+        startTaskInterval(taskId);
+      }
+      renderHeute();
+    }
+
+    function handleTaskCircleClick(id) {
+      completeTask(id);
+    }
 
     let currentView = 'heute';
     let calYear = new Date().getFullYear();
     let calMonth = new Date().getMonth();
     let selectedCalDate = getTodayKey();
 
-    // Ansicht wechseln (Heute / Kalender)
     function switchView(view) {
       currentView = view;
       const heuteEl = document.getElementById('view-heute');
@@ -1603,54 +2340,56 @@
       }
     }
 
-    // Interaktiver 10-Block Slider (0 bis 100 in 10er Schritten)
+    // Dynamischer Aufwand-Regler (segmentiert ab 5er-Schritten, kontinuierlich unter 5)
     function renderEffortSlider(container, value, onChange) {
-      container.innerHTML = '';
-      const activeCount = Math.round(value / 10);
+      const step = Math.max(1, appSettings.xpStep || 10);
+      const isContinuous = step < 5;
+      const clampedVal = Math.max(0, Math.min(100, value));
 
-      for (let i = 1; i <= 10; i++) {
-        const seg = document.createElement('div');
-        seg.className = 'effort-segment' + (i <= activeCount ? ' active' : '');
-        container.appendChild(seg);
+      container.innerHTML = '';
+      if (isContinuous) {
+        container.classList.add('continuous');
+        container.style.gridTemplateColumns = '';
+        const track = document.createElement('div');
+        track.className = 'effort-track';
+        const fill = document.createElement('div');
+        fill.className = 'effort-track-fill';
+        fill.style.width = `${clampedVal}%`;
+        track.appendChild(fill);
+        container.appendChild(track);
+      } else {
+        container.classList.remove('continuous');
+        const segmentCount = Math.max(1, Math.round(100 / step));
+        container.style.gridTemplateColumns = `repeat(${segmentCount}, 1fr)`;
+        const activeCount = Math.round(clampedVal / step);
+        for (let i = 1; i <= segmentCount; i++) {
+          const seg = document.createElement('div');
+          seg.className = 'effort-segment' + (i <= activeCount ? ' active' : '');
+          container.appendChild(seg);
+        }
       }
 
       const handle = document.createElement('div');
       handle.className = 'effort-handle';
-      handle.style.left = `${value}%`;
+      handle.style.left = `${clampedVal}%`;
       container.appendChild(handle);
 
       function updateFromPointer(clientX) {
         const rect = container.getBoundingClientRect();
         let ratio = (clientX - rect.left) / rect.width;
         ratio = Math.max(0, Math.min(1, ratio));
-        const snapped = Math.round(ratio * 10) * 10;
-        if (snapped !== value) {
-          onChange(snapped);
-        }
+        const raw = ratio * 100;
+        const snapped = Math.max(0, Math.min(100, Math.round(raw / step) * step));
+        if (snapped !== value) onChange(snapped);
       }
 
       let isDragging = false;
-
-      container.onpointerdown = (e) => {
-        isDragging = true;
-        container.setPointerCapture(e.pointerId);
-        updateFromPointer(e.clientX);
-      };
-
-      container.onpointermove = (e) => {
-        if (!isDragging) return;
-        updateFromPointer(e.clientX);
-      };
-
-      container.onpointerup = () => {
-        isDragging = false;
-      };
-      container.onpointercancel = () => {
-        isDragging = false;
-      };
+      container.onpointerdown = (e) => { isDragging = true; container.setPointerCapture(e.pointerId); updateFromPointer(e.clientX); };
+      container.onpointermove = (e) => { if (!isDragging) return; updateFromPointer(e.clientX); };
+      container.onpointerup = () => { isDragging = false; };
+      container.onpointercancel = () => { isDragging = false; };
     }
 
-    // Formular-Steuerung ("Was steht an?")
     function selectNewType(type) {
       newFormType = type;
       document.querySelectorAll('.type-btn').forEach(btn => {
@@ -1669,8 +2408,7 @@
     function updateNewFormSlider() {
       document.getElementById('new-effort-value').textContent = newFormEffort;
       document.getElementById('new-bonus-preview').textContent = `+${calcBonus(newFormEffort)} XP`;
-      const sliderEl = document.getElementById('new-effort-slider');
-      renderEffortSlider(sliderEl, newFormEffort, (val) => {
+      renderEffortSlider(document.getElementById('new-effort-slider'), newFormEffort, (val) => {
         newFormEffort = val;
         updateNewFormSlider();
       });
@@ -1680,15 +2418,30 @@
       newFormCommit = !newFormCommit;
       const btn = document.getElementById('toggle-commit-new');
       if (newFormCommit) {
-        btn.className = 'w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all border';
         btn.style.backgroundColor = 'var(--bonus-gold-soft)';
         btn.style.color = 'var(--bonus-soft-text)';
         btn.style.borderColor = 'var(--bonus-gold)';
       } else {
-        btn.className = 'w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl theme-soft theme-text text-sm font-medium transition-all border';
         btn.style.backgroundColor = 'var(--primary-soft)';
         btn.style.color = 'var(--text-main)';
         btn.style.borderColor = 'var(--primary-border)';
+      }
+    }
+
+    function toggleNewTimerMode() {
+      newFormUseTimer = !newFormUseTimer;
+      const btn = document.getElementById('toggle-timer-new');
+      const badge = document.getElementById('new-timer-badge');
+      const durationWrap = document.getElementById('new-timer-duration-wrap');
+      badge.textContent = newFormUseTimer ? t().onLabel : t().offLabel;
+      if (newFormUseTimer) {
+        btn.style.borderColor = 'var(--primary)';
+        badge.style.color = 'var(--primary)';
+        if (durationWrap) durationWrap.classList.remove('hidden');
+      } else {
+        btn.style.borderColor = 'var(--primary-border)';
+        badge.style.color = 'var(--text-muted)';
+        if (durationWrap) durationWrap.classList.add('hidden');
       }
     }
 
@@ -1698,27 +2451,28 @@
       const title = input.value.trim();
       if (!title) return;
 
-      const newTask = {
+      const minInput = document.getElementById('new-timer-minutes');
+      const timerMinutes = newFormUseTimer ? Math.max(1, Math.min(240, parseInt(minInput ? minInput.value : '25', 10) || 25)) : null;
+
+      state.tasks.unshift({
         id: 't_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
         title,
         type: newFormType,
         effort: newFormEffort,
-        committed: newFormCommit
-      };
-
-      state.tasks.unshift(newTask);
+        committed: newFormCommit,
+        useTimer: newFormUseTimer,
+        timerMinutes
+      });
       saveState();
 
-      // Formular zurücksetzen
       input.value = '';
       if (newFormCommit) toggleNewCommit();
+      if (newFormUseTimer) toggleNewTimerMode();
       newFormEffort = 30;
       updateNewFormSlider();
-
       renderHeute();
     }
 
-    // Task-Aktionen
     function toggleCommitTask(id) {
       const task = state.tasks.find(t => t.id === id);
       if (!task) return;
@@ -1728,6 +2482,11 @@
     }
 
     function deleteTask(id) {
+      if (activeTimerTaskId === id) {
+        clearInterval(taskTimerInterval);
+        taskTimerInterval = null;
+        activeTimerTaskId = null;
+      }
       state.tasks = state.tasks.filter(t => t.id !== id);
       saveState();
       renderHeute();
@@ -1747,18 +2506,31 @@
       const task = state.tasks[idx];
       const todayKey = getTodayKey();
 
-      if (!state.history[todayKey]) {
-        state.history[todayKey] = [];
+      if (activeTimerTaskId === id) {
+        clearInterval(taskTimerInterval);
+        taskTimerInterval = null;
+        activeTimerTaskId = null;
       }
+      const timeSpentSec = taskElapsedMap[id] || 0;
+      const overtimeSec = taskOvertimeSecMap[id] || 0;
+      const overtimeXP = calcOvertimeXP(task, overtimeSec);
+      delete taskElapsedMap[id];
+      delete taskOvertimeMap[id];
+      delete taskOvertimeSecMap[id];
 
-      const bonus = task.committed ? calcBonus(task.effort) : 0;
+      if (!state.history[todayKey]) state.history[todayKey] = [];
+      const bonus = (task.committed ? calcBonus(task.effort) : 0) + overtimeXP;
+
       state.history[todayKey].push({
         id: task.id,
         title: task.title,
         type: task.type,
         effort: task.effort,
         bonus,
+        timeSpentSec,
         wasCommitted: task.committed,
+        useTimer: Boolean(task.useTimer),
+        timerMinutes: task.timerMinutes || null,
         completedAt: Date.now()
       });
 
@@ -1779,14 +2551,15 @@
         title: item.title,
         type: item.type,
         effort: item.effort,
-        committed: Boolean(item.wasCommitted)
+        committed: Boolean(item.wasCommitted),
+        useTimer: Boolean(item.useTimer),
+        timerMinutes: item.timerMinutes || null
       });
 
       saveState();
       renderHeute();
     }
 
-    // HERO & LISTEN RENDERN
     function renderHeute() {
       const tr = t();
       const todayKey = getTodayKey();
@@ -1794,59 +2567,49 @@
       const committedTasks = state.tasks.filter(t => t.committed);
       const backlogTasks = state.tasks.filter(t => !t.committed);
 
-      // XP-Berechnung
       const earnedEffort = todayDone.reduce((sum, t) => sum + t.effort, 0);
       const earnedBonus = todayDone.reduce((sum, t) => sum + t.bonus, 0);
       const earnedTotal = earnedEffort + earnedBonus;
 
-      // Eigenen Tages-XP-Wert in Supabase synchronisieren (falls konfiguriert)
       syncMyDailyXP(earnedTotal);
 
       const plannedEffort = committedTasks.reduce((sum, t) => sum + t.effort, 0);
       const plannedBonus = committedTasks.reduce((sum, t) => sum + calcBonus(t.effort), 0);
       const plannedTotal = plannedEffort + plannedBonus;
 
-      // Hero aktualisieren
       document.getElementById('hero-date').textContent = formatLongDate(todayKey);
       document.getElementById('hero-xp').textContent = earnedTotal;
 
-      const subtitleEl = document.getElementById('hero-subtitle');
-      if (committedTasks.length > 0) {
-        subtitleEl.textContent = tr.subtitleRemaining(plannedTotal);
-      } else if (todayDone.length > 0) {
-        subtitleEl.textContent = tr.subtitleAllDone;
-      } else {
-        subtitleEl.textContent = tr.subtitleDefault;
-      }
+      const streak = calculateStreak();
+      const streakCountEl = document.getElementById('hero-streak-count');
+      const streakBadgeEl = document.getElementById('hero-streak-badge');
+      if (streakCountEl) streakCountEl.textContent = streak;
+      if (streakBadgeEl) streakBadgeEl.title = tr.streakLabel(streak);
 
-      // XP Block Grid (1 Block = 5 XP, Standard 18x3 = 54 Blöcke = 270 XP)
+      const subtitleEl = document.getElementById('hero-subtitle');
+      if (committedTasks.length > 0) subtitleEl.textContent = tr.subtitleRemaining(plannedTotal);
+      else if (todayDone.length > 0) subtitleEl.textContent = tr.subtitleAllDone;
+      else subtitleEl.textContent = tr.subtitleDefault;
+
       const gridEl = document.getElementById('xp-block-grid');
       const earnedEffortBlocks = Math.round(earnedEffort / 5);
       const earnedBonusBlocks = Math.round(earnedBonus / 5);
       const plannedEffortBlocks = Math.round(plannedEffort / 5);
       const plannedBonusBlocks = Math.round(plannedBonus / 5);
-
       const usedBlocks = earnedEffortBlocks + earnedBonusBlocks + plannedEffortBlocks + plannedBonusBlocks;
-      const minBlocks = 54; // 18 x 3
-      const totalBlocks = usedBlocks > minBlocks ? Math.ceil(usedBlocks / 18) * 18 : minBlocks;
+      const totalBlocks = usedBlocks > 54 ? Math.ceil(usedBlocks / 18) * 18 : 54;
 
       gridEl.innerHTML = '';
       for (let i = 0; i < totalBlocks; i++) {
         const block = document.createElement('div');
         block.className = 'xp-block';
-        if (i < earnedEffortBlocks) {
-          block.classList.add('earned-effort');
-        } else if (i < earnedEffortBlocks + earnedBonusBlocks) {
-          block.classList.add('earned-bonus');
-        } else if (i < earnedEffortBlocks + earnedBonusBlocks + plannedEffortBlocks) {
-          block.classList.add('planned-effort');
-        } else if (i < usedBlocks) {
-          block.classList.add('planned-bonus');
-        }
+        if (i < earnedEffortBlocks) block.classList.add('earned-effort');
+        else if (i < earnedEffortBlocks + earnedBonusBlocks) block.classList.add('earned-bonus');
+        else if (i < earnedEffortBlocks + earnedBonusBlocks + plannedEffortBlocks) block.classList.add('planned-effort');
+        else if (i < usedBlocks) block.classList.add('planned-bonus');
         gridEl.appendChild(block);
       }
 
-      // Liste: Heute vorgenommen
       const committedEl = document.getElementById('list-committed');
       const emptyCommitted = document.getElementById('empty-committed');
       committedEl.innerHTML = '';
@@ -1856,12 +2619,9 @@
       } else {
         committedEl.classList.remove('hidden');
         emptyCommitted.classList.add('hidden');
-        committedTasks.forEach(task => {
-          committedEl.appendChild(createTaskCardElement(task, true));
-        });
+        committedTasks.forEach(task => committedEl.appendChild(createTaskCardElement(task, true)));
       }
 
-      // Liste: Alles, was ansteht
       const backlogEl = document.getElementById('list-backlog');
       const emptyBacklog = document.getElementById('empty-backlog');
       backlogEl.innerHTML = '';
@@ -1871,12 +2631,9 @@
       } else {
         backlogEl.classList.remove('hidden');
         emptyBacklog.classList.add('hidden');
-        backlogTasks.forEach(task => {
-          backlogEl.appendChild(createTaskCardElement(task, false));
-        });
+        backlogTasks.forEach(task => backlogEl.appendChild(createTaskCardElement(task, false)));
       }
 
-      // Liste: Heute erledigt
       const completedSection = document.getElementById('section-completed');
       const completedEl = document.getElementById('list-completed');
       completedEl.innerHTML = '';
@@ -1885,6 +2642,8 @@
       } else {
         completedSection.classList.remove('hidden');
         todayDone.forEach(item => {
+          const isExpanded = expandedTimeIds.has(item.id);
+          const timeLabel = formatCompletedDuration(item.timeSpentSec, isExpanded);
           const row = document.createElement('div');
           row.className = 'p-4 sm:p-5 flex items-center justify-between gap-4 animate-in';
           row.innerHTML = `
@@ -1900,7 +2659,19 @@
               </button>
               <div class="min-w-0">
                 <p class="text-sm sm:text-base font-medium theme-muted line-through truncate">${escapeHtml(item.title)}</p>
-                <p class="text-xs theme-muted opacity-80">${escapeHtml(translateType(item.type))}</p>
+                <div class="flex items-center gap-2 mt-0.5">
+                  <span class="text-xs theme-muted opacity-80">${escapeHtml(translateType(item.type))}</span>
+                  ${timeLabel ? `
+                    <button
+                      type="button"
+                      onclick="toggleCompletedTimeFormat('${item.id}')"
+                      class="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold theme-soft theme-text hover:opacity-80 transition cursor-pointer"
+                      title="Klicken für exakte Zeit"
+                    >
+                      ⏱ ${timeLabel}
+                    </button>
+                  ` : ''}
+                </div>
               </div>
             </div>
             <div class="text-right shrink-0">
@@ -1920,12 +2691,26 @@
       card.onmouseenter = () => { card.style.backgroundColor = 'var(--card-hover)'; };
       card.onmouseleave = () => { card.style.backgroundColor = 'transparent'; };
       const bonus = calcBonus(task.effort);
+      const isTimerRunning = activeTimerTaskId === task.id;
+      const elapsedSec = taskElapsedMap[task.id] || 0;
+      const isOvertime = Boolean(taskOvertimeMap[task.id]);
+      const overtimeSec = taskOvertimeSecMap[task.id] || 0;
+      const overtimeXP = calcOvertimeXP(task, overtimeSec);
+      const isCountdown = Boolean(task.useTimer && task.timerMinutes);
+
+      let timerLabel = 'Timer';
+      if (isOvertime) {
+        timerLabel = `+${formatTimerSeconds(overtimeSec)} (+${overtimeXP} XP)`;
+      } else if (isCountdown) {
+        const remaining = Math.max(0, task.timerMinutes * 60 - elapsedSec);
+        timerLabel = formatTimerSeconds(remaining);
+      }
 
       card.innerHTML = `
         <div class="flex items-start justify-between gap-3 mb-3">
           <div class="flex items-start gap-3.5 min-w-0">
             <button
-              onclick="completeTask('${task.id}')"
+              onclick="handleTaskCircleClick('${task.id}')"
               class="check-circle mt-0.5 shrink-0"
               aria-label="${escapeHtml(tr.completeAria(task.title))}"
             ></button>
@@ -1941,12 +2726,31 @@
           </div>
         </div>
 
-        <div class="flex items-center gap-4 pl-10">
+        <div class="flex items-center gap-3 pl-10 flex-wrap sm:flex-nowrap">
           <div class="flex-1 min-w-[120px]">
             <div id="slider-${task.id}" class="effort-slider" aria-label="${escapeHtml(tr.effortLabel)}"></div>
           </div>
 
           <div class="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onclick="toggleTaskTimer('${task.id}')"
+              class="inline-flex items-center gap-1.5 pl-1.5 pr-3 py-1 rounded-full border text-xs font-bold font-mono transition-all shadow-xs hover:shadow-sm active:scale-[0.97] cursor-pointer"
+              style="background-color: ${isOvertime ? 'var(--bonus-gold)' : isTimerRunning ? 'var(--primary)' : 'var(--card-bg)'}; color: ${isOvertime ? 'var(--bonus-text)' : isTimerRunning ? 'var(--hero-text)' : 'var(--text-main)'}; border-color: ${isOvertime ? 'var(--bonus-gold)' : isTimerRunning ? 'var(--primary)' : 'var(--primary-border)'};"
+              title="Timer"
+            >
+              <span
+                class="w-6 h-6 rounded-full flex items-center justify-center shrink-0"
+                style="background-color: ${isOvertime ? 'rgba(0,0,0,0.12)' : isTimerRunning ? 'rgba(255,255,255,0.2)' : 'var(--primary-soft)'}; color: ${isOvertime ? 'var(--bonus-text)' : isTimerRunning ? 'var(--hero-text)' : 'var(--primary)'};"
+              >
+                ${isTimerRunning
+                  ? `<svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>`
+                  : `<svg class="w-3 h-3 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>`
+                }
+              </span>
+              <span id="timer-display-${task.id}">${timerLabel}</span>
+            </button>
+
             ${isCommitted
               ? `<button onclick="toggleCommitTask('${task.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium theme-muted hover:opacity-80 transition whitespace-nowrap">${escapeHtml(tr.uncommitBtn)}</button>`
               : `<button onclick="toggleCommitTask('${task.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl theme-soft hover:opacity-85 text-xs font-semibold transition whitespace-nowrap" style="color: var(--primary);">
@@ -1971,47 +2775,40 @@
         </div>
       `;
 
-      // Slider direkt nach Erstellen binden
       requestAnimationFrame(() => {
         const sliderEl = card.querySelector(`#slider-${task.id}`);
         if (sliderEl) {
-          renderEffortSlider(sliderEl, task.effort, (newVal) => {
-            updateTaskEffort(task.id, newVal);
-          });
+          renderEffortSlider(sliderEl, task.effort, (newVal) => updateTaskEffort(task.id, newVal));
         }
       });
 
       return card;
     }
 
-    // ============================================================
-    // KALENDER-ANSICHT
-    // ============================================================
+    // KALENDER
     function changeCalendarMonth(delta) {
       calMonth += delta;
-      if (calMonth < 0) {
-        calMonth = 11;
-        calYear--;
-      } else if (calMonth > 11) {
-        calMonth = 0;
-        calYear++;
-      }
+      if (calMonth < 0) { calMonth = 11; calYear--; }
+      else if (calMonth > 11) { calMonth = 0; calYear++; }
       renderCalendar();
     }
 
     function renderCalendar() {
-      document.getElementById('calendar-month-title').textContent = formatMonthYear(calYear, calMonth);
+      const weekXP = calculateThisWeekXP();
+      const streak = calculateStreak();
+      const summaryEl = document.getElementById('calendar-week-summary');
+      if (summaryEl) summaryEl.textContent = t().weekSummary(weekXP, streak);
 
+      document.getElementById('calendar-month-title').textContent = formatMonthYear(calYear, calMonth);
       const grid = document.getElementById('calendar-grid');
       grid.innerHTML = '';
 
       const firstDay = new Date(calYear, calMonth, 1);
       const lastDay = new Date(calYear, calMonth + 1, 0);
-      const startWeekday = (firstDay.getDay() + 6) % 7; // Mo = 0, So = 6
+      const startWeekday = (firstDay.getDay() + 6) % 7;
       const daysInMonth = lastDay.getDate();
       const todayKey = getTodayKey();
 
-      // Leere Zellen vor dem 1.
       for (let i = 0; i < startWeekday; i++) {
         const empty = document.createElement('div');
         empty.className = 'aspect-square';
@@ -2025,31 +2822,18 @@
         const isToday = dateKey === todayKey;
         const isSelected = dateKey === selectedCalDate;
 
-        // Farbintensität je nach aktivem Theme
         let bgStyle = 'var(--cal-empty-bg)';
         let textStyle = 'var(--text-main)';
-        if (dayXP >= 100) {
-          bgStyle = 'var(--primary)';
-          textStyle = 'var(--hero-text)';
-        } else if (dayXP >= 50) {
-          bgStyle = 'var(--xp-green)';
-          textStyle = 'var(--hero-text)';
-        } else if (dayXP > 0) {
-          bgStyle = 'var(--cal-mid-bg)';
-          textStyle = 'var(--text-main)';
-        }
+        if (dayXP >= 100) { bgStyle = 'var(--primary)'; textStyle = 'var(--hero-text)'; }
+        else if (dayXP >= 50) { bgStyle = 'var(--xp-green)'; textStyle = 'var(--hero-text)'; }
+        else if (dayXP > 0) { bgStyle = 'var(--cal-mid-bg)'; textStyle = 'var(--text-main)'; }
 
         const cell = document.createElement('button');
-        cell.onclick = () => {
-          selectedCalDate = dateKey;
-          renderCalendar();
-        };
-
+        cell.onclick = () => { selectedCalDate = dateKey; renderCalendar(); };
         cell.className = 'aspect-square rounded-2xl flex flex-col items-center justify-center p-1 transition-all border-2 hover:opacity-90 cursor-pointer';
         cell.style.backgroundColor = bgStyle;
         cell.style.color = textStyle;
         cell.style.borderColor = isSelected ? 'var(--primary)' : isToday ? 'var(--bonus-gold)' : 'transparent';
-
         cell.innerHTML = `
           <span class="text-xs sm:text-sm font-bold leading-none">${day}</span>
           ${dayXP > 0 ? `<span class="text-[10px] font-semibold mt-1 opacity-90">${dayXP}</span>` : ''}
@@ -2076,12 +2860,25 @@
       }
 
       items.forEach(item => {
+        const isExpanded = expandedTimeIds.has(item.id);
+        const timeLabel = formatCompletedDuration(item.timeSpentSec, isExpanded);
         const row = document.createElement('div');
         row.className = 'flex items-center justify-between p-3.5 rounded-xl theme-soft border';
         row.innerHTML = `
           <div>
             <p class="text-sm font-semibold theme-text">${escapeHtml(item.title)}</p>
-            <p class="text-xs theme-muted">${escapeHtml(translateType(item.type))}</p>
+            <div class="flex items-center gap-2 mt-0.5">
+              <span class="text-xs theme-muted">${escapeHtml(translateType(item.type))}</span>
+              ${timeLabel ? `
+                <button
+                  type="button"
+                  onclick="toggleCompletedTimeFormat('${item.id}')"
+                  class="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold border theme-card theme-text hover:opacity-80 transition cursor-pointer"
+                >
+                  ⏱ ${timeLabel}
+                </button>
+              ` : ''}
+            </div>
           </div>
           <div class="text-right">
             <span class="text-sm font-bold" style="color: var(--primary);">${item.effort} XP</span>
@@ -2092,22 +2889,17 @@
       });
     }
 
-    // XSS-Schutz
     function escapeHtml(str) {
       const div = document.createElement('div');
       div.textContent = str;
       return div.innerHTML;
     }
 
-    // ============================================================
-    // FREUNDE-DRAWER & SUPABASE SYNC LOGIK
-    // ============================================================
+    // FREUNDE-DRAWER & SUPABASE SYNC
     function generateFriendCode() {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
       let suffix = '';
-      for (let i = 0; i < 4; i++) {
-        suffix += chars.charAt(Math.floor(Math.random() * chars.length));
-      }
+      for (let i = 0; i < 4; i++) suffix += chars.charAt(Math.floor(Math.random() * chars.length));
       return `CHORD-${suffix}`;
     }
 
@@ -2119,25 +2911,38 @@
           if (parsed && parsed.myCode) return parsed;
         }
       } catch (e) {}
-      const initial = {
-        myCode: generateFriendCode(),
-        myName: '',
-        friends: [] // [{ code, name, xp, updatedAt }]
-      };
-      try {
-        localStorage.setItem(FRIENDS_STORAGE_KEY, JSON.stringify(initial));
-      } catch (e) {}
+      const initial = { myCode: generateFriendCode(), myName: '', friends: [] };
+      try { localStorage.setItem(FRIENDS_STORAGE_KEY, JSON.stringify(initial)); } catch (e) {}
       return initial;
     }
 
     let friendsState = loadFriendsState();
     let friendsPollInterval = null;
     let displayNameDebounceTimer = null;
+    let isRefreshingFriends = false;
+
+    function switchFriendsTab(tab) {
+      const compareBtn = document.getElementById('friends-tab-compare');
+      const addBtn = document.getElementById('friends-tab-add');
+      const comparePanel = document.getElementById('friends-panel-compare');
+      const addPanel = document.getElementById('friends-panel-add');
+      if (tab === 'compare') {
+        comparePanel.classList.remove('hidden'); addPanel.classList.add('hidden');
+        compareBtn.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all shadow-sm cursor-pointer';
+        compareBtn.style.backgroundColor = 'var(--card-bg)'; compareBtn.style.color = 'var(--text-main)';
+        addBtn.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all theme-muted hover:opacity-80 cursor-pointer';
+        addBtn.style.backgroundColor = 'transparent'; addBtn.style.color = 'var(--text-muted)';
+      } else {
+        comparePanel.classList.add('hidden'); addPanel.classList.remove('hidden');
+        addBtn.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all shadow-sm cursor-pointer';
+        addBtn.style.backgroundColor = 'var(--card-bg)'; addBtn.style.color = 'var(--text-main)';
+        compareBtn.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all theme-muted hover:opacity-80 cursor-pointer';
+        compareBtn.style.backgroundColor = 'transparent'; compareBtn.style.color = 'var(--text-muted)';
+      }
+    }
 
     function saveFriendsState() {
-      try {
-        localStorage.setItem(FRIENDS_STORAGE_KEY, JSON.stringify(friendsState));
-      } catch (e) {}
+      try { localStorage.setItem(FRIENDS_STORAGE_KEY, JSON.stringify(friendsState)); } catch (e) {}
     }
 
     function getMyTodayXP() {
@@ -2148,25 +2953,68 @@
     function openFriendsDrawer() {
       document.getElementById('my-friend-code').textContent = friendsState.myCode;
       document.getElementById('my-display-name').value = friendsState.myName || '';
-      document.getElementById('friends-feedback').classList.add('hidden');
       document.getElementById('friends-drawer').classList.add('open');
       renderFriendsList();
-      refreshFriendsXP();
-
-      // Solange der Freunde-Tab offen ist, alle 15s automatisch aktualisieren
+      refreshFriendsXP(false);
       if (friendsPollInterval) clearInterval(friendsPollInterval);
-      friendsPollInterval = setInterval(() => {
-        if (document.getElementById('friends-drawer').classList.contains('open')) {
-          refreshFriendsXP();
-        }
-      }, 15000);
+      friendsPollInterval = setInterval(() => refreshFriendsXP(false), 15000);
     }
 
     function closeFriendsDrawer() {
       document.getElementById('friends-drawer').classList.remove('open');
-      if (friendsPollInterval) {
-        clearInterval(friendsPollInterval);
-        friendsPollInterval = null;
+      if (friendsPollInterval) { clearInterval(friendsPollInterval); friendsPollInterval = null; }
+    }
+
+    async function refreshFriendsXP(showFeedback = false) {
+      if (isRefreshingFriends) return;
+      isRefreshingFriends = true;
+      const iconEl = document.getElementById('friends-refresh-icon');
+      const labelEl = document.getElementById('friends-refresh-label');
+      if (showFeedback && iconEl) iconEl.classList.add('animate-spin');
+      const startTime = Date.now();
+
+      try {
+        if (supabaseClient) {
+          await syncMyDailyXP(getMyTodayXP());
+          if (friendsState.friends.length > 0) {
+            const codes = friendsState.friends.map(f => f.code);
+            const todayKey = getTodayKey();
+            const { data, error } = await supabaseClient
+              .from('daily_xp')
+              .select('friend_code, display_name, date, xp, updated_at')
+              .in('friend_code', codes)
+              .order('updated_at', { ascending: false });
+
+            if (!error && data) {
+              const todayMap = new Map();
+              const latestNameMap = new Map();
+              data.forEach(row => {
+                if (row.display_name && !latestNameMap.has(row.friend_code)) latestNameMap.set(row.friend_code, row.display_name);
+                if (row.date === todayKey && !todayMap.has(row.friend_code)) todayMap.set(row.friend_code, row);
+              });
+              friendsState.friends = friendsState.friends.map(friend => {
+                const todayRow = todayMap.get(friend.code);
+                const latestName = latestNameMap.get(friend.code);
+                return { ...friend, name: latestName || friend.name || friend.code, xp: todayRow ? (todayRow.xp || 0) : 0, updatedAt: todayRow ? todayRow.updated_at : friend.updatedAt };
+              });
+              saveFriendsState();
+              renderFriendsList();
+            }
+          }
+        }
+      } catch (e) {
+        console.warn('Supabase fetch failed:', e);
+      } finally {
+        if (showFeedback) {
+          const elapsed = Date.now() - startTime;
+          if (elapsed < 450) await new Promise(r => setTimeout(r, 450 - elapsed));
+          if (iconEl) iconEl.classList.remove('animate-spin');
+          if (labelEl) {
+            labelEl.textContent = `✓ ${t().friendsRefreshed}`;
+            setTimeout(() => { labelEl.textContent = t().friendsRefresh; }, 1400);
+          }
+        }
+        isRefreshingFriends = false;
       }
     }
 
@@ -2176,11 +3024,8 @@
       friendsState.myName = input.value.trim().slice(0, 24);
       saveFriendsState();
       renderFriendsList();
-
       if (displayNameDebounceTimer) clearTimeout(displayNameDebounceTimer);
-      displayNameDebounceTimer = setTimeout(() => {
-        syncMyDailyXP(getMyTodayXP());
-      }, 500);
+      displayNameDebounceTimer = setTimeout(() => syncMyDailyXP(getMyTodayXP()), 500);
     }
 
     function copyMyFriendCode() {
@@ -2188,23 +3033,12 @@
       const btn = document.getElementById('btn-copy-code');
       const fallbackCopy = () => {
         const ta = document.createElement('textarea');
-        ta.value = code;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
+        ta.value = code; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
       };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(code).catch(fallbackCopy);
-      } else {
-        fallbackCopy();
-      }
-      if (btn) {
-        btn.textContent = t().friendsCopied;
-        setTimeout(() => { btn.textContent = t().friendsCopy; }, 1400);
-      }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).catch(fallbackCopy);
+      else fallbackCopy();
+      if (btn) { btn.textContent = t().friendsCopied; setTimeout(() => { btn.textContent = t().friendsCopy; }, 1400); }
     }
 
     function saveMyDisplayName() {
@@ -2228,31 +3062,15 @@
       const input = document.getElementById('friend-code-input');
       const rawCode = input.value.trim().toUpperCase();
       const tr = t();
-
-      if (!/^CHORD-[A-Z0-9]{4,}$/.test(rawCode)) {
-        showFriendsFeedback(tr.friendsInvalidCode, true);
-        return;
-      }
-      if (rawCode === friendsState.myCode) {
-        showFriendsFeedback(tr.friendsSelfCode, true);
-        return;
-      }
-      if (friendsState.friends.some(f => f.code === rawCode)) {
-        showFriendsFeedback(tr.friendsAlreadyAdded, true);
-        return;
-      }
-
-      friendsState.friends.push({
-        code: rawCode,
-        name: rawCode,
-        xp: 0,
-        updatedAt: null
-      });
+      if (!/^CHORD-[A-Z0-9]{4,}$/.test(rawCode)) { showFriendsFeedback(tr.friendsInvalidCode, true); return; }
+      if (rawCode === friendsState.myCode) { showFriendsFeedback(tr.friendsSelfCode, true); return; }
+      if (friendsState.friends.some(f => f.code === rawCode)) { showFriendsFeedback(tr.friendsAlreadyAdded, true); return; }
+      friendsState.friends.push({ code: rawCode, name: rawCode, xp: 0, updatedAt: null });
       saveFriendsState();
       input.value = '';
       document.getElementById('friends-feedback').classList.add('hidden');
       renderFriendsList();
-      refreshFriendsXP();
+      refreshFriendsXP(true);
     }
 
     function removeFriend(code) {
@@ -2264,94 +3082,26 @@
     async function syncMyDailyXP(xpValue) {
       if (!supabaseClient) return;
       try {
-        const displayName = friendsState.myName || friendsState.myCode;
-        await supabaseClient
-          .from('daily_xp')
-          .upsert({
-            friend_code: friendsState.myCode,
-            display_name: displayName,
-            date: getTodayKey(),
-            xp: xpValue,
-            updated_at: new Date().toISOString()
-          }, { onConflict: 'friend_code,date' });
-      } catch (e) {
-        console.warn('Supabase sync failed:', e);
-      }
-    }
-
-    async function refreshFriendsXP() {
-      if (!supabaseClient) return;
-      // Erst eigenen aktuellen Stand (Name + XP) hochladen
-      await syncMyDailyXP(getMyTodayXP());
-
-      if (friendsState.friends.length === 0) return;
-      const codes = friendsState.friends.map(f => f.code);
-      const todayKey = getTodayKey();
-
-      try {
-        // Alle Einträge dieser Freunde abrufen (damit auch der Name da ist,
-        // selbst wenn der Freund heute noch keine Aufgabe abgehakt hat)
-        const { data, error } = await supabaseClient
-          .from('daily_xp')
-          .select('friend_code, display_name, date, xp, updated_at')
-          .in('friend_code', codes)
-          .order('updated_at', { ascending: false });
-
-        if (error || !data) return;
-
-        const todayMap = new Map();
-        const latestNameMap = new Map();
-
-        data.forEach(row => {
-          if (row.display_name && !latestNameMap.has(row.friend_code)) {
-            latestNameMap.set(row.friend_code, row.display_name);
-          }
-          if (row.date === todayKey && !todayMap.has(row.friend_code)) {
-            todayMap.set(row.friend_code, row);
-          }
-        });
-
-        friendsState.friends = friendsState.friends.map(friend => {
-          const todayRow = todayMap.get(friend.code);
-          const latestName = latestNameMap.get(friend.code);
-          return {
-            ...friend,
-            name: latestName || friend.name || friend.code,
-            xp: todayRow ? (todayRow.xp || 0) : 0,
-            updatedAt: todayRow ? (todayRow.updated_at || null) : friend.updatedAt
-          };
-        });
-        saveFriendsState();
-        renderFriendsList();
-      } catch (e) {
-        console.warn('Supabase fetch failed:', e);
-      }
+        await supabaseClient.from('daily_xp').upsert({
+          friend_code: friendsState.myCode,
+          display_name: friendsState.myName || friendsState.myCode,
+          date: getTodayKey(),
+          xp: xpValue,
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'friend_code,date' });
+      } catch (e) { console.warn('Supabase sync failed:', e); }
     }
 
     function renderFriendsList() {
       const listEl = document.getElementById('friends-list');
       if (!listEl) return;
       const tr = t();
-      const myXP = getMyTodayXP();
-
-      // Kombinierte Rangliste (Du + Freunde), sortiert nach XP
       const entries = [
-        {
-          isMe: true,
-          code: friendsState.myCode,
-          name: friendsState.myName ? `${friendsState.myName} (${tr.friendsYou})` : tr.friendsYou,
-          xp: myXP
-        },
-        ...friendsState.friends.map(f => ({
-          isMe: false,
-          code: f.code,
-          name: f.name || f.code,
-          xp: f.xp || 0
-        }))
+        { isMe: true, code: friendsState.myCode, name: friendsState.myName ? `${friendsState.myName} (${tr.friendsYou})` : tr.friendsYou, xp: getMyTodayXP() },
+        ...friendsState.friends.map(f => ({ isMe: false, code: f.code, name: f.name || f.code, xp: f.xp || 0 }))
       ].sort((a, b) => b.xp - a.xp);
 
       listEl.innerHTML = '';
-
       entries.forEach(entry => {
         const row = document.createElement('div');
         row.className = 'flex items-center justify-between gap-3 p-3.5 rounded-2xl border transition';
@@ -2363,41 +3113,25 @@
             <p class="text-[11px] font-mono theme-muted">${escapeHtml(entry.code)}</p>
           </div>
           <div class="flex items-center gap-2 shrink-0">
-            <span class="px-2.5 py-1 rounded-xl text-sm font-extrabold" style="background-color: var(--primary); color: var(--hero-text);">
-              ${entry.xp} XP
-            </span>
+            <span class="px-2.5 py-1 rounded-xl text-sm font-extrabold" style="background-color: var(--primary); color: var(--hero-text);">${entry.xp} XP</span>
             ${entry.isMe ? '' : `
-              <button
-                type="button"
-                onclick="removeFriend('${escapeHtml(entry.code)}')"
-                class="p-1.5 rounded-lg theme-muted hover:text-red-500 hover:bg-red-500/10 transition cursor-pointer"
-                title="${escapeHtml(tr.friendsRemove)}"
-                aria-label="${escapeHtml(tr.friendsRemove)}"
-              >
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                </svg>
+              <button type="button" onclick="removeFriend('${escapeHtml(entry.code)}')" class="p-1.5 rounded-lg theme-muted hover:text-red-500 hover:bg-red-500/10 transition cursor-pointer" title="${escapeHtml(tr.friendsRemove)}">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
               </button>
             `}
           </div>
         `;
         listEl.appendChild(row);
       });
-
-      if (friendsState.friends.length === 0) {
-        const hint = document.createElement('p');
-        hint.className = 'text-xs theme-muted text-center p-4 rounded-2xl border border-dashed';
-        hint.style.borderColor = 'var(--border-subtle)';
-        hint.textContent = tr.friendsEmpty;
-        listEl.appendChild(hint);
-      }
     }
 
-    // Initialisierung
     window.addEventListener('DOMContentLoaded', () => {
       applyTheme(currentTheme);
+      ensureRoutines();
       applyStaticTranslations();
+      renderXPStepButtons();
       updateNewFormSlider();
+      renderRoutines();
       renderHeute();
     });
   </script>
