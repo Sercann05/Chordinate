@@ -402,6 +402,19 @@
     .animate-in {
       animation: fadeInUp 0.22s ease-out;
     }
+
+    /* Drag & Drop Sortierung */
+    .task-card.dragging {
+      opacity: 0.45;
+    }
+
+    .task-card.drag-over-top {
+      box-shadow: inset 0 3px 0 0 var(--primary);
+    }
+
+    .task-card.drag-over-bottom {
+      box-shadow: inset 0 -3px 0 0 var(--primary);
+    }
   </style>
 </head>
 <body class="pb-16">
@@ -414,20 +427,48 @@
       </h1>
 
       <div class="flex items-center gap-2 sm:gap-2.5">
+        <!-- Undo / Redo Buttons -->
+        <div class="inline-flex items-center gap-1">
+          <button
+            id="btn-undo"
+            onclick="undoAction()"
+            disabled
+            aria-label="Rückgängig"
+            title="Rückgängig (Strg+Z)"
+            class="theme-soft border theme-text hover:opacity-90 h-9 sm:h-10 w-9 sm:w-10 rounded-2xl flex items-center justify-center transition cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a5 5 0 010 10H9M3 10l4-4M3 10l4 4" />
+            </svg>
+          </button>
+          <button
+            id="btn-redo"
+            onclick="redoAction()"
+            disabled
+            aria-label="Wiederherstellen"
+            title="Wiederherstellen (Strg+Y)"
+            class="theme-soft border theme-text hover:opacity-90 h-9 sm:h-10 w-9 sm:w-10 rounded-2xl flex items-center justify-center transition cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 10H11a5 5 0 000 10h4M21 10l-4-4M21 10l-4 4" />
+            </svg>
+          </button>
+        </div>
+
         <!-- Freunde Button (öffnet rechten Slide-Over Drawer) -->
         <button
           id="btn-open-friends"
           onclick="openFriendsDrawer()"
           aria-label="Freunde"
           title="Freunde"
-          class="theme-soft border theme-text hover:opacity-90 h-9 sm:h-10 px-3 rounded-2xl flex items-center gap-1.5 transition cursor-pointer"
+          class="theme-soft border theme-text hover:opacity-90 h-9 sm:h-10 w-9 sm:w-10 rounded-2xl flex items-center justify-center transition cursor-pointer"
         >
           <svg class="w-4 h-4 sm:w-[18px] sm:h-[18px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <circle cx="9.5" cy="7.5" r="3.2" stroke-linecap="round" stroke-linejoin="round" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3.5 19c0-3 2.7-5 6-5s6 2 6 5" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M18.5 8.5v5m-2.5-2.5h5" />
+            <circle cx="9" cy="8" r="3" stroke-linecap="round" stroke-linejoin="round" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.5 19c0-2.8 2.5-4.8 5.5-4.8s5.5 2 5.5 4.8" />
+            <circle cx="15.5" cy="9" r="2.5" stroke-linecap="round" stroke-linejoin="round" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 14.4c2.4.4 4.5 2.1 4.5 4.6" />
           </svg>
-          <span id="btn-friends-label" class="hidden sm:inline text-xs sm:text-sm font-bold">Freunde</span>
         </button>
 
         <!-- Theme / Design Button mit integrierten Farbbalken -->
@@ -436,14 +477,13 @@
           onclick="openThemeModal()"
           aria-label="Theme"
           title="Theme"
-          class="theme-soft border hover:opacity-90 h-9 sm:h-10 px-2.5 rounded-2xl flex items-center gap-2 transition cursor-pointer"
+          class="theme-soft border hover:opacity-90 h-9 sm:h-10 w-9 sm:w-10 rounded-2xl flex items-center justify-center transition cursor-pointer"
         >
-          <span class="flex items-stretch h-4 sm:h-5 w-6 sm:w-7 rounded-md overflow-hidden border border-black/15 shadow-xs">
+          <span class="flex items-stretch h-4 sm:h-5 w-5 sm:w-6 rounded-md overflow-hidden border border-black/15 shadow-xs">
             <span id="theme-swatch-primary" class="flex-1" style="background-color: var(--primary);"></span>
             <span id="theme-swatch-secondary" class="flex-1" style="background-color: var(--bonus-gold);"></span>
             <span id="theme-swatch-bg" class="flex-1" style="background-color: var(--bg-page);"></span>
           </span>
-          <span id="btn-theme-label" class="hidden md:inline text-xs sm:text-sm font-bold theme-text">Theme</span>
         </button>
 
         <!-- Einstellungen Button (Zahnrad) -->
@@ -466,7 +506,7 @@
             id="tab-heute"
             onclick="switchView('heute')"
             class="px-4 sm:px-5 py-1.5 rounded-xl text-sm font-semibold transition-all shadow-sm"
-            style="background-color: var(--card-bg); color: var(--text-main);"
+            style="background-color: var(--primary); color: var(--hero-text);"
             role="tab"
             aria-selected="true"
           >
@@ -836,8 +876,8 @@
       <!-- Dark Mode Schalter -->
       <div class="flex items-center justify-between p-3 rounded-2xl theme-soft border mb-5">
         <div>
-          <p class="text-sm font-bold theme-text">Dark Mode</p>
-          <p class="text-[11px] theme-muted">Angenehmer dunkler Hintergrund</p>
+          <p id="theme-darkmode-title" class="text-sm font-bold theme-text">Dark Mode</p>
+          <p id="theme-darkmode-desc" class="text-[11px] theme-muted">Angenehmer dunkler Hintergrund</p>
         </div>
         <button
           type="button"
@@ -891,11 +931,11 @@
         <div class="p-3 rounded-2xl theme-soft border space-y-2">
           <div class="flex items-center justify-between gap-2">
             <div>
-              <p class="text-sm font-semibold theme-text">Hintergrundbild</p>
-              <p class="text-[11px] theme-muted">Eigenes Bild aus deinen Dateien</p>
+              <p id="theme-bgimage-title" class="text-sm font-semibold theme-text">Hintergrundbild</p>
+              <p id="theme-bgimage-desc" class="text-[11px] theme-muted">Eigenes Bild aus deinen Dateien</p>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <label class="px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer hover:opacity-90 transition" style="background-color: var(--primary); color: var(--hero-text);">
+              <label id="theme-bgimage-upload-btn" class="px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer hover:opacity-90 transition" style="background-color: var(--primary); color: var(--hero-text);">
                 Hochladen
                 <input id="bg-image-input" type="file" accept="image/*" class="hidden" onchange="handleBgImageUpload(event)" />
               </label>
@@ -945,7 +985,7 @@
       </div>
 
       <div class="grid grid-cols-3 theme-soft p-1 rounded-2xl border gap-1 mb-4">
-        <button id="settings-tab-general" type="button" onclick="switchSettingsTab('general')" class="py-1.5 px-2 rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer" style="background-color: var(--card-bg); color: var(--text-main);">
+        <button id="settings-tab-general" type="button" onclick="switchSettingsTab('general')" class="py-1.5 px-2 rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer" style="background-color: var(--primary); color: var(--hero-text);">
           Allgemein
         </button>
         <button id="settings-tab-timer" type="button" onclick="switchSettingsTab('timer')" class="py-1.5 px-2 rounded-xl text-xs font-semibold transition-all theme-muted hover:opacity-80 cursor-pointer">
@@ -978,6 +1018,10 @@
             <option value="pt">Português (PT)</option>
             <option value="nl">Nederlands (NL)</option>
             <option value="pl">Polski (PL)</option>
+            <option value="zh">中文 (ZH)</option>
+            <option value="ja">日本語 (JA)</option>
+            <option value="hi">हिन्दी (HI)</option>
+            <option value="ar">العربية (AR)</option>
             <option value="pirate">Pirate English (ARRR)</option>
             <option value="altde">Altdeutsch (DE)</option>
           </select>
@@ -1033,6 +1077,28 @@
       </div>
 
       <div id="settings-panel-timer" class="hidden space-y-3">
+        <div class="p-3.5 rounded-2xl theme-soft border flex items-center justify-between gap-3">
+          <div>
+            <p id="settings-timer-sound-title" class="text-sm font-bold theme-text">Ton bei Timer-Ende</p>
+            <p id="settings-timer-sound-desc" class="text-xs theme-muted">Sanftes „Pling“, wenn 00:00 erreicht ist.</p>
+          </div>
+          <button
+            type="button"
+            id="btn-timer-sound-toggle"
+            onclick="toggleTimerSound()"
+            role="switch"
+            aria-checked="true"
+            class="relative w-12 h-7 rounded-full transition-colors cursor-pointer shrink-0"
+            style="background-color: var(--primary);"
+          >
+            <span
+              id="timer-sound-knob"
+              class="absolute top-1 left-1 w-5 h-5 rounded-full bg-white shadow transition-transform duration-200"
+              style="transform: translateX(20px);"
+            ></span>
+          </button>
+        </div>
+
         <div class="p-3.5 rounded-2xl theme-soft border">
           <p id="settings-timer-info-title" class="text-sm font-bold theme-text mb-1">Countdown &amp; Überziehen</p>
           <p id="settings-timer-info-desc" class="text-xs theme-muted">Beim Erstellen einer Aufgabe kannst du einen Timer in Minuten festlegen. Bei 00:00 kannst du für Extra-XP überziehen.</p>
@@ -1128,6 +1194,31 @@
           <p id="settings-local-desc" class="text-xs theme-muted">Deine Aufgaben und dein XP-Verlauf werden immer zusätzlich lokal im Browser (localStorage) gespeichert.</p>
         </div>
 
+        <!-- JSON-Backup (Export & Import) -->
+        <div class="p-3.5 rounded-2xl theme-soft border space-y-2.5">
+          <div>
+            <p id="settings-backup-title" class="text-sm font-bold theme-text">Backup (Export / Import)</p>
+            <p id="settings-backup-desc" class="text-xs theme-muted">Sichere deine Aufgaben &amp; XP als JSON-Datei oder stelle sie wieder her.</p>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button
+              id="btn-export-backup"
+              type="button"
+              onclick="exportBackupJSON()"
+              class="py-2 rounded-xl text-xs font-bold theme-card border theme-text hover:opacity-85 transition cursor-pointer"
+            >
+              Exportieren (↓)
+            </button>
+            <label
+              id="btn-import-backup"
+              class="py-2 rounded-xl text-xs font-bold theme-card border theme-text hover:opacity-85 transition cursor-pointer text-center"
+            >
+              Importieren (↑)
+              <input id="import-backup-input" type="file" accept="application/json,.json" class="hidden" onchange="importBackupJSON(event)" />
+            </label>
+          </div>
+        </div>
+
         <!-- Kurze Datenschutzerklärung -->
         <div class="p-3.5 rounded-2xl theme-soft border flex items-center justify-between gap-3">
           <div>
@@ -1213,7 +1304,7 @@
           type="button"
           onclick="switchFriendsTab('compare')"
           class="py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all shadow-sm cursor-pointer"
-          style="background-color: var(--card-bg); color: var(--text-main);"
+          style="background-color: var(--primary); color: var(--hero-text);"
         >
           Vergleich
         </button>
@@ -1331,6 +1422,7 @@
       </div>
       <div class="grid grid-cols-2 gap-2.5">
         <button
+          id="overtime-finish-btn"
           type="button"
           onclick="finishTaskFromOvertimeModal()"
           class="py-2.5 px-4 rounded-xl theme-soft border theme-text text-sm font-bold hover:opacity-85 transition cursor-pointer"
@@ -1338,6 +1430,7 @@
           Fertig
         </button>
         <button
+          id="overtime-continue-btn"
           type="button"
           onclick="startOvertimeMode()"
           class="py-2.5 px-4 rounded-xl text-sm font-bold hover:opacity-90 transition cursor-pointer"
@@ -1360,7 +1453,7 @@
     onclick="if (event.target === this) closeSetTimerModal();"
   >
     <div class="theme-card border rounded-[24px] w-full max-w-xs p-6 shadow-2xl modal-animate text-center">
-      <h2 class="text-lg font-extrabold theme-text mb-1">Timer einstellen</h2>
+      <h2 id="set-timer-modal-title" class="text-lg font-extrabold theme-text mb-1">Timer einstellen</h2>
       <p id="set-timer-task-title" class="text-xs theme-muted mb-4 truncate"></p>
       <form onsubmit="saveSetTimerModal(event)" class="space-y-4">
         <div class="flex items-center justify-center gap-2">
@@ -1378,6 +1471,7 @@
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <button
+            id="set-timer-cancel-btn"
             type="button"
             onclick="closeSetTimerModal()"
             class="py-2.5 rounded-xl theme-soft border theme-text text-sm font-bold hover:opacity-85 transition cursor-pointer"
@@ -1385,6 +1479,7 @@
             Abbrechen
           </button>
           <button
+            id="set-timer-start-btn"
             type="submit"
             class="py-2.5 rounded-xl text-sm font-bold hover:opacity-90 transition cursor-pointer"
             style="background-color: var(--primary); color: var(--hero-text);"
@@ -1396,35 +1491,48 @@
     </div>
   </div>
 
-  <!-- ============================================================ -->
-  <!-- JAVASCRIPT                                                   -->
-  <!-- ============================================================ -->
+  <!-- TOAST-BANNER (z. B. Rückgängig / Backup) -->
+  <div
+    id="app-toast"
+    class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 px-4 py-2.5 rounded-2xl shadow-xl border modal-animate max-w-[92vw]"
+    style="background-color: var(--card-bg); color: var(--text-main); border-color: var(--border-subtle);"
+    role="status"
+    aria-live="polite"
+  >
+    <span id="app-toast-msg" class="text-xs sm:text-sm font-semibold truncate"></span>
+    <button
+      id="app-toast-action"
+      type="button"
+      class="hidden px-2.5 py-1 rounded-xl text-xs font-bold shrink-0 cursor-pointer hover:opacity-90 transition"
+      style="background-color: var(--primary); color: var(--hero-text);"
+    ></button>
+  </div>
+
   <script>
-    const STORAGE_KEY = 'chordinate_data_v1';
-    const LEGACY_STORAGE_KEY = 'chordination_data_v1';
-    const THEME_STORAGE_KEY = 'chordinate_theme_v1';
+    const STORAGE_KEY = 'chordinate_state_v1';
+    const LEGACY_STORAGE_KEY = 'dayxp_state_v1';
     const LANG_STORAGE_KEY = 'chordinate_lang_v1';
-    const FRIENDS_STORAGE_KEY = 'chordinate_friends_v1';
-    const SETTINGS_STORAGE_KEY = 'chordinate_settings_v1';
+    const THEME_STORAGE_KEY = 'chordinate_theme_v1';
     const DARK_MODE_STORAGE_KEY = 'chordinate_dark_mode_v1';
     const HERO_MINIMIZED_STORAGE_KEY = 'chordinate_hero_minimized_v1';
-    const FONT_STORAGE_KEY = 'chordinate_font_v1';
-    const BG_IMAGE_STORAGE_KEY = 'chordinate_bg_image_v1';
+    const SETTINGS_STORAGE_KEY = 'chordinate_settings_v1';
+    const FRIENDS_STORAGE_KEY = 'chordinate_friends_v1';
     const SYNC_CODE_STORAGE_KEY = 'chordinate_sync_code_v1';
-
-    const FONT_MAP = {
-      inter: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-      nunito: "'Nunito', 'Inter', sans-serif",
-      lora: "'Lora', Georgia, serif",
-      system: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
-      mono: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
-    };
+    const BG_IMAGE_STORAGE_KEY = 'chordinate_bg_image_v1';
+    const FONT_STORAGE_KEY = 'chordinate_font_v1';
 
     let currentFont = localStorage.getItem(FONT_STORAGE_KEY) || 'inter';
 
     function applyFontFamily(fontKey) {
-      currentFont = FONT_MAP[fontKey] ? fontKey : 'inter';
-      document.documentElement.style.setProperty('--app-font', FONT_MAP[currentFont]);
+      currentFont = fontKey || 'inter';
+      const map = {
+        inter: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+        nunito: "'Nunito', -apple-system, BlinkMacSystemFont, sans-serif",
+        lora: "'Lora', Georgia, serif",
+        system: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+        mono: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
+      };
+      document.documentElement.style.setProperty('--app-font', map[currentFont] || map.inter);
       const sel = document.getElementById('font-family-select');
       if (sel) sel.value = currentFont;
       try { localStorage.setItem(FONT_STORAGE_KEY, currentFont); } catch (e) {}
@@ -1444,6 +1552,73 @@
         document.body.style.backgroundImage = '';
         document.body.classList.remove('has-custom-bg');
         if (removeBtn) removeBtn.classList.add('hidden');
+      }
+    }
+
+    // Einstellungen (XP-Schrittweite & Timer-Ton)
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            xpStep: Math.max(1, Math.min(50, parseInt(parsed.xpStep, 10) || 10)),
+            timerSound: parsed.timerSound !== false
+          };
+        }
+      } catch (e) {}
+      return { xpStep: 10, timerSound: true };
+    }
+
+    let appSettings = loadSettings();
+
+    function applyTimerSoundToggle() {
+      const enabled = appSettings.timerSound !== false;
+      const toggle = document.getElementById('btn-timer-sound-toggle');
+      const knob = document.getElementById('timer-sound-knob');
+      if (toggle) {
+        toggle.setAttribute('aria-checked', String(enabled));
+        toggle.style.backgroundColor = enabled ? 'var(--primary)' : 'var(--segment-bg)';
+      }
+      if (knob) {
+        knob.style.transform = enabled ? 'translateX(20px)' : 'translateX(0)';
+      }
+    }
+
+    function toggleTimerSound() {
+      appSettings.timerSound = appSettings.timerSound === false;
+      saveSettings();
+      applyTimerSoundToggle();
+      if (appSettings.timerSound) playTimerChime();
+    }
+
+    function playTimerChime() {
+      if (appSettings.timerSound === false) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, now);
+        osc.frequency.exponentialRampToValueAtTime(660, now + 0.35);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.18, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.6);
+      } catch (e) {}
+    }
+
+    function updateDocumentTitle(timerText = null) {
+      if (timerText) {
+        document.title = `${timerText} – Chordinate`;
+      } else {
+        document.title = t().pageTitle;
       }
     }
 
@@ -1469,7 +1644,7 @@
       try { localStorage.removeItem(BG_IMAGE_STORAGE_KEY); } catch (e) {}
     }
 
-    let isDarkMode = localStorage.getItem(DARK_MODE_STORAGE_KEY) === 'true';
+    let isDarkMode = localStorage.getItem(DARK_MODE_STORAGE_KEY) !== 'false';
     let isHeroMinimized = localStorage.getItem(HERO_MINIMIZED_STORAGE_KEY) === 'true';
 
     function applyHeroMinimized(minimized) {
@@ -1525,20 +1700,6 @@
         if (btn) btn.setAttribute('aria-expanded', String(!willHide));
       }
     }
-
-    // Einstellungen (XP-Schrittweite)
-    function loadSettings() {
-      try {
-        const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          return { xpStep: Math.max(1, Math.min(50, parseInt(parsed.xpStep, 10) || 10)) };
-        }
-      } catch (e) {}
-      return { xpStep: 10 };
-    }
-
-    let appSettings = loadSettings();
 
     function saveSettings() {
       try { localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(appSettings)); } catch (e) {}
@@ -1765,6 +1926,7 @@
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(activeSyncCode).catch(fallbackCopy);
       else fallbackCopy();
       if (btn) { btn.textContent = 'Kopiert!'; setTimeout(() => { btn.textContent = 'Kopieren'; }, 1400); }
+      showToast(t().friendsCopied || 'Kopiert!');
     }
 
     function manualSyncPush() { pushSyncData(false); }
@@ -1775,36 +1937,6 @@
       if (autoSyncTimer) clearTimeout(autoSyncTimer);
       autoSyncTimer = setTimeout(() => pushSyncData(true), 1500);
     }
-
-    // Sprach-Optionen für das Custom Dropdown
-    const LANG_OPTIONS = [
-      { code: 'de', flag: '🇩🇪', label: 'DE' },
-      { code: 'en', flag: '🇬🇧', label: 'EN' },
-      { code: 'es', flag: '🇪🇸', label: 'ES' },
-      { code: 'fr', flag: '🇫🇷', label: 'FR' },
-      {
-        code: 'tr',
-        label: 'TR',
-        flag: `<svg class="w-4 h-3 rounded-[2px] shrink-0" viewBox="0 0 24 16" aria-hidden="true">
-          <rect width="24" height="16" fill="#E30A17"/>
-          <circle cx="9.2" cy="8" r="4" fill="#FFFFFF"/>
-          <circle cx="10.4" cy="8" r="3.2" fill="#E30A17"/>
-          <circle cx="15.2" cy="8" r="1.45" fill="#FFFFFF"/>
-        </svg>`
-      },
-      { code: 'it', flag: '🇮🇹', label: 'IT' },
-      {
-        code: 'pt',
-        label: 'PT',
-        flag: `<svg class="w-4 h-3 rounded-[2px] shrink-0" viewBox="0 0 24 16" aria-hidden="true">
-          <rect width="9.6" height="16" fill="#006600"/>
-          <rect x="9.6" width="14.4" height="16" fill="#FF0000"/>
-          <circle cx="9.6" cy="8" r="3" fill="#FFCC00"/>
-        </svg>`
-      },
-      { code: 'nl', flag: '🇳🇱', label: 'NL' },
-      { code: 'pl', flag: '🇵🇱', label: 'PL' }
-    ];
 
     // Theme-Voreinstellungen
     const DEFAULT_THEME = { primary: '#0f4c36', secondary: '#f5c842', bg: '#edf3ef' };
@@ -1906,6 +2038,7 @@
       const customInput = document.getElementById('xp-step-custom');
       if (customInput) customInput.value = ![5, 10, 20].includes(appSettings.xpStep) ? appSettings.xpStep : '';
       renderXPStepButtons();
+      applyTimerSoundToggle();
       updateSyncUI();
       document.getElementById('settings-modal').classList.remove('hidden');
     }
@@ -1930,8 +2063,8 @@
         if (tName === tab) {
           panel.classList.remove('hidden');
           btn.className = 'py-1.5 px-2 rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer';
-          btn.style.backgroundColor = 'var(--card-bg)';
-          btn.style.color = 'var(--text-main)';
+          btn.style.backgroundColor = 'var(--primary)';
+          btn.style.color = 'var(--hero-text)';
         } else {
           panel.classList.add('hidden');
           btn.className = 'py-1.5 px-2 rounded-xl text-xs font-semibold transition-all theme-muted hover:opacity-80 cursor-pointer';
@@ -1940,56 +2073,6 @@
         }
       });
     }
-
-    // Custom Sprach-Dropdown
-    function toggleLangDropdown() {
-      const menu = document.getElementById('lang-dropdown-menu');
-      const btn = document.getElementById('lang-dropdown-btn');
-      const isHidden = menu.classList.contains('hidden');
-      if (isHidden) {
-        renderLangDropdownMenu();
-        menu.classList.remove('hidden');
-        btn.setAttribute('aria-expanded', 'true');
-      } else {
-        menu.classList.add('hidden');
-        btn.setAttribute('aria-expanded', 'false');
-      }
-    }
-
-    function renderLangDropdownMenu() {
-      const menu = document.getElementById('lang-dropdown-menu');
-      if (!menu) return;
-      menu.innerHTML = LANG_OPTIONS.map(opt => {
-        const isActive = opt.code === currentLang;
-        return `
-          <button
-            type="button"
-            onclick="selectLangFromDropdown('${opt.code}')"
-            class="w-full px-3 py-1.5 text-left text-xs sm:text-sm font-bold flex items-center gap-1.5 transition cursor-pointer hover:opacity-85"
-            style="background-color: ${isActive ? 'var(--primary-soft)' : 'transparent'}; color: var(--text-main);"
-          >
-            <span>${opt.flag}</span>
-            <span>${opt.label}</span>
-          </button>
-        `;
-      }).join('');
-    }
-
-    function selectLangFromDropdown(code) {
-      setLanguage(code);
-      const menu = document.getElementById('lang-dropdown-menu');
-      const btn = document.getElementById('lang-dropdown-btn');
-      if (menu) menu.classList.add('hidden');
-      if (btn) btn.setAttribute('aria-expanded', 'false');
-    }
-
-    document.addEventListener('click', (e) => {
-      const wrapper = document.getElementById('lang-dropdown-wrapper');
-      const menu = document.getElementById('lang-dropdown-menu');
-      if (wrapper && menu && !wrapper.contains(e.target)) {
-        menu.classList.add('hidden');
-      }
-    });
 
     // Übersetzungen
     const I18N = {
@@ -2097,7 +2180,29 @@
         privacyP2: '<strong class="theme-text">Lokale Speicherung:</strong> Deine Aufgaben, Routinen, Einstellungen und dein XP-Verlauf werden lokal im <code class="font-mono text-[11px]">localStorage</code> deines Browsers gespeichert. Das ist technisch notwendig – es gibt kein Tracking, keine Werbe-Cookies und keine Analysen.',
         privacyP3: '<strong class="theme-text">Freunde- &amp; Geräte-Sync (Supabase):</strong> Wenn du den optionalen Freunde-Vergleich oder den Geräte-Sync nutzt, werden Daten an Supabase übermittelt. Beim Freunde-Vergleich werden ausschließlich dein Anzeigename und dein täglicher XP-Wert geteilt.',
         privacyP4: '<strong class="theme-text">Ende-zu-Ende-Verschlüsselung (E2EE):</strong> Beim Geräte-Sync werden alle Aufgabeninhalte bereits in deinem Browser mit AES-256 verschlüsselt, bevor sie hochgeladen werden. Weder der Betreiber dieser Seite noch Supabase können deine Inhalte lesen.',
-        privacyCloseBtn: 'Verstanden'
+        privacyCloseBtn: 'Verstanden',
+        undoTitle: 'Rückgängig',
+        redoTitle: 'Wiederherstellen',
+        editTaskTitle: 'Zum Bearbeiten klicken',
+        deletedToast: (name) => `„${name}“ gelöscht`,
+        backupTitle: 'Backup (Export / Import)',
+        backupDesc: 'Sichere deine Aufgaben & XP als JSON-Datei oder stelle sie wieder her.',
+        backupExportBtn: 'Exportieren (↓)',
+        backupImportBtn: 'Importieren (↑)',
+        backupExported: 'Backup heruntergeladen!',
+        backupImported: 'Backup erfolgreich importiert!',
+        backupImportError: 'Ungültige Backup-Datei.',
+        themeDarkTitle: 'Dark Mode',
+        themeDarkDesc: 'Angenehmer dunkler Hintergrund',
+        themeBgImgTitle: 'Hintergrundbild',
+        themeBgImgDesc: 'Eigenes Bild aus deinen Dateien',
+        themeBgImgUpload: 'Hochladen',
+        overtimeTitle: 'Zeit abgelaufen!',
+        overtimeFinish: 'Fertig',
+        overtimeContinue: 'Überziehen (+XP)',
+        setTimerTitle: 'Timer einstellen',
+        setTimerCancel: 'Abbrechen',
+        setTimerStart: 'Starten'
       },
       en: {
         locale: 'en-US',
@@ -2203,7 +2308,29 @@
         privacyP2: '<strong class="theme-text">Local Storage:</strong> Your tasks, routines, settings, and XP history are stored locally in your browser’s <code class="font-mono text-[11px]">localStorage</code>. This is technically necessary—there is no tracking, no ad cookies, and no analytics.',
         privacyP3: '<strong class="theme-text">Friends &amp; Device Sync (Supabase):</strong> If you use the optional Friends comparison or Device Sync, data is transmitted to Supabase. For the Friends comparison, only your display name and daily XP are shared.',
         privacyP4: '<strong class="theme-text">End-to-End Encryption (E2EE):</strong> For Device Sync, all task contents are encrypted in your browser with AES-256 before being uploaded. Neither the site operator nor Supabase can read your contents.',
-        privacyCloseBtn: 'Got it'
+        privacyCloseBtn: 'Got it',
+        undoTitle: 'Undo',
+        redoTitle: 'Redo',
+        editTaskTitle: 'Click to edit',
+        deletedToast: (name) => `Deleted "${name}"`,
+        backupTitle: 'Backup (Export / Import)',
+        backupDesc: 'Save your tasks & XP as a JSON file or restore a backup.',
+        backupExportBtn: 'Export (↓)',
+        backupImportBtn: 'Import (↑)',
+        backupExported: 'Backup downloaded!',
+        backupImported: 'Backup imported!',
+        backupImportError: 'Invalid backup file.',
+        themeDarkTitle: 'Dark Mode',
+        themeDarkDesc: 'Comfortable dark background',
+        themeBgImgTitle: 'Background image',
+        themeBgImgDesc: 'Choose an image from your device',
+        themeBgImgUpload: 'Upload',
+        overtimeTitle: "Time's up!",
+        overtimeFinish: 'Done',
+        overtimeContinue: 'Overtime (+XP)',
+        setTimerTitle: 'Set timer',
+        setTimerCancel: 'Cancel',
+        setTimerStart: 'Start'
       },
       es: {
         locale: 'es-ES',
@@ -2822,6 +2949,430 @@
         friendsInvalidCode: 'Niepoprawny kod.', friendsAlreadyAdded: 'Już na liście.', friendsSelfCode: 'To Twój kod.',
         friendsRemove: 'Usuń', friendsTabCompare: 'Porównanie', friendsTabAdd: 'Dodaj', friendsRefreshed: 'Gotowe!',
         weekSummary: (xp, streak) => `Ten tydzień: ${xp} XP · ${streak}d streak`, streakLabel: (n) => `${n}d streak`
+      },
+      zh: {
+        locale: 'zh-CN',
+        pageTitle: 'Chordinate – 任务与 XP',
+        tabToday: '今天',
+        tabCalendar: '日历',
+        legendEffort: '投入',
+        legendBonus: '奖励',
+        legendCommitted: '已计划',
+        subtitleRemaining: (xp) => `完成今天的计划还可获得 ${xp} XP。`,
+        subtitleAllDone: '太棒了！你已完成今天的所有计划。',
+        subtitleDefault: '为今天安排任务以赢取额外 XP。',
+        formHeading: '有什么要做的？',
+        formPlaceholder: '例如：擦窗户',
+        types: { Ziel: '目标', 'To-do': '待办', Aufgabe: '任务' },
+        effortLabel: '投入',
+        commitForToday: '设为今日计划',
+        timerForTask: '使用计时器',
+        onLabel: '开',
+        offLabel: '关',
+        addButton: '添加任务',
+        headingCommitted: '今日计划',
+        emptyCommitted: '今天还没有计划的任务。在下方选择一项吧！',
+        headingBacklog: '其他待办',
+        emptyBacklog: '没有未完成的待办任务。',
+        headingCompleted: '今日已完成',
+        commitBtn: '计划今天',
+        uncommitBtn: '改天',
+        bonusLabel: '奖励',
+        reopenTitle: '重新打开',
+        deleteTitle: '删除任务',
+        completeAria: (title) => `完成 ${title}`,
+        prevMonth: '上个月',
+        nextMonth: '下个月',
+        noTasksDay: '这一天没有完成的任务。',
+        weekdays: ['一', '二', '三', '四', '五', '六', '日'],
+        themeBtn: '主题',
+        themeTitle: '自定义主题',
+        themePresets: '预设',
+        themeCustom: '自定义颜色',
+        themePrimary: '主色',
+        themeSecondary: '辅色 / 奖励',
+        themeBg: '背景',
+        themeReset: '重置',
+        themeClose: '关闭',
+        friendsBtn: '好友',
+        friendsTitle: '好友',
+        friendsMyCode: '你的代码',
+        friendsCopy: '复制',
+        friendsCopied: '已复制！',
+        friendsMyName: '你的昵称',
+        friendsNamePlaceholder: '例如：小明',
+        friendsAddLabel: '添加好友',
+        friendsListHeading: '今日对比',
+        friendsRefresh: '刷新',
+        friendsEmpty: '还没有添加好友。在上方输入代码吧！',
+        friendsYou: '你',
+        friendsSyncLive: '实时',
+        friendsSyncLocal: '本地',
+        friendsPrivacy: '仅分享你的每日 XP 和昵称，绝不会分享你的任务内容。',
+        friendsInvalidCode: '请输入有效的代码（例如 CHORD-1A2B）。',
+        friendsAlreadyAdded: '该代码已在列表中。',
+        friendsSelfCode: '这是你自己的代码。',
+        friendsRemove: '移除',
+        friendsTabCompare: '对比',
+        friendsTabAdd: '添加',
+        friendsRefreshed: '已更新！',
+        weekSummary: (xp, streak) => `本周：${xp} XP · 连续 ${streak} 天`,
+        streakLabel: (n) => `连续 ${n} 天`,
+        settingsTitle: '设置',
+        settingsTabGeneral: '常规',
+        settingsTabTimer: '计时器',
+        settingsTabData: '数据与信息',
+        settingsLangTitle: '语言',
+        settingsLangDesc: '选择应用的显示语言。',
+        settingsXpStepTitle: '默认 XP 步长',
+        settingsXpStepDesc: '低于 5 时，滑块将自动切换为连续滑动。',
+        settingsFontTitle: '字体',
+        settingsFontDesc: '选择应用的排版字体。',
+        settingsAppearanceTitle: '外观',
+        settingsAppearanceDesc: '在顶部的主题菜单中自定义颜色和背景。',
+        settingsTimerInfoTitle: '倒计时与加时',
+        settingsTimerInfoDesc: '创建任务时可设置分钟倒计时。到达 00:00 后可继续加时赢取额外 XP。',
+        settingsSyncTitle: '设备同步（加密）',
+        settingsSyncDesc: '你的数据在浏览器中使用 AES-256 加密，服务器上的任何人都无法读取你的任务。',
+        syncCreateBtn: '创建新的同步码',
+        syncConnectBtn: '连接',
+        syncPullBtn: '加载 (↓)',
+        syncPushBtn: '保存 (↑)',
+        syncDisconnectBtn: '在此设备上断开同步',
+        settingsLocalTitle: '本地存储',
+        settingsLocalDesc: '你的任务和 XP 记录始终会保存在浏览器本地 (localStorage)。',
+        settingsPrivacyTitle: '隐私',
+        settingsPrivacyDesc: '关于 GitHub Pages、Supabase 和端到端加密的信息。',
+        settingsPrivacyViewBtn: '查看',
+        timerDurationLabel: '时长（分钟）',
+        routinesHeading: '日常习惯',
+        newRoutineBtn: '+ 新建',
+        saveRoutineBtn: '保存',
+        xpStepCustomPlaceholder: '自定义',
+        privacyModalTitle: '隐私声明',
+        privacyP1: '<strong class="theme-text">托管（GitHub Pages）：</strong> 本应用托管于 GitHub Pages。出于技术原因，访问时 GitHub 会临时在服务器日志中处理你的 IP 地址。',
+        privacyP2: '<strong class="theme-text">本地存储：</strong> 你的任务、习惯、设置和 XP 记录存储在浏览器的 <code class="font-mono text-[11px]">localStorage</code> 中。没有追踪、广告 Cookie 或分析工具。',
+        privacyP3: '<strong class="theme-text">好友与设备同步（Supabase）：</strong> 使用可选的好友对比或设备同步功能时，数据会传输至 Supabase。好友对比仅分享你的昵称和每日 XP。',
+        privacyP4: '<strong class="theme-text">端到端加密（E2EE）：</strong> 设备同步时，所有任务内容在上传前已在浏览器中使用 AES-256 加密。运营者和 Supabase 都无法读取你的内容。',
+        privacyCloseBtn: '知道了'
+      },
+      ja: {
+        locale: 'ja-JP',
+        pageTitle: 'Chordinate – タスク & XP',
+        tabToday: '今日',
+        tabCalendar: 'カレンダー',
+        legendEffort: '労力',
+        legendBonus: 'ボーナス',
+        legendCommitted: '予定済み',
+        subtitleRemaining: (xp) => `今日の予定をすべて終えるとあと ${xp} XP 獲得できます。`,
+        subtitleAllDone: '素晴らしい！今日の予定はすべて完了しました。',
+        subtitleDefault: '今日のタスクを設定してボーナス XP を獲得しましょう。',
+        formHeading: '何を行いますか？',
+        formPlaceholder: '例：窓を拭く',
+        types: { Ziel: '目標', 'To-do': 'To-do', Aufgabe: 'タスク' },
+        effortLabel: '労力',
+        commitForToday: '今日の予定にする',
+        timerForTask: 'タイマーを使う',
+        onLabel: 'オン',
+        offLabel: 'オフ',
+        addButton: '追加',
+        headingCommitted: '今日の予定',
+        emptyCommitted: '今日の予定はまだありません。下から選んでみましょう！',
+        headingBacklog: 'その他のタスク',
+        emptyBacklog: '未完了のタスクはありません。',
+        headingCompleted: '今日完了したこと',
+        commitBtn: '今日やる',
+        uncommitBtn: 'やめる',
+        bonusLabel: 'ボーナス',
+        reopenTitle: 'やり直す',
+        deleteTitle: 'タスクを削除',
+        completeAria: (title) => `${title} を完了`,
+        prevMonth: '前の月',
+        nextMonth: '次の月',
+        noTasksDay: 'この日に完了したタスクはありません。',
+        weekdays: ['月', '火', '水', '木', '金', '土', '日'],
+        themeBtn: 'テーマ',
+        themeTitle: 'テーマ設定',
+        themePresets: 'プリセット',
+        themeCustom: 'カスタムカラー',
+        themePrimary: 'メインカラー',
+        themeSecondary: 'サブ / ボーナス',
+        themeBg: '背景',
+        themeReset: 'リセット',
+        themeClose: '閉じる',
+        friendsBtn: 'フレンド',
+        friendsTitle: 'フレンド',
+        friendsMyCode: 'あなたのコード',
+        friendsCopy: 'コピー',
+        friendsCopied: 'コピーしました！',
+        friendsMyName: '表示名',
+        friendsNamePlaceholder: '例：タロウ',
+        friendsAddLabel: 'フレンドを追加',
+        friendsListHeading: '今日の比較',
+        friendsRefresh: '更新',
+        friendsEmpty: 'まだフレンドがいません。上の欄にコードを入力しましょう！',
+        friendsYou: 'あなた',
+        friendsSyncLive: 'ライブ',
+        friendsSyncLocal: 'ローカル',
+        friendsPrivacy: '共有されるのは今日の XP と表示名のみです。タスク内容は共有されません。',
+        friendsInvalidCode: '有効なコードを入力してください（例：CHORD-1A2B）。',
+        friendsAlreadyAdded: 'このコードは既に追加されています。',
+        friendsSelfCode: 'これはあなた自身のコードです。',
+        friendsRemove: '削除',
+        friendsTabCompare: '比較',
+        friendsTabAdd: '追加',
+        friendsRefreshed: '更新完了！',
+        weekSummary: (xp, streak) => `今週：${xp} XP · ${streak}日連続`,
+        streakLabel: (n) => `${n}日連続`,
+        settingsTitle: '設定',
+        settingsTabGeneral: '一般',
+        settingsTabTimer: 'タイマー',
+        settingsTabData: 'データと情報',
+        settingsLangTitle: '言語',
+        settingsLangDesc: 'アプリの表示言語を選択します。',
+        settingsXpStepTitle: '標準の XP ステップ',
+        settingsXpStepDesc: '5未満にすると、スライダーが滑らかな連続バーになります。',
+        settingsFontTitle: 'フォント',
+        settingsFontDesc: 'アプリの書体を選択します。',
+        settingsAppearanceTitle: '外観',
+        settingsAppearanceDesc: '上のテーマメニューから色や背景を変更できます。',
+        settingsTimerInfoTitle: 'カウントダウンと延長',
+        settingsTimerInfoDesc: 'タスク作成時にタイマーを設定できます。00:00 になったら延長して追加 XP を得られます。',
+        settingsSyncTitle: 'デバイス同期（暗号化）',
+        settingsSyncDesc: 'データはブラウザ内で AES-256 暗号化されます。サーバー側からはタスクを読めません。',
+        syncCreateBtn: '新しい同期コードを作成',
+        syncConnectBtn: '接続',
+        syncPullBtn: '読み込み (↓)',
+        syncPushBtn: '保存 (↑)',
+        syncDisconnectBtn: 'このデバイスの同期を解除',
+        settingsLocalTitle: 'ローカル保存',
+        settingsLocalDesc: 'タスクと XP 履歴は常にブラウザ内 (localStorage) にも保存されます。',
+        settingsPrivacyTitle: 'プライバシー',
+        settingsPrivacyDesc: 'GitHub Pages、Supabase、E2EE について。',
+        settingsPrivacyViewBtn: '表示',
+        timerDurationLabel: '時間（分）',
+        routinesHeading: 'ルーティン',
+        newRoutineBtn: '+ 新規',
+        saveRoutineBtn: '保存',
+        xpStepCustomPlaceholder: 'カスタム',
+        privacyModalTitle: 'プライバシーポリシー',
+        privacyP1: '<strong class="theme-text">ホスティング（GitHub Pages）：</strong> このアプリは GitHub Pages でホストされています。技術的な理由により、アクセス時に IP アドレスが一時的にサーバーログに記録される場合があります。',
+        privacyP2: '<strong class="theme-text">ローカル保存：</strong> タスク、ルーティン、設定、XP 履歴はブラウザの <code class="font-mono text-[11px]">localStorage</code> に保存されます。トラッキングや広告クッキーはありません。',
+        privacyP3: '<strong class="theme-text">フレンド・同期（Supabase）：</strong> オプションの同期機能を使用する場合、データは Supabase に送信されます。フレンド比較では表示名と毎日の XP のみが共有されます。',
+        privacyP4: '<strong class="theme-text">エンドツーエンド暗号化（E2EE）：</strong> デバイス同期では、すべてのタスク内容がアップロード前にブラウザ内で AES-256 暗号化されます。運営者も Supabase も内容を読むことはできません。',
+        privacyCloseBtn: '了解しました'
+      },
+      hi: {
+        locale: 'hi-IN',
+        pageTitle: 'Chordinate – कार्य और XP',
+        tabToday: 'आज',
+        tabCalendar: 'कैलेंडर',
+        legendEffort: 'मेहनत',
+        legendBonus: 'बोनस',
+        legendCommitted: 'तय किया गया',
+        subtitleRemaining: (xp) => `आज के तय कार्य पूरे करने पर ${xp} XP और मिलेंगे।`,
+        subtitleAllDone: 'बहुत बढ़िया! आपने आज के सभी तय कार्य पूरे कर लिए।',
+        subtitleDefault: 'बोनस XP कमाने के लिए आज के कार्य तय करें।',
+        formHeading: 'आगे क्या करना है?',
+        formPlaceholder: 'जैसे: खिड़कियाँ साफ करना',
+        types: { Ziel: 'लक्ष्य', 'To-do': 'टू-डू', Aufgabe: 'कार्य' },
+        effortLabel: 'मेहनत',
+        commitForToday: 'आज के लिए तय करें',
+        timerForTask: 'टाइमर के साथ करें',
+        onLabel: 'चालू',
+        offLabel: 'बंद',
+        addButton: 'जोड़ें',
+        headingCommitted: 'आज के लिए तय',
+        emptyCommitted: 'आज के लिए अभी कुछ तय नहीं किया गया है। नीचे से कोई कार्य चुनें!',
+        headingBacklog: 'बाकी सभी कार्य',
+        emptyBacklog: 'कोई लंबित कार्य नहीं है।',
+        headingCompleted: 'आज पूरे किए गए',
+        commitBtn: 'तय करें',
+        uncommitBtn: 'आज नहीं',
+        bonusLabel: 'बोनस',
+        reopenTitle: 'फिर से खोलें',
+        deleteTitle: 'कार्य हटाएं',
+        completeAria: (title) => `${title} पूरा करें`,
+        prevMonth: 'पिछला महीना',
+        nextMonth: 'अगला महीना',
+        noTasksDay: 'इस दिन कोई कार्य पूरा नहीं हुआ।',
+        weekdays: ['सोम', 'मंगल', 'बुध', 'गुरु', 'शुक्र', 'शनि', 'रवि'],
+        themeBtn: 'थीम',
+        themeTitle: 'थीम बदलें',
+        themePresets: 'प्रीसेट',
+        themeCustom: 'कस्टम रंग',
+        themePrimary: 'मुख्य रंग',
+        themeSecondary: 'बोनस रंग',
+        themeBg: 'पृष्ठभूमि',
+        themeReset: 'रीसेट करें',
+        themeClose: 'बंद करें',
+        friendsBtn: 'दोस्त',
+        friendsTitle: 'दोस्त',
+        friendsMyCode: 'आपका कोड',
+        friendsCopy: 'कॉपी करें',
+        friendsCopied: 'कॉपी हो गया!',
+        friendsMyName: 'आपका नाम',
+        friendsNamePlaceholder: 'जैसे: राहुल',
+        friendsAddLabel: 'दोस्त जोड़ें',
+        friendsListHeading: 'आज की तुलना',
+        friendsRefresh: 'रीफ्रेश करें',
+        friendsEmpty: 'अभी कोई दोस्त नहीं जोड़ा गया है।',
+        friendsYou: 'आप',
+        friendsSyncLive: 'लाइव',
+        friendsSyncLocal: 'लोकल',
+        friendsPrivacy: 'केवल आपका आज का XP और नाम साझा होता है—आपके कार्य कभी नहीं।',
+        friendsInvalidCode: 'कृपया सही कोड डालें (जैसे CHORD-1A2B)।',
+        friendsAlreadyAdded: 'यह कोड पहले से आपकी सूची में है।',
+        friendsSelfCode: 'यह आपका अपना कोड है।',
+        friendsRemove: 'हटाएं',
+        friendsTabCompare: 'तुलना',
+        friendsTabAdd: 'जोड़ें',
+        friendsRefreshed: 'अपडेट हुआ!',
+        weekSummary: (xp, streak) => `इस सप्ताह: ${xp} XP · ${streak} दिन की स्ट्रीक`,
+        streakLabel: (n) => `${n} दिन की स्ट्रीक`,
+        settingsTitle: 'सेटिंग्स',
+        settingsTabGeneral: 'सामान्य',
+        settingsTabTimer: 'टाइमर',
+        settingsTabData: 'डेटा और जानकारी',
+        settingsLangTitle: 'भाषा',
+        settingsLangDesc: 'ऐप की भाषा चुनें।',
+        settingsXpStepTitle: 'डिफ़ॉल्ट XP चरण',
+        settingsXpStepDesc: '5 से कम होने पर स्लाइडर निरंतर (continuous) हो जाता है।',
+        settingsFontTitle: 'फ़ॉन्ट',
+        settingsFontDesc: 'ऐप के लिए फ़ॉन्ट चुनें।',
+        settingsAppearanceTitle: 'रूप-रंग',
+        settingsAppearanceDesc: 'ऊपर थीम मेनू में रंग और पृष्ठभूमि बदलें।',
+        settingsTimerInfoTitle: 'काउंटडाउन और ओवरटाइम',
+        settingsTimerInfoDesc: 'कार्य बनाते समय मिनटों में टाइमर सेट करें। 00:00 के बाद अतिरिक्त XP के लिए जारी रख सकते हैं।',
+        settingsSyncTitle: 'डिवाइस सिंक (एन्क्रिप्टेड)',
+        settingsSyncDesc: 'आपका डेटा ब्राउज़र में AES-256 से एन्क्रिप्ट होता है। सर्वर पर कोई भी आपके कार्य नहीं पढ़ सकता।',
+        syncCreateBtn: 'नया सिंक कोड बनाएं',
+        syncConnectBtn: 'कनेक्ट करें',
+        syncPullBtn: 'लोड करें (↓)',
+        syncPushBtn: 'सेव करें (↑)',
+        syncDisconnectBtn: 'इस डिवाइस से सिंक हटाएं',
+        settingsLocalTitle: 'लोकल स्टोरेज',
+        settingsLocalDesc: 'आपके कार्य और XP हमेशा ब्राउज़र (localStorage) में भी सहेजे जाते हैं।',
+        settingsPrivacyTitle: 'गोपनीयता',
+        settingsPrivacyDesc: 'GitHub Pages, Supabase और E2EE के बारे में जानकारी।',
+        settingsPrivacyViewBtn: 'देखें',
+        timerDurationLabel: 'अवधि (मिनट)',
+        routinesHeading: 'दिनचर्या',
+        newRoutineBtn: '+ नया',
+        saveRoutineBtn: 'सेव करें',
+        xpStepCustomPlaceholder: 'कस्टम',
+        privacyModalTitle: 'गोपनीयता नीति',
+        privacyP1: '<strong class="theme-text">होस्टिंग (GitHub Pages):</strong> यह ऐप GitHub Pages पर होस्ट है। तकनीकी कारणों से GitHub सर्वर लॉग में आपका IP पता अस्थायी रूप से प्रोसेस करता है।',
+        privacyP2: '<strong class="theme-text">लोकल स्टोरेज:</strong> आपके कार्य, दिनचर्या और XP आपके ब्राउज़र के <code class="font-mono text-[11px]">localStorage</code> में सहेजे जाते हैं। कोई ट्रैकिंग या विज्ञापन कुकीज़ नहीं हैं।',
+        privacyP3: '<strong class="theme-text">दोस्त और सिंक (Supabase):</strong> वैकल्पिक सिंक का उपयोग करने पर डेटा Supabase को भेजा जाता है। दोस्तों के साथ केवल नाम और दैनिक XP साझा होता है।',
+        privacyP4: '<strong class="theme-text">एंड-टू-एंड एन्क्रिप्शन (E2EE):</strong> डिवाइस सिंक के दौरान सभी कार्य अपलोड होने से पहले AES-256 से एन्क्रिप्ट होते हैं। कोई भी इन्हें पढ़ नहीं सकता।',
+        privacyCloseBtn: 'समझ गया'
+      },
+      ar: {
+        locale: 'ar-EG',
+        pageTitle: 'Chordinate – المهام و XP',
+        tabToday: 'اليوم',
+        tabCalendar: 'التقويم',
+        legendEffort: 'المجهود',
+        legendBonus: 'مكافأة',
+        legendCommitted: 'مخطط له',
+        subtitleRemaining: (xp) => `لا يزال أمامك ${xp} XP إذا أنهيت ما خططت له اليوم.`,
+        subtitleAllDone: 'رائع! لقد أنهيت كل ما خططت له اليوم.',
+        subtitleDefault: 'اختر مهاماً لليوم لكسب نقاط XP إضافية.',
+        formHeading: 'ما الذي ينتظرك؟',
+        formPlaceholder: 'مثال: تنظيف النوافذ',
+        types: { Ziel: 'هدف', 'To-do': 'مهمة', Aufgabe: 'عمل' },
+        effortLabel: 'المجهود',
+        commitForToday: 'التخطيط لليوم',
+        timerForTask: 'باستخدام المؤقت',
+        onLabel: 'مفعل',
+        offLabel: 'إيقاف',
+        addButton: 'إضافة',
+        headingCommitted: 'مخطط لليوم',
+        emptyCommitted: 'لم تخطط لشيء اليوم بعد. اختر مهمة من الأسفل!',
+        headingBacklog: 'جميع المهام الأخرى',
+        emptyBacklog: 'لا توجد مهام مفتوحة في القائمة.',
+        headingCompleted: 'تم إنجازه اليوم',
+        commitBtn: 'لليوم',
+        uncommitBtn: 'لاحقاً',
+        bonusLabel: 'مكافأة',
+        reopenTitle: 'إعادة فتح',
+        deleteTitle: 'حذف المهمة',
+        completeAria: (title) => `إتمام ${title}`,
+        prevMonth: 'الشهر السابق',
+        nextMonth: 'الشهر التالي',
+        noTasksDay: 'لم يتم إنجاز مهام في هذا اليوم.',
+        weekdays: ['إث', 'ثل', 'أر', 'خم', 'جم', 'سب', 'أح'],
+        themeBtn: 'المظهر',
+        themeTitle: 'تخصيص المظهر',
+        themePresets: 'قوالب جاهزة',
+        themeCustom: 'ألوان مخصصة',
+        themePrimary: 'اللون الأساسي',
+        themeSecondary: 'الثانوي / المكافأة',
+        themeBg: 'الخلفية',
+        themeReset: 'إعادة ضبط',
+        themeClose: 'إغلاق',
+        friendsBtn: 'الأصدقاء',
+        friendsTitle: 'الأصدقاء',
+        friendsMyCode: 'رمزك الخاص',
+        friendsCopy: 'نسخ',
+        friendsCopied: 'تم النسخ!',
+        friendsMyName: 'اسمك الظاهر',
+        friendsNamePlaceholder: 'مثال: أحمد',
+        friendsAddLabel: 'إضافة صديق',
+        friendsListHeading: 'مقارنة اليوم',
+        friendsRefresh: 'تحديث',
+        friendsEmpty: 'لم تتم إضافة أصدقاء بعد.',
+        friendsYou: 'أنت',
+        friendsSyncLive: 'مباشر',
+        friendsSyncLocal: 'محلي',
+        friendsPrivacy: 'تتم مشاركة نقاط XP اليومية واسمك فقط — لا تتم مشاركة مهامك أبداً.',
+        friendsInvalidCode: 'يرجى إدخال رمز صحيح (مثل CHORD-1A2B).',
+        friendsAlreadyAdded: 'هذا الرمز موجود بالفعل في قائمتك.',
+        friendsSelfCode: 'هذا هو رمزك الخاص.',
+        friendsRemove: 'إزالة',
+        friendsTabCompare: 'المقارنة',
+        friendsTabAdd: 'إضافة',
+        friendsRefreshed: 'تم التحديث!',
+        weekSummary: (xp, streak) => `هذا الأسبوع: ${xp} XP · سلسلة ${streak} أيام`,
+        streakLabel: (n) => `سلسلة ${n} أيام`,
+        settingsTitle: 'الإعدادات',
+        settingsTabGeneral: 'عام',
+        settingsTabTimer: 'المؤقت',
+        settingsTabData: 'البيانات والمعلومات',
+        settingsLangTitle: 'اللغة',
+        settingsLangDesc: 'اختر لغة عرض التطبيق.',
+        settingsXpStepTitle: 'خطوات XP الافتراضية',
+        settingsXpStepDesc: 'أقل من 5، يصبح شريط التمرير مستمراً وسلساً.',
+        settingsFontTitle: 'الخط',
+        settingsFontDesc: 'اختر نوع الخط للتطبيق.',
+        settingsAppearanceTitle: 'المظهر',
+        settingsAppearanceDesc: 'خصّص الألوان والخلفية من قائمة المظهر في الأعلى.',
+        settingsTimerInfoTitle: 'العد التنازلي والوقت الإضافي',
+        settingsTimerInfoDesc: 'يمكنك تعيين مؤقت بالدقائق عند إنشاء مهمة. عند 00:00 يمكنك المتابعة لكسب XP إضافي.',
+        settingsSyncTitle: 'مزامنة الأجهزة (مشفرة)',
+        settingsSyncDesc: 'يتم تشفير بياناتك في المتصفح باستخدام AES-256. لا يمكن لأحد على الخادم قراءة مهامك.',
+        syncCreateBtn: 'إنشاء رمز مزامنة جديد',
+        syncConnectBtn: 'اتصال',
+        syncPullBtn: 'تحميل (↓)',
+        syncPushBtn: 'حفظ (↑)',
+        syncDisconnectBtn: 'فصل المزامنة على هذا الجهاز',
+        settingsLocalTitle: 'التخزين المحلي',
+        settingsLocalDesc: 'يتم حفظ مهامك وسجل XP دائماً محلياً في المتصفح (localStorage).',
+        settingsPrivacyTitle: 'الخصوصية',
+        settingsPrivacyDesc: 'معلومات حول GitHub Pages و Supabase و E2EE.',
+        settingsPrivacyViewBtn: 'عرض',
+        timerDurationLabel: 'المدة (دقائق)',
+        routinesHeading: 'الروتين اليومي',
+        newRoutineBtn: '+ جديد',
+        saveRoutineBtn: 'حفظ',
+        xpStepCustomPlaceholder: 'مخصص',
+        privacyModalTitle: 'سياسة الخصوصية',
+        privacyP1: '<strong class="theme-text">الاستضافة (GitHub Pages):</strong> تتم استضافة هذا التطبيق على GitHub Pages. لأسباب تقنية، يعالج GitHub عنوان IP الخاص بك مؤقتاً في سجلات الخادم.',
+        privacyP2: '<strong class="theme-text">التخزين المحلي:</strong> يتم حفظ مهامك وروتينك وسجل XP في <code class="font-mono text-[11px]">localStorage</code> الخاص بمتصفحك. لا يوجد تتبع أو ملفات تعريف ارتباط إعلانية.',
+        privacyP3: '<strong class="theme-text">الأصدقاء والمزامنة (Supabase):</strong> عند استخدام الميزات الاختيارية، تُرسل البيانات إلى Supabase. تتم مشاركة اسمك ونقاط XP اليومية فقط مع الأصدقاء.',
+        privacyP4: '<strong class="theme-text">التشفير من طرف إلى طرف (E2EE):</strong> أثناء مزامنة الأجهزة، يتم تشفير جميع المهام في متصفحك باستخدام AES-256 قبل رفعها. لا يمكن لأحد قراءة محتواك.',
+        privacyCloseBtn: 'فهمت'
       }
     };
 
@@ -2837,10 +3388,6 @@
 
     function t() {
       return I18N[currentLang] || I18N.de;
-    }
-
-    function translateType(rawType) {
-      return t().types[rawType] || rawType;
     }
 
     function setLanguage(lang) {
@@ -2864,6 +3411,7 @@
       };
 
       document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
       document.title = tr.pageTitle;
 
       const langSelect = document.getElementById('language-select');
@@ -2927,6 +3475,29 @@
       if (tr.privacyP3) setHtml('privacy-p3', tr.privacyP3);
       if (tr.privacyP4) setHtml('privacy-p4', tr.privacyP4);
       setText('privacy-close-btn', tr.privacyCloseBtn || 'Verstanden');
+
+      // Neue Übersetzungen (Undo/Redo, Backup, Theme, Modals)
+      const undoBtn = document.getElementById('btn-undo');
+      const redoBtn = document.getElementById('btn-redo');
+      if (undoBtn) { undoBtn.title = `${tr.undoTitle || 'Rückgängig'} (Ctrl+Z)`; undoBtn.setAttribute('aria-label', tr.undoTitle || 'Rückgängig'); }
+      if (redoBtn) { redoBtn.title = `${tr.redoTitle || 'Wiederherstellen'} (Ctrl+Y)`; redoBtn.setAttribute('aria-label', tr.redoTitle || 'Wiederherstellen'); }
+      setText('settings-backup-title', tr.backupTitle || 'Backup (Export / Import)');
+      setText('settings-backup-desc', tr.backupDesc || 'Sichere deine Aufgaben & XP als JSON-Datei oder stelle sie wieder her.');
+      setText('btn-export-backup', tr.backupExportBtn || 'Exportieren (↓)');
+      const importBtnEl = document.getElementById('btn-import-backup');
+      if (importBtnEl && importBtnEl.firstChild) importBtnEl.firstChild.textContent = (tr.backupImportBtn || 'Importieren (↑)') + ' ';
+      setText('theme-darkmode-title', tr.themeDarkTitle || 'Dark Mode');
+      setText('theme-darkmode-desc', tr.themeDarkDesc || 'Angenehmer dunkler Hintergrund');
+      setText('theme-bgimage-title', tr.themeBgImgTitle || 'Hintergrundbild');
+      setText('theme-bgimage-desc', tr.themeBgImgDesc || 'Eigenes Bild aus deinen Dateien');
+      const bgUploadEl = document.getElementById('theme-bgimage-upload-btn');
+      if (bgUploadEl && bgUploadEl.firstChild) bgUploadEl.firstChild.textContent = (tr.themeBgImgUpload || 'Hochladen') + ' ';
+      setText('overtime-modal-title', tr.overtimeTitle || 'Zeit abgelaufen!');
+      setText('overtime-finish-btn', tr.overtimeFinish || 'Fertig');
+      setText('overtime-continue-btn', tr.overtimeContinue || 'Überziehen (+XP)');
+      setText('set-timer-modal-title', tr.setTimerTitle || 'Timer einstellen');
+      setText('set-timer-cancel-btn', tr.setTimerCancel || 'Abbrechen');
+      setText('set-timer-start-btn', tr.setTimerStart || 'Starten');
 
       setText('heading-committed', tr.headingCommitted);
       setText('empty-committed', tr.emptyCommitted);
@@ -3073,6 +3644,136 @@
     let newFormCommit = false;
     let newFormUseTimer = false;
 
+    // ============================================================
+    // UNDO / REDO STACK & TOAST
+    // ============================================================
+    const undoStack = [];
+    const redoStack = [];
+    let toastTimer = null;
+
+    function pushUndoSnapshot() {
+      undoStack.push(JSON.stringify(state));
+      if (undoStack.length > 30) undoStack.shift();
+      redoStack.length = 0;
+      updateUndoRedoButtons();
+    }
+
+    function updateUndoRedoButtons() {
+      const undoBtn = document.getElementById('btn-undo');
+      const redoBtn = document.getElementById('btn-redo');
+      if (undoBtn) undoBtn.disabled = undoStack.length === 0;
+      if (redoBtn) redoBtn.disabled = redoStack.length === 0;
+    }
+
+    function undoAction() {
+      if (undoStack.length === 0) return;
+      redoStack.push(JSON.stringify(state));
+      state = JSON.parse(undoStack.pop());
+      saveState();
+      renderRoutines();
+      if (currentView === 'heute') renderHeute();
+      else renderCalendar();
+      updateUndoRedoButtons();
+    }
+
+    function redoAction() {
+      if (redoStack.length === 0) return;
+      undoStack.push(JSON.stringify(state));
+      state = JSON.parse(redoStack.pop());
+      saveState();
+      renderRoutines();
+      if (currentView === 'heute') renderHeute();
+      else renderCalendar();
+      updateUndoRedoButtons();
+    }
+
+    function showToast(msg, actionLabel = null, onAction = null, durationMs = 4500) {
+      const toast = document.getElementById('app-toast');
+      const msgEl = document.getElementById('app-toast-msg');
+      const btnEl = document.getElementById('app-toast-action');
+      if (!toast || !msgEl || !btnEl) return;
+      msgEl.textContent = msg;
+      if (actionLabel && typeof onAction === 'function') {
+        btnEl.textContent = actionLabel;
+        btnEl.onclick = () => { hideToast(); onAction(); };
+        btnEl.classList.remove('hidden');
+      } else {
+        btnEl.classList.add('hidden');
+        btnEl.onclick = null;
+      }
+      toast.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideToast, durationMs);
+    }
+
+    function hideToast() {
+      const toast = document.getElementById('app-toast');
+      if (toast) toast.classList.add('hidden');
+      if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+    }
+
+    // Tastenkürzel für Undo / Redo (Strg+Z / Strg+Y / Strg+Shift+Z)
+    window.addEventListener('keydown', (e) => {
+      const tag = (e.target && e.target.tagName) || '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+        e.preventDefault();
+        undoAction();
+      } else if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z'))) {
+        e.preventDefault();
+        redoAction();
+      }
+    });
+
+    // ============================================================
+    // JSON-BACKUP (EXPORT & IMPORT)
+    // ============================================================
+    function exportBackupJSON() {
+      const tr = t();
+      const payload = {
+        app: 'Chordinate',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        data: state
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `chordinate-backup-${getTodayKey()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(tr.backupExported || 'Backup heruntergeladen!');
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const tr = t();
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const imported = (parsed && parsed.data && Array.isArray(parsed.data.tasks)) ? parsed.data : (parsed && Array.isArray(parsed.tasks) ? parsed : null);
+          if (!imported) throw new Error('Invalid format');
+          pushUndoSnapshot();
+          state = imported;
+          ensureRoutines();
+          saveState();
+          renderRoutines();
+          if (currentView === 'heute') renderHeute();
+          else renderCalendar();
+          showToast(tr.backupImported || 'Backup erfolgreich importiert!');
+        } catch (err) {
+          showToast(tr.backupImportError || 'Ungültige Backup-Datei.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
     // Vorgefertigte Routinen
     function ensureRoutines() {
       if (!Array.isArray(state.routines)) {
@@ -3112,6 +3813,7 @@
       xpInput.value = '20';
       document.getElementById('add-routine-form').classList.add('hidden');
       renderRoutines();
+      showToast(`„${title}“ hinzugefügt`);
     }
 
     function deleteRoutine(id) {
@@ -3336,17 +4038,23 @@
           taskOvertimeSecMap[taskId] = (taskOvertimeSecMap[taskId] || 0) + 1;
           taskElapsedMap[taskId] = (taskElapsedMap[taskId] || 0) + 1;
           const otXP = calcOvertimeXP(task, taskOvertimeSecMap[taskId]);
+          const otText = `+${formatTimerSeconds(taskOvertimeSecMap[taskId])}`;
           const displayEl = document.getElementById(`timer-display-${taskId}`);
-          if (displayEl) displayEl.textContent = `+${formatTimerSeconds(taskOvertimeSecMap[taskId])} (+${otXP} XP)`;
+          if (displayEl) displayEl.textContent = `${otText} (+${otXP} XP)`;
+          updateDocumentTitle(otText);
         } else {
           taskElapsedMap[taskId] = (taskElapsedMap[taskId] || 0) + 1;
           const remaining = Math.max(0, targetSec - taskElapsedMap[taskId]);
+          const remText = formatTimerSeconds(remaining);
           const displayEl = document.getElementById(`timer-display-${taskId}`);
-          if (displayEl) displayEl.textContent = formatTimerSeconds(remaining);
+          if (displayEl) displayEl.textContent = remText;
+          updateDocumentTitle(remText);
           if (remaining <= 0) {
             clearInterval(taskTimerInterval);
             taskTimerInterval = null;
             activeTimerTaskId = null;
+            updateDocumentTitle(null);
+            playTimerChime();
             renderHeute();
             openOvertimeModal(taskId);
           }
@@ -3365,6 +4073,7 @@
         clearInterval(taskTimerInterval);
         taskTimerInterval = null;
         activeTimerTaskId = null;
+        updateDocumentTitle(null);
       } else {
         startTaskInterval(taskId);
       }
@@ -3391,8 +4100,8 @@
         heuteEl.classList.remove('hidden');
         kalenderEl.classList.add('hidden');
         tabHeute.className = 'px-4 sm:px-5 py-1.5 rounded-xl text-sm font-semibold transition-all shadow-sm';
-        tabHeute.style.backgroundColor = 'var(--card-bg)';
-        tabHeute.style.color = 'var(--text-main)';
+        tabHeute.style.backgroundColor = 'var(--primary)';
+        tabHeute.style.color = 'var(--hero-text)';
         tabKalender.className = 'px-4 sm:px-5 py-1.5 rounded-xl text-sm font-semibold transition-all theme-muted hover:opacity-80';
         tabKalender.style.backgroundColor = 'transparent';
         tabKalender.style.color = 'var(--text-muted)';
@@ -3401,8 +4110,8 @@
         heuteEl.classList.add('hidden');
         kalenderEl.classList.remove('hidden');
         tabKalender.className = 'px-4 sm:px-5 py-1.5 rounded-xl text-sm font-semibold transition-all shadow-sm';
-        tabKalender.style.backgroundColor = 'var(--card-bg)';
-        tabKalender.style.color = 'var(--text-main)';
+        tabKalender.style.backgroundColor = 'var(--primary)';
+        tabKalender.style.color = 'var(--hero-text)';
         tabHeute.className = 'px-4 sm:px-5 py-1.5 rounded-xl text-sm font-semibold transition-all theme-muted hover:opacity-80';
         tabHeute.style.backgroundColor = 'transparent';
         tabHeute.style.color = 'var(--text-muted)';
@@ -3460,21 +4169,6 @@
       container.onpointercancel = () => { isDragging = false; };
     }
 
-    function selectNewType(type) {
-      newFormType = type;
-      document.querySelectorAll('.type-btn').forEach(btn => {
-        if (btn.dataset.type === type) {
-          btn.className = 'type-btn py-1.5 text-xs sm:text-sm font-semibold rounded-lg shadow-sm transition-all';
-          btn.style.backgroundColor = 'var(--card-bg)';
-          btn.style.color = 'var(--text-main)';
-        } else {
-          btn.className = 'type-btn py-1.5 text-xs sm:text-sm font-medium rounded-lg theme-muted transition-all';
-          btn.style.backgroundColor = 'transparent';
-          btn.style.color = 'var(--text-muted)';
-        }
-      });
-    }
-
     function updateNewFormSlider() {
       document.getElementById('new-effort-value').textContent = newFormEffort;
       document.getElementById('new-bonus-preview').textContent = `+${calcBonus(newFormEffort)} XP`;
@@ -3521,6 +4215,7 @@
       const title = input.value.trim();
       if (!title) return;
 
+      pushUndoSnapshot();
       const minInput = document.getElementById('new-timer-minutes');
       const timerMinutes = newFormUseTimer ? Math.max(1, Math.min(240, parseInt(minInput ? minInput.value : '25', 10) || 25)) : null;
 
@@ -3546,25 +4241,69 @@
     function toggleCommitTask(id) {
       const task = state.tasks.find(t => t.id === id);
       if (!task) return;
+      pushUndoSnapshot();
       task.committed = !task.committed;
       saveState();
       renderHeute();
     }
 
     function deleteTask(id) {
+      const task = state.tasks.find(t => t.id === id);
+      if (!task) return;
+      pushUndoSnapshot();
       if (activeTimerTaskId === id) {
         clearInterval(taskTimerInterval);
         taskTimerInterval = null;
         activeTimerTaskId = null;
+        updateDocumentTitle(null);
       }
       state.tasks = state.tasks.filter(t => t.id !== id);
       saveState();
       renderHeute();
+      const tr = t();
+      const msg = tr.deletedToast ? tr.deletedToast(task.title) : `„${task.title}“ gelöscht`;
+      showToast(msg, tr.undoTitle || 'Rückgängig', undoAction);
+    }
+
+    function startEditTaskTitle(id, titleEl) {
+      const task = state.tasks.find(t => t.id === id);
+      if (!task || !titleEl) return;
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.value = task.title;
+      input.className = 'w-full px-2 py-0.5 text-sm sm:text-base font-semibold rounded-lg border outline-none';
+      input.style.backgroundColor = 'var(--card-bg)';
+      input.style.color = 'var(--text-main)';
+      input.style.borderColor = 'var(--primary)';
+
+      let saved = false;
+      const finish = (commit) => {
+        if (saved) return;
+        saved = true;
+        const newTitle = input.value.trim();
+        if (commit && newTitle && newTitle !== task.title) {
+          pushUndoSnapshot();
+          task.title = newTitle;
+          saveState();
+        }
+        renderHeute();
+      };
+
+      input.onblur = () => finish(true);
+      input.onkeydown = (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); finish(true); }
+        else if (e.key === 'Escape') { e.preventDefault(); finish(false); }
+      };
+
+      titleEl.replaceWith(input);
+      input.focus();
+      input.select();
     }
 
     function updateTaskEffort(id, newEffort) {
       const task = state.tasks.find(t => t.id === id);
-      if (!task) return;
+      if (!task || task.effort === newEffort) return;
+      pushUndoSnapshot();
       task.effort = newEffort;
       saveState();
       renderHeute();
@@ -3573,6 +4312,7 @@
     function completeTask(id) {
       const idx = state.tasks.findIndex(t => t.id === id);
       if (idx === -1) return;
+      pushUndoSnapshot();
       const task = state.tasks[idx];
       const todayKey = getTodayKey();
 
@@ -3580,6 +4320,7 @@
         clearInterval(taskTimerInterval);
         taskTimerInterval = null;
         activeTimerTaskId = null;
+        updateDocumentTitle(null);
       }
       const timeSpentSec = taskElapsedMap[id] || 0;
       const overtimeSec = taskOvertimeSecMap[id] || 0;
@@ -3742,7 +4483,6 @@
                   </div>
                 ` : ''}
               </div>
-              </div>
             </div>
             <div class="text-right shrink-0">
               <div class="text-sm font-bold" style="color: var(--primary);">+${item.effort} XP</div>
@@ -3754,25 +4494,92 @@
       }
     }
 
+    let draggedTaskId = null;
+    let draggedTaskCommitted = null;
+
+    function reorderTask(sourceId, targetId, insertBefore) {
+      const fromIdx = state.tasks.findIndex(t => t.id === sourceId);
+      const toIdxInitial = state.tasks.findIndex(t => t.id === targetId);
+      if (fromIdx === -1 || toIdxInitial === -1 || fromIdx === toIdxInitial) return;
+
+      pushUndoSnapshot();
+      const [moved] = state.tasks.splice(fromIdx, 1);
+      let targetIdx = state.tasks.findIndex(t => t.id === targetId);
+      if (!insertBefore) targetIdx += 1;
+      state.tasks.splice(targetIdx, 0, moved);
+      saveState();
+      renderHeute();
+    }
+
     function createTaskCardElement(task, isCommitted) {
       const tr = t();
       const card = document.createElement('div');
-      card.className = 'p-4 sm:p-5 transition-colors animate-in';
+      card.className = 'task-card p-4 sm:p-5 transition-colors animate-in cursor-grab active:cursor-grabbing';
+      card.draggable = true;
+      card.dataset.taskId = task.id;
+      card.dataset.committed = String(isCommitted);
       card.onmouseenter = () => { card.style.backgroundColor = 'var(--card-hover)'; };
       card.onmouseleave = () => { card.style.backgroundColor = 'transparent'; };
+
+      // Drag & Drop Events (nur innerhalb derselben Liste umsortieren)
+      card.addEventListener('dragstart', (e) => {
+        if (e.target.closest('button, input, .effort-slider')) {
+          e.preventDefault();
+          return;
+        }
+        draggedTaskId = task.id;
+        draggedTaskCommitted = isCommitted;
+        card.classList.add('dragging');
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', task.id);
+      });
+
+      card.addEventListener('dragend', () => {
+        draggedTaskId = null;
+        draggedTaskCommitted = null;
+        card.classList.remove('dragging', 'drag-over-top', 'drag-over-bottom');
+        document.querySelectorAll('.task-card').forEach(el => {
+          el.classList.remove('drag-over-top', 'drag-over-bottom');
+        });
+      });
+
+      card.addEventListener('dragover', (e) => {
+        if (!draggedTaskId || draggedTaskId === task.id || draggedTaskCommitted !== isCommitted) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        const rect = card.getBoundingClientRect();
+        const isTop = (e.clientY - rect.top) < rect.height / 2;
+        card.classList.toggle('drag-over-top', isTop);
+        card.classList.toggle('drag-over-bottom', !isTop);
+      });
+
+      card.addEventListener('dragleave', () => {
+        card.classList.remove('drag-over-top', 'drag-over-bottom');
+      });
+
+      card.addEventListener('drop', (e) => {
+        e.preventDefault();
+        const targetId = task.id;
+        const rect = card.getBoundingClientRect();
+        const insertBefore = (e.clientY - rect.top) < rect.height / 2;
+        card.classList.remove('drag-over-top', 'drag-over-bottom');
+        if (!draggedTaskId || draggedTaskId === targetId || draggedTaskCommitted !== isCommitted) return;
+        reorderTask(draggedTaskId, targetId, insertBefore);
+      });
+
       const bonus = calcBonus(task.effort);
       const isTimerRunning = activeTimerTaskId === task.id;
-      const elapsedSec = taskElapsedMap[task.id] || 0;
       const isOvertime = Boolean(taskOvertimeMap[task.id]);
-      const overtimeSec = taskOvertimeSecMap[task.id] || 0;
-      const overtimeXP = calcOvertimeXP(task, overtimeSec);
-      const isCountdown = Boolean(task.useTimer && task.timerMinutes);
-
+      const elapsedSec = taskElapsedMap[task.id] || 0;
+      const hasTimer = Boolean(task.useTimer && task.timerMinutes);
       let timerLabel = 'Timer';
       if (isOvertime) {
-        timerLabel = `+${formatTimerSeconds(overtimeSec)} (+${overtimeXP} XP)`;
-      } else if (isCountdown) {
-        const remaining = Math.max(0, task.timerMinutes * 60 - elapsedSec);
+        const otSec = taskOvertimeSecMap[task.id] || 0;
+        const otXP = calcOvertimeXP(task, otSec);
+        timerLabel = `+${formatTimerSeconds(otSec)} (+${otXP} XP)`;
+      } else if (hasTimer) {
+        const targetSec = task.timerMinutes * 60;
+        const remaining = Math.max(0, targetSec - elapsedSec);
         timerLabel = formatTimerSeconds(remaining);
       }
 
@@ -3785,7 +4592,11 @@
               aria-label="${escapeHtml(tr.completeAria(task.title))}"
             ></button>
             <div class="min-w-0">
-              <h3 class="text-sm sm:text-base font-semibold theme-text leading-snug break-words">${escapeHtml(task.title)}</h3>
+              <h3
+                onclick="startEditTaskTitle('${task.id}', this)"
+                title="${escapeHtml(tr.editTaskTitle || 'Zum Bearbeiten klicken')}"
+                class="text-sm sm:text-base font-semibold theme-text leading-snug break-words cursor-text hover:opacity-80 transition"
+              >${escapeHtml(task.title)}</h3>
             </div>
           </div>
 
@@ -3813,8 +4624,8 @@
                 style="background-color: ${isOvertime ? 'rgba(0,0,0,0.12)' : isTimerRunning ? 'rgba(255,255,255,0.2)' : 'var(--primary-soft)'}; color: ${isOvertime ? 'var(--bonus-text)' : isTimerRunning ? 'var(--hero-text)' : 'var(--primary)'};"
               >
                 ${isTimerRunning
-                  ? `<svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>`
-                  : `<svg class="w-3 h-3 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>`
+                  ? `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg>`
+                  : `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>`
                 }
               </span>
               <span id="timer-display-${task.id}">${timerLabel}</span>
@@ -3948,7 +4759,6 @@
               </div>
             ` : ''}
           </div>
-          </div>
           <div class="text-right">
             <span class="text-sm font-bold" style="color: var(--primary);">${item.effort} XP</span>
             ${item.bonus > 0 ? `<span class="ml-1.5 px-2 py-0.5 rounded-md text-[11px] font-bold" style="background-color: var(--bonus-gold); color: var(--bonus-text);">+${item.bonus}</span>` : ''}
@@ -3998,13 +4808,13 @@
       if (tab === 'compare') {
         comparePanel.classList.remove('hidden'); addPanel.classList.add('hidden');
         compareBtn.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all shadow-sm cursor-pointer';
-        compareBtn.style.backgroundColor = 'var(--card-bg)'; compareBtn.style.color = 'var(--text-main)';
+        compareBtn.style.backgroundColor = 'var(--primary)'; compareBtn.style.color = 'var(--hero-text)';
         addBtn.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all theme-muted hover:opacity-80 cursor-pointer';
         addBtn.style.backgroundColor = 'transparent'; addBtn.style.color = 'var(--text-muted)';
       } else {
         comparePanel.classList.add('hidden'); addPanel.classList.remove('hidden');
         addBtn.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all shadow-sm cursor-pointer';
-        addBtn.style.backgroundColor = 'var(--card-bg)'; addBtn.style.color = 'var(--text-main)';
+        addBtn.style.backgroundColor = 'var(--primary)'; addBtn.style.color = 'var(--hero-text)';
         compareBtn.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all theme-muted hover:opacity-80 cursor-pointer';
         compareBtn.style.backgroundColor = 'transparent'; compareBtn.style.color = 'var(--text-muted)';
       }
@@ -4112,6 +4922,7 @@
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).catch(fallbackCopy);
       else fallbackCopy();
       if (btn) { btn.textContent = t().friendsCopied; setTimeout(() => { btn.textContent = t().friendsCopy; }, 1400); }
+      showToast(t().friendsCopied || 'Kopiert!');
     }
 
     function saveMyDisplayName() {
@@ -4216,6 +5027,7 @@
       ensureRoutines();
       applyStaticTranslations();
       renderXPStepButtons();
+      applyTimerSoundToggle();
       updateNewFormSlider();
       updateSyncUI();
       renderRoutines();
