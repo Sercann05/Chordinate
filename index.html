@@ -5171,15 +5171,33 @@
       return code;
     }
 
+    function normalizeFriendCode(entry) {
+      if (!entry) return '';
+      if (typeof entry === 'string') return entry.trim().toUpperCase();
+      if (typeof entry === 'object') {
+        const raw = entry.code || entry.friend_code || entry.id || '';
+        return typeof raw === 'string' ? raw.trim().toUpperCase() : '';
+      }
+      return '';
+    }
+
+    function normalizeFriendsList(list) {
+      if (!Array.isArray(list)) return [];
+      const seen = new Set();
+      return list
+        .map(normalizeFriendCode)
+        .filter(code => /^CHORD-[A-Z0-9]{4}$/.test(code) && !seen.has(code) && (seen.add(code), true));
+    }
+
     function loadFriendsState() {
       try {
         const raw = localStorage.getItem(FRIENDS_STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
           return {
-            myCode: parsed.myCode || generateFriendCode(),
-            myName: parsed.myName || '',
-            friends: Array.isArray(parsed.friends) ? parsed.friends : []
+            myCode: normalizeFriendCode(parsed.myCode) || generateFriendCode(),
+            myName: typeof parsed.myName === 'string' ? parsed.myName : '',
+            friends: normalizeFriendsList(parsed.friends)
           };
         }
       } catch (e) {}
@@ -5414,6 +5432,9 @@
       const listEl = document.getElementById('friends-list');
       if (!listEl) return;
 
+      // Sicherheitshalber alte Objekt-Einträge bereinigen
+      friendsState.friends = normalizeFriendsList(friendsState.friends);
+
       const todayItems = state.history[getTodayKey()] || [];
       const myXP = todayItems.reduce((s, item) => s + item.effort + item.bonus, 0);
 
@@ -5431,33 +5452,36 @@
       }
 
       listEl.innerHTML = entries.map((entry, idx) => `
-        <div class="flex items-center justify-between gap-3 p-3 rounded-2xl border" style="background-color: ${entry.isMe ? 'var(--primary-soft)' : 'var(--card-bg)'}; border-color: ${entry.isMe ? 'var(--primary)' : 'var(--border-subtle)'};">
-          <div class="flex items-center gap-3 min-w-0">
-            <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0" style="background-color: var(--primary); color: var(--hero-text);">${idx + 1}</span>
-            <div class="min-w-0">
-              <p class="text-sm font-bold theme-text truncate">${escapeHtml(entry.name)} ${entry.isMe ? `<span class="text-[11px] font-semibold theme-muted">(${escapeHtml(tr.friendsYou)})</span>` : ''}</p>
-              <div class="flex items-center gap-2 mt-0.5">
-                <p class="text-[10px] font-mono theme-muted">${escapeHtml(entry.code)}</p>
-                ${!entry.isMe ? `
-                  <div class="inline-flex items-center gap-1">
-                    <button type="button" onclick="sendFriendCheer('${entry.code}', '👏')" class="px-1.5 py-0.5 rounded-md theme-soft border text-[11px] hover:scale-110 active:scale-95 transition cursor-pointer" title="👏">👏</button>
-                    <button type="button" onclick="sendFriendCheer('${entry.code}', '🔥')" class="px-1.5 py-0.5 rounded-md theme-soft border text-[11px] hover:scale-110 active:scale-95 transition cursor-pointer" title="🔥">🔥</button>
-                    <button type="button" onclick="sendFriendCheer('${entry.code}', '💪')" class="px-1.5 py-0.5 rounded-md theme-soft border text-[11px] hover:scale-110 active:scale-95 transition cursor-pointer" title="💪">💪</button>
-                  </div>
-                ` : ''}
+        <div class="p-3.5 rounded-2xl border transition" style="background-color: ${entry.isMe ? 'var(--primary-soft)' : 'var(--card-bg)'}; border-color: ${entry.isMe ? 'var(--primary)' : 'var(--border-subtle)'};">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0" style="background-color: var(--primary); color: var(--hero-text);">${idx + 1}</span>
+              <div class="min-w-0">
+                <p class="text-sm font-bold theme-text truncate">${escapeHtml(entry.name)} ${entry.isMe ? `<span class="text-[11px] font-semibold theme-muted">(${escapeHtml(tr.friendsYou)})</span>` : ''}</p>
+                <p class="text-[10px] font-mono theme-muted tracking-wide">${escapeHtml(entry.code)}</p>
               </div>
             </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-sm font-extrabold theme-text">${entry.xp} XP</span>
+              ${!entry.isMe ? `
+                <button type="button" onclick="removeFriend('${entry.code}')" class="p-1 rounded-lg theme-muted hover:text-red-500 transition cursor-pointer" title="${escapeHtml(tr.friendsRemove)}">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              ` : ''}
+            </div>
           </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <span class="text-sm font-extrabold theme-text">${entry.xp} XP</span>
-            ${!entry.isMe ? `
-              <button type="button" onclick="removeFriend('${entry.code}')" class="p-1 rounded-lg theme-muted hover:text-red-500 transition cursor-pointer" title="${escapeHtml(tr.friendsRemove)}">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            ` : ''}
-          </div>
+          ${!entry.isMe ? `
+            <div class="flex items-center justify-between gap-2 mt-2.5 pt-2.5 border-t" style="border-color: var(--border-subtle);">
+              <span class="text-[10px] font-semibold uppercase tracking-wider theme-muted">Anfeuern</span>
+              <div class="inline-flex items-center gap-1.5">
+                <button type="button" onclick="sendFriendCheer('${entry.code}', '👏')" class="px-2.5 py-1 rounded-xl theme-soft border text-xs hover:scale-105 active:scale-95 transition cursor-pointer" title="👏">👏</button>
+                <button type="button" onclick="sendFriendCheer('${entry.code}', '🔥')" class="px-2.5 py-1 rounded-xl theme-soft border text-xs hover:scale-105 active:scale-95 transition cursor-pointer" title="🔥">🔥</button>
+                <button type="button" onclick="sendFriendCheer('${entry.code}', '💪')" class="px-2.5 py-1 rounded-xl theme-soft border text-xs hover:scale-105 active:scale-95 transition cursor-pointer" title="💪">💪</button>
+              </div>
+            </div>
+          ` : ''}
         </div>
       `).join('');
     }
