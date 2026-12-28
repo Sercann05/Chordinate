@@ -74,6 +74,17 @@
       background-repeat: no-repeat;
     }
 
+    /* Hintergrund-Video (stumm, Dauerschleife, hinter allem) */
+    #bg-video {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: -1;
+      pointer-events: none;
+    }
+
     /* Segmented & Kontinuierlicher Aufwand-Regler */
     .effort-slider {
       position: relative;
@@ -418,6 +429,9 @@
   </style>
 </head>
 <body class="pb-16">
+  <!-- Optionales Hintergrund-Video -->
+  <video id="bg-video" class="hidden" autoplay loop muted playsinline></video>
+
   <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-5 sm:pt-7">
 
     <!-- TOP BAR -->
@@ -949,7 +963,7 @@
             <div class="flex items-center gap-1.5 shrink-0">
               <label id="theme-bgimage-upload-btn" class="px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer hover:opacity-90 transition" style="background-color: var(--primary); color: var(--hero-text);">
                 Hochladen
-                <input id="bg-image-input" type="file" accept="image/*" class="hidden" onchange="handleBgImageUpload(event)" />
+                <input id="bg-image-input" type="file" accept="image/*,video/mp4,video/webm,video/quicktime" class="hidden" onchange="handleBgImageUpload(event)" />
               </label>
               <button
                 type="button"
@@ -1580,17 +1594,96 @@
       scheduleAutoSync();
     }
 
-    function applyBgImage(dataUrl) {
+    // IndexedDB für größere Hintergrund-Bilder, GIFs & Videos
+    const BG_DB_NAME = 'chordinate_bg_db';
+    const BG_STORE_NAME = 'media';
+    const BG_KEY = 'custom_bg';
+    let currentBgObjectUrl = null;
+
+    function openBgDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error('IndexedDB nicht verfügbar'));
+        const req = indexedDB.open(BG_DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          if (!req.result.objectStoreNames.contains(BG_STORE_NAME)) {
+            req.result.createObjectStore(BG_STORE_NAME);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveBgToDB(file) {
+      const db = await openBgDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(BG_STORE_NAME, 'readwrite');
+        tx.objectStore(BG_STORE_NAME).put({ blob: file, type: file.type || '' }, BG_KEY);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function loadBgFromDB() {
+      const db = await openBgDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(BG_STORE_NAME, 'readonly');
+        const req = tx.objectStore(BG_STORE_NAME).get(BG_KEY);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function deleteBgFromDB() {
+      const db = await openBgDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(BG_STORE_NAME, 'readwrite');
+        tx.objectStore(BG_STORE_NAME).delete(BG_KEY);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    function applyBgMedia(url, mimeType = '') {
       const removeBtn = document.getElementById('btn-remove-bg-image');
-      if (dataUrl) {
-        document.body.style.backgroundImage = `url("${dataUrl}")`;
+      const videoEl = document.getElementById('bg-video');
+      const isVideo = mimeType.startsWith('video/');
+
+      if (url && isVideo) {
+        document.body.style.backgroundImage = '';
+        document.body.classList.remove('has-custom-bg');
+        if (videoEl) {
+          videoEl.src = url;
+          videoEl.classList.remove('hidden');
+          videoEl.play().catch(() => {});
+        }
+        if (removeBtn) removeBtn.classList.remove('hidden');
+      } else if (url) {
+        if (videoEl) {
+          videoEl.pause();
+          videoEl.removeAttribute('src');
+          videoEl.load();
+          videoEl.classList.add('hidden');
+        }
+        document.body.style.backgroundImage = `url("${url}")`;
         document.body.classList.add('has-custom-bg');
         if (removeBtn) removeBtn.classList.remove('hidden');
       } else {
+        if (videoEl) {
+          videoEl.pause();
+          videoEl.removeAttribute('src');
+          videoEl.load();
+          videoEl.classList.add('hidden');
+        }
         document.body.style.backgroundImage = '';
         document.body.classList.remove('has-custom-bg');
         if (removeBtn) removeBtn.classList.add('hidden');
       }
+    }
+
+    // Legacy-Wrapper falls noch direkt aufgerufen
+    function applyBgImage(dataUrl) {
+      applyBgMedia(dataUrl, '');
     }
 
     // Einstellungen (XP-Schrittweite & Timer-Ton)
@@ -1653,33 +1746,37 @@
     }
 
     function updateDocumentTitle(timerText = null) {
-      if (timerText) {
-        document.title = `${timerText} – Chordinate`;
-      } else {
-        document.title = t().pageTitle;
-      }
+      const baseTitle = (t && t().pageTitle) ? t().pageTitle : 'Chordinate – Aufgaben & XP';
+      document.title = timerText ? `(${timerText}) ${baseTitle}` : baseTitle;
     }
 
-    function handleBgImageUpload(event) {
+    async function handleBgImageUpload(event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const dataUrl = e.target.result;
-        applyBgImage(dataUrl);
-        try {
-          localStorage.setItem(BG_IMAGE_STORAGE_KEY, dataUrl);
-        } catch (err) {
-          console.warn('Hintergrundbild zu groß für localStorage:', err);
-        }
-      };
-      reader.readAsDataURL(file);
+      if (currentBgObjectUrl) {
+        URL.revokeObjectURL(currentBgObjectUrl);
+        currentBgObjectUrl = null;
+      }
+      currentBgObjectUrl = URL.createObjectURL(file);
+      applyBgMedia(currentBgObjectUrl, file.type || '');
+      try {
+        await saveBgToDB(file);
+        localStorage.removeItem(BG_IMAGE_STORAGE_KEY);
+      } catch (err) {
+        console.warn('Hintergrund konnte nicht dauerhaft gespeichert werden:', err);
+        showToast('Datei ist zu groß oder konnte nicht gespeichert werden.');
+      }
       event.target.value = '';
     }
 
-    function removeBgImage() {
-      applyBgImage(null);
+    async function removeBgImage() {
+      if (currentBgObjectUrl) {
+        URL.revokeObjectURL(currentBgObjectUrl);
+        currentBgObjectUrl = null;
+      }
+      applyBgMedia(null, '');
       try { localStorage.removeItem(BG_IMAGE_STORAGE_KEY); } catch (e) {}
+      try { await deleteBgFromDB(); } catch (e) {}
     }
 
     let isDarkMode = localStorage.getItem(DARK_MODE_STORAGE_KEY) !== 'false';
@@ -5513,7 +5610,17 @@
       applyFontFamily(currentFont);
       applyTimerSoundToggle();
       const savedBg = localStorage.getItem(BG_IMAGE_STORAGE_KEY);
-      if (savedBg) applyBgImage(savedBg);
+      if (savedBg) {
+        applyBgMedia(savedBg, '');
+      } else {
+        loadBgFromDB().then(record => {
+          if (record && record.blob) {
+            if (currentBgObjectUrl) URL.revokeObjectURL(currentBgObjectUrl);
+            currentBgObjectUrl = URL.createObjectURL(record.blob);
+            applyBgMedia(currentBgObjectUrl, record.type || record.blob.type || '');
+          }
+        }).catch(() => {});
+      }
       applyStaticTranslations();
       updateNewFormSlider();
       renderRoutines();
