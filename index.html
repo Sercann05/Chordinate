@@ -1509,7 +1509,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'chordinate_state_v1';
+    const STORAGE_KEY = 'chordinate_data_v1';
     const LEGACY_STORAGE_KEY = 'dayxp_state_v1';
     const LANG_STORAGE_KEY = 'chordinate_lang_v1';
     const THEME_STORAGE_KEY = 'chordinate_theme_v1';
@@ -3618,10 +3618,13 @@
       try {
         let raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) {
-          const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
-          if (legacyRaw) {
-            localStorage.setItem(STORAGE_KEY, legacyRaw);
-            return JSON.parse(legacyRaw);
+          const fallbackKeys = ['chordination_data_v1', 'chordinate_state_v1', LEGACY_STORAGE_KEY];
+          for (const key of fallbackKeys) {
+            const legacyRaw = localStorage.getItem(key);
+            if (legacyRaw) {
+              localStorage.setItem(STORAGE_KEY, legacyRaw);
+              return JSON.parse(legacyRaw);
+            }
           }
           const initial = createInitialState();
           localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
