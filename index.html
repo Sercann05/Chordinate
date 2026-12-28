@@ -16,7 +16,7 @@
   <meta name="apple-mobile-web-app-title" content="Chordinate" />
   <meta name="theme-color" content="#0f4c36" />
 
-  <!-- Schriftart: Inter -->
+  <!-- Schriftarten -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lora:wght@400;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
@@ -24,7 +24,7 @@
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Supabase JS Client für Live-XP-Sync mit Freunden -->
+  <!-- Supabase JS Client für Live-XP-Sync mit Freunden & E2EE-Sync -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
@@ -43,7 +43,7 @@
       --bonus-text: #2a2100;
       --bonus-soft-text: #6d5300;
       --xp-green: #4db87e;
-      --xp-empty: #1c5e46;
+      --xp-empty: rgba(255, 255, 255, 0.14);
       --hero-text: #ffffff;
       --text-main: #11241c;
       --text-muted: #64766e;
@@ -427,6 +427,18 @@
       </h1>
 
       <div class="flex items-center gap-2 sm:gap-2.5">
+        <!-- Guide Button (für neue Nutzer oben sichtbar, wandert danach in die Einstellungen) -->
+        <button
+          id="btn-open-guide-top"
+          onclick="openGuideModal(true)"
+          aria-label="Guide"
+          title="Kurzanleitung"
+          class="hidden theme-soft border theme-text hover:opacity-90 h-9 sm:h-10 px-3 rounded-2xl flex items-center gap-1.5 text-xs sm:text-sm font-bold transition cursor-pointer"
+        >
+          <span class="w-4 h-4 rounded-full border-2 border-current flex items-center justify-center text-[10px] font-extrabold leading-none">?</span>
+          <span id="btn-guide-top-label" class="hidden sm:inline">Guide</span>
+        </button>
+
         <!-- Undo / Redo Buttons -->
         <div class="inline-flex items-center gap-1">
           <button
@@ -481,8 +493,8 @@
         >
           <span class="flex items-stretch h-4 sm:h-5 w-5 sm:w-6 rounded-md overflow-hidden border border-black/15 shadow-xs">
             <span id="theme-swatch-primary" class="flex-1" style="background-color: var(--primary);"></span>
-            <span id="theme-swatch-secondary" class="flex-1" style="background-color: var(--bonus-gold);"></span>
-            <span id="theme-swatch-bg" class="flex-1" style="background-color: var(--bg-page);"></span>
+            <span id="theme-swatch-secondary" class="flex-1" style="background-color: var(--xp-green);"></span>
+            <span id="theme-swatch-bonus" class="flex-1" style="background-color: var(--bonus-gold);"></span>
           </span>
         </button>
 
@@ -910,21 +922,21 @@
         <div class="flex items-center justify-between p-2.5 rounded-2xl theme-soft border">
           <div class="flex items-center gap-3">
             <label class="color-picker-wrap">
-              <input id="picker-secondary" type="color" value="#f5c842" oninput="handleCustomColorInput()" />
+              <input id="picker-secondary" type="color" value="#4db87e" oninput="handleCustomColorInput()" />
             </label>
-            <span id="theme-secondary-label" class="text-sm font-semibold theme-text">Sekundär / Bonus</span>
+            <span id="theme-secondary-label" class="text-sm font-semibold theme-text">Sekundärfarbe</span>
           </div>
-          <span id="hex-secondary" class="text-xs font-mono theme-muted">#f5c842</span>
+          <span id="hex-secondary" class="text-xs font-mono theme-muted">#4db87e</span>
         </div>
 
         <div class="flex items-center justify-between p-2.5 rounded-2xl theme-soft border">
           <div class="flex items-center gap-3">
             <label class="color-picker-wrap">
-              <input id="picker-bg" type="color" value="#edf3ef" oninput="handleCustomColorInput()" />
+              <input id="picker-bonus" type="color" value="#f5c842" oninput="handleCustomColorInput()" />
             </label>
-            <span id="theme-bg-label" class="text-sm font-semibold theme-text">Hintergrund</span>
+            <span id="theme-bonus-label" class="text-sm font-semibold theme-text">Bonusfarbe</span>
           </div>
-          <span id="hex-bg" class="text-xs font-mono theme-muted">#edf3ef</span>
+          <span id="hex-bonus" class="text-xs font-mono theme-muted">#f5c842</span>
         </div>
 
         <!-- Custom Hintergrundbild hochladen -->
@@ -996,17 +1008,14 @@
         </button>
       </div>
 
-      <div id="settings-panel-general" class="space-y-3">
+      <div id="settings-panel-general" class="py-1">
         <!-- Sprache auswählen (ohne Flaggen) -->
-        <div class="p-3.5 rounded-2xl theme-soft border space-y-2">
-          <div>
-            <p id="settings-lang-title" class="text-sm font-bold theme-text">Sprache</p>
-            <p id="settings-lang-desc" class="text-xs theme-muted">Wähle die Anzeigesprache der App.</p>
-          </div>
+        <div class="py-5 space-y-2.5">
+          <p id="settings-lang-title" class="text-sm font-bold theme-text">Sprache</p>
           <select
             id="language-select"
             onchange="setLanguage(this.value)"
-            class="w-full px-3 py-2 rounded-xl text-sm font-semibold border outline-none cursor-pointer"
+            class="w-full px-3 py-2.5 rounded-xl text-sm font-semibold border outline-none cursor-pointer"
             style="background-color: var(--card-bg); color: var(--text-main); border-color: var(--border-subtle);"
           >
             <option value="de">Deutsch (DE)</option>
@@ -1026,17 +1035,15 @@
             <option value="altde">Altdeutsch (DE)</option>
           </select>
         </div>
+        <div class="mx-4 h-px" style="background-color: var(--border-subtle);"></div>
 
         <!-- Standard XP-Schritte -->
-        <div class="p-3.5 rounded-2xl theme-soft border space-y-2.5">
-          <div>
-            <p id="settings-xpstep-title" class="text-sm font-bold theme-text">Standard XP-Schritte</p>
-            <p id="settings-xpstep-desc" class="text-xs theme-muted">Unter 5 wird der Regler automatisch kontinuierlich angezeigt.</p>
-          </div>
-          <div class="grid grid-cols-4 gap-1.5">
-            <button type="button" id="xp-step-btn-5" onclick="setXPStep(5)" class="py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer">5</button>
-            <button type="button" id="xp-step-btn-10" onclick="setXPStep(10)" class="py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer">10</button>
-            <button type="button" id="xp-step-btn-20" onclick="setXPStep(20)" class="py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer">20</button>
+        <div class="py-5 space-y-3">
+          <p id="settings-xpstep-title" class="text-sm font-bold theme-text">Standard XP-Schritte</p>
+          <div class="grid grid-cols-4 gap-2">
+            <button type="button" id="xp-step-btn-5" onclick="setXPStep(5)" class="py-2 rounded-xl text-xs font-bold border transition cursor-pointer">5</button>
+            <button type="button" id="xp-step-btn-10" onclick="setXPStep(10)" class="py-2 rounded-xl text-xs font-bold border transition cursor-pointer">10</button>
+            <button type="button" id="xp-step-btn-20" onclick="setXPStep(20)" class="py-2 rounded-xl text-xs font-bold border transition cursor-pointer">20</button>
             <input
               id="xp-step-custom"
               type="number"
@@ -1044,22 +1051,20 @@
               max="50"
               placeholder="Eigen"
               oninput="handleCustomXPStep(this.value)"
-              class="py-1.5 px-2 rounded-xl text-xs font-bold text-center border outline-none"
+              class="py-2 px-2 rounded-xl text-xs font-bold text-center border outline-none"
               style="background-color: var(--card-bg); color: var(--text-main); border-color: var(--border-subtle);"
             />
           </div>
         </div>
+        <div class="mx-4 h-px" style="background-color: var(--border-subtle);"></div>
 
         <!-- Schriftart auswählen -->
-        <div class="p-3.5 rounded-2xl theme-soft border space-y-2">
-          <div>
-            <p id="settings-font-title" class="text-sm font-bold theme-text">Schriftart</p>
-            <p id="settings-font-desc" class="text-xs theme-muted">Wähle die Typografie für die App.</p>
-          </div>
+        <div class="py-5 space-y-2.5">
+          <p id="settings-font-title" class="text-sm font-bold theme-text">Schriftart</p>
           <select
             id="font-family-select"
             onchange="setFontFamily(this.value)"
-            class="w-full px-3 py-2 rounded-xl text-sm font-semibold border outline-none cursor-pointer"
+            class="w-full px-3 py-2.5 rounded-xl text-sm font-semibold border outline-none cursor-pointer"
             style="background-color: var(--card-bg); color: var(--text-main); border-color: var(--border-subtle);"
           >
             <option value="inter">Inter (Standard)</option>
@@ -1069,19 +1074,11 @@
             <option value="mono">Monospace</option>
           </select>
         </div>
-
-        <div class="p-3.5 rounded-2xl theme-soft border">
-          <p id="settings-appearance-title" class="text-sm font-bold theme-text mb-1">Darstellung</p>
-          <p id="settings-appearance-desc" class="text-xs theme-muted">Passe Farben, Hintergrund und Akzente im Theme-Menü oben an.</p>
-        </div>
       </div>
 
-      <div id="settings-panel-timer" class="hidden space-y-3">
-        <div class="p-3.5 rounded-2xl theme-soft border flex items-center justify-between gap-3">
-          <div>
-            <p id="settings-timer-sound-title" class="text-sm font-bold theme-text">Ton bei Timer-Ende</p>
-            <p id="settings-timer-sound-desc" class="text-xs theme-muted">Sanftes „Pling“, wenn 00:00 erreicht ist.</p>
-          </div>
+      <div id="settings-panel-timer" class="hidden py-1">
+        <div class="py-5 flex items-center justify-between gap-3">
+          <p id="settings-timer-sound-title" class="text-sm font-bold theme-text">Ton bei Timer-Ende</p>
           <button
             type="button"
             id="btn-timer-sound-toggle"
@@ -1098,20 +1095,12 @@
             ></span>
           </button>
         </div>
-
-        <div class="p-3.5 rounded-2xl theme-soft border">
-          <p id="settings-timer-info-title" class="text-sm font-bold theme-text mb-1">Countdown &amp; Überziehen</p>
-          <p id="settings-timer-info-desc" class="text-xs theme-muted">Beim Erstellen einer Aufgabe kannst du einen Timer in Minuten festlegen. Bei 00:00 kannst du für Extra-XP überziehen.</p>
-        </div>
       </div>
 
-      <div id="settings-panel-data" class="hidden space-y-3">
+      <div id="settings-panel-data" class="hidden py-1">
         <!-- Geräte-Sync mit E2EE -->
-        <div class="p-3.5 rounded-2xl theme-soft border space-y-3">
-          <div>
-            <p id="settings-sync-title" class="text-sm font-bold theme-text">Geräte-Sync (Verschlüsselt)</p>
-            <p id="settings-sync-desc" class="text-xs theme-muted">Deine Daten werden im Browser mit AES-256 verschlüsselt. Niemand auf dem Server kann deine Aufgaben lesen.</p>
-          </div>
+        <div class="py-5 space-y-3">
+          <p id="settings-sync-title" class="text-sm font-bold theme-text">Geräte-Sync (Verschlüsselt)</p>
 
           <!-- Status: Noch nicht verbunden -->
           <div id="sync-disconnected-box" class="space-y-2.5">
@@ -1188,18 +1177,11 @@
 
           <p id="sync-feedback-msg" class="hidden text-[11px] font-medium"></p>
         </div>
-
-        <div class="p-3.5 rounded-2xl theme-soft border">
-          <p id="settings-local-title" class="text-sm font-bold theme-text mb-1">Lokaler Speicher</p>
-          <p id="settings-local-desc" class="text-xs theme-muted">Deine Aufgaben und dein XP-Verlauf werden immer zusätzlich lokal im Browser (localStorage) gespeichert.</p>
-        </div>
+        <div class="mx-4 h-px" style="background-color: var(--border-subtle);"></div>
 
         <!-- JSON-Backup (Export & Import) -->
-        <div class="p-3.5 rounded-2xl theme-soft border space-y-2.5">
-          <div>
-            <p id="settings-backup-title" class="text-sm font-bold theme-text">Backup (Export / Import)</p>
-            <p id="settings-backup-desc" class="text-xs theme-muted">Sichere deine Aufgaben &amp; XP als JSON-Datei oder stelle sie wieder her.</p>
-          </div>
+        <div class="py-5 space-y-3">
+          <p id="settings-backup-title" class="text-sm font-bold theme-text">Backup (Export / Import)</p>
           <div class="grid grid-cols-2 gap-2">
             <button
               id="btn-export-backup"
@@ -1218,13 +1200,11 @@
             </label>
           </div>
         </div>
+        <div class="mx-4 h-px" style="background-color: var(--border-subtle);"></div>
 
         <!-- Kurze Datenschutzerklärung -->
-        <div class="p-3.5 rounded-2xl theme-soft border flex items-center justify-between gap-3">
-          <div>
-            <p id="settings-privacy-title" class="text-sm font-bold theme-text">Datenschutz</p>
-            <p id="settings-privacy-desc" class="text-xs theme-muted">Infos zu GitHub Pages, Supabase &amp; E2EE.</p>
-          </div>
+        <div class="py-5 flex items-center justify-between gap-3">
+          <p id="settings-privacy-title" class="text-sm font-bold theme-text">Datenschutz</p>
           <button
             id="btn-settings-privacy-view"
             type="button"
@@ -1234,7 +1214,58 @@
             Ansehen
           </button>
         </div>
+        <div class="mx-4 h-px" style="background-color: var(--border-subtle);"></div>
+
+        <!-- Guide / Kurzanleitung (dauerhaft hier erreichbar) -->
+        <div class="py-5 flex items-center justify-between gap-3">
+          <p id="settings-guide-title" class="text-sm font-bold theme-text">Guide &amp; Tipps</p>
+          <button
+            id="btn-settings-guide-view"
+            type="button"
+            onclick="openGuideModal(false)"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold theme-card border theme-text hover:opacity-85 transition cursor-pointer shrink-0"
+          >
+            Öffnen
+          </button>
+        </div>
       </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- GUIDE / KURZANLEITUNG MODAL                                  -->
+  <!-- ============================================================ -->
+  <div
+    id="guide-modal"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="guide-modal-title"
+    onclick="if (event.target === this) closeGuideModal();"
+  >
+    <div class="theme-card border rounded-[24px] w-full max-w-md max-h-[85vh] overflow-y-auto p-6 shadow-2xl modal-animate">
+      <div class="flex items-center justify-between mb-4">
+        <h2 id="guide-modal-title" class="text-lg font-extrabold theme-text">Willkommen bei Chordinate</h2>
+        <button type="button" onclick="closeGuideModal()" class="p-1.5 rounded-xl theme-soft border theme-text hover:opacity-80 cursor-pointer" aria-label="Schließen">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="guide-modal-body" class="space-y-3 text-xs sm:text-sm theme-muted leading-relaxed">
+        <!-- Dynamisch übersetzt per JS -->
+      </div>
+
+      <button
+        id="guide-close-btn"
+        type="button"
+        onclick="closeGuideModal()"
+        class="mt-5 w-full py-2.5 rounded-xl text-sm font-bold hover:opacity-90 transition cursor-pointer"
+        style="background-color: var(--primary); color: var(--hero-text);"
+      >
+        Alles klar!
+      </button>
     </div>
   </div>
 
@@ -1320,6 +1351,12 @@
 
       <!-- Panel 1: Vergleich -->
       <div id="friends-panel-compare" class="space-y-3 flex-1">
+        <!-- Empfangene Motivationen -->
+        <div id="friends-cheers-box" class="hidden space-y-1.5 mb-2">
+          <p id="friends-cheers-heading" class="text-[11px] font-bold uppercase tracking-wider theme-muted">Erhaltene Motivationen</p>
+          <div id="friends-cheers-list" class="space-y-1.5"></div>
+        </div>
+
         <div class="flex items-center justify-between">
           <h3 id="friends-list-heading" class="text-xs font-bold uppercase tracking-wider theme-muted">Heute im Vergleich</h3>
           <button
@@ -1520,7 +1557,7 @@
     const SYNC_CODE_STORAGE_KEY = 'chordinate_sync_code_v1';
     const BG_IMAGE_STORAGE_KEY = 'chordinate_bg_image_v1';
     const FONT_STORAGE_KEY = 'chordinate_font_v1';
-
+    const GUIDE_SEEN_STORAGE_KEY = 'chordinate_guide_seen_v1';
     let currentFont = localStorage.getItem(FONT_STORAGE_KEY) || 'inter';
 
     function applyFontFamily(fontKey) {
@@ -1540,6 +1577,7 @@
 
     function setFontFamily(fontKey) {
       applyFontFamily(fontKey);
+      scheduleAutoSync();
     }
 
     function applyBgImage(dataUrl) {
@@ -1658,6 +1696,7 @@
 
     function toggleHeroMinimize() {
       applyHeroMinimized(!isHeroMinimized);
+      scheduleAutoSync();
     }
 
     function applyDarkMode(enabled) {
@@ -1677,6 +1716,7 @@
 
     function toggleDarkMode() {
       applyDarkMode(!isDarkMode);
+      scheduleAutoSync();
     }
 
     function toggleSection(section) {
@@ -1703,6 +1743,7 @@
 
     function saveSettings() {
       try { localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(appSettings)); } catch (e) {}
+      scheduleAutoSync();
     }
 
     function setXPStep(step) {
@@ -1751,6 +1792,18 @@
     // ============================================================
     let activeSyncCode = localStorage.getItem(SYNC_CODE_STORAGE_KEY) || '';
     let autoSyncTimer = null;
+    const SYNC_LAST_UPDATED_KEY = 'chordinate_sync_last_updated_v1';
+    let lastKnownSyncUpdatedAt = localStorage.getItem(SYNC_LAST_UPDATED_KEY) || null;
+    let isSyncPulling = false;
+    let isSyncPushing = false;
+
+    function setLastKnownSyncUpdatedAt(isoStr) {
+      lastKnownSyncUpdatedAt = isoStr || null;
+      try {
+        if (isoStr) localStorage.setItem(SYNC_LAST_UPDATED_KEY, isoStr);
+        else localStorage.removeItem(SYNC_LAST_UPDATED_KEY);
+      } catch (e) {}
+    }
 
     function generateSyncCode() {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -1824,60 +1877,156 @@
     }
 
     async function pushSyncData(silent = false) {
-      if (!activeSyncCode || !supabaseClient) return;
+      if (!activeSyncCode || !supabaseClient || isSyncPushing) return;
+      isSyncPushing = true;
       try {
         const syncId = await sha256Hex(activeSyncCode);
-        const encryptedPayload = await encryptPayload(activeSyncCode, state);
+
+        // Überschreib-Schutz: Prüfen, ob auf dem Server eine neuere Version liegt
+        if (silent && lastKnownSyncUpdatedAt) {
+          const { data: remoteMeta } = await supabaseClient
+            .from('user_sync')
+            .select('updated_at')
+            .eq('sync_id', syncId)
+            .maybeSingle();
+
+          if (remoteMeta && remoteMeta.updated_at && new Date(remoteMeta.updated_at).getTime() > new Date(lastKnownSyncUpdatedAt).getTime()) {
+            isSyncPushing = false;
+            await pullSyncData(null, true);
+            return;
+          }
+        }
+
+        const nowIso = new Date().toISOString();
+        const syncPayload = {
+          ...state,
+          _meta: {
+            settings: appSettings,
+            theme: currentTheme,
+            darkMode: isDarkMode,
+            heroMinimized: isHeroMinimized,
+            font: currentFont,
+            lang: currentLang,
+            guideSeen: isGuideSeen(),
+            friends: friendsState
+          }
+        };
+        const encryptedPayload = await encryptPayload(activeSyncCode, syncPayload);
         const { error } = await supabaseClient.from('user_sync').upsert({
           sync_id: syncId,
           encrypted_payload: encryptedPayload,
-          updated_at: new Date().toISOString()
+          updated_at: nowIso
         }, { onConflict: 'sync_id' });
         if (error) {
           if (!silent) showSyncFeedback(`Fehler beim Speichern: ${error.message}`, true);
-        } else if (!silent) {
-          showSyncFeedback('Erfolgreich verschlüsselt gespeichert!', false);
+        } else {
+          setLastKnownSyncUpdatedAt(nowIso);
+          if (!silent) showSyncFeedback('Erfolgreich verschlüsselt gespeichert!', false);
         }
       } catch (e) {
         if (!silent) showSyncFeedback(`Sync-Fehler: ${e.message || e}`, true);
+      } finally {
+        isSyncPushing = false;
       }
     }
 
-    async function pullSyncData(codeOverride = null) {
+    async function pullSyncData(codeOverride = null, silent = false) {
       const code = (codeOverride || activeSyncCode || '').trim().toUpperCase();
-      if (!code || !supabaseClient) return false;
+      if (!code || !supabaseClient || isSyncPulling) return false;
+      isSyncPulling = true;
       try {
         const syncId = await sha256Hex(code);
         const { data, error } = await supabaseClient
           .from('user_sync')
-          .select('encrypted_payload')
+          .select('encrypted_payload, updated_at')
           .eq('sync_id', syncId)
           .maybeSingle();
 
         if (error) {
-          showSyncFeedback(`Fehler beim Laden: ${error.message}`, true);
+          if (!silent) showSyncFeedback(`Fehler beim Laden: ${error.message}`, true);
           return false;
         }
         if (!data || !data.encrypted_payload) {
-          showSyncFeedback('Kein Backup für diesen Code gefunden.', true);
+          if (!silent) showSyncFeedback('Kein Backup für diesen Code gefunden.', true);
           return false;
         }
+
+        // Im Hintergrund-Check nur laden, wenn der Server tatsächlich neuer ist
+        if (silent && !codeOverride && lastKnownSyncUpdatedAt && data.updated_at) {
+          if (new Date(data.updated_at).getTime() <= new Date(lastKnownSyncUpdatedAt).getTime()) {
+            return false;
+          }
+        }
+
         const decrypted = await decryptPayload(code, data.encrypted_payload);
         if (decrypted && typeof decrypted === 'object' && Array.isArray(decrypted.tasks)) {
-          state = decrypted;
+          const { _meta, ...cleanState } = decrypted;
+          state = cleanState;
           ensureRoutines();
           try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+
+          // Synchronisierte Einstellungen & Designs anwenden
+          if (_meta && typeof _meta === 'object') {
+            if (_meta.settings && typeof _meta.settings === 'object') {
+              appSettings = {
+                xpStep: Math.max(1, Math.min(50, parseInt(_meta.settings.xpStep, 10) || 10)),
+                timerSound: _meta.settings.timerSound !== false
+              };
+              try { localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(appSettings)); } catch (e) {}
+              renderXPStepButtons();
+              applyTimerSoundToggle();
+              updateNewFormSlider();
+            }
+            if (_meta.theme && typeof _meta.theme === 'object') {
+              applyTheme(_meta.theme);
+            }
+            if (typeof _meta.darkMode === 'boolean') {
+              applyDarkMode(_meta.darkMode);
+            }
+            if (typeof _meta.heroMinimized === 'boolean') {
+              applyHeroMinimized(_meta.heroMinimized);
+            }
+            if (_meta.font && typeof _meta.font === 'string') {
+              applyFontFamily(_meta.font);
+            }
+            if (_meta.lang && I18N[_meta.lang]) {
+              currentLang = _meta.lang;
+              try { localStorage.setItem(LANG_STORAGE_KEY, currentLang); } catch (e) {}
+              applyStaticTranslations();
+            }
+            if (typeof _meta.guideSeen === 'boolean') {
+              try { localStorage.setItem(GUIDE_SEEN_STORAGE_KEY, String(_meta.guideSeen)); } catch (e) {}
+              updateGuideTopButton();
+            }
+            if (_meta.friends && typeof _meta.friends === 'object') {
+              friendsState = {
+                myCode: _meta.friends.myCode || friendsState.myCode,
+                myName: typeof _meta.friends.myName === 'string' ? _meta.friends.myName : friendsState.myName,
+                friends: Array.isArray(_meta.friends.friends) ? _meta.friends.friends : friendsState.friends
+              };
+              try { localStorage.setItem(FRIENDS_STORAGE_KEY, JSON.stringify(friendsState)); } catch (e) {}
+              const myCodeEl = document.getElementById('my-friend-code');
+              const myNameEl = document.getElementById('my-display-name');
+              if (myCodeEl) myCodeEl.textContent = friendsState.myCode;
+              if (myNameEl) myNameEl.value = friendsState.myName || '';
+              renderFriendsList();
+            }
+          }
+
+          if (data.updated_at) setLastKnownSyncUpdatedAt(data.updated_at);
           renderRoutines();
           if (currentView === 'heute') renderHeute();
           else renderCalendar();
-          showSyncFeedback('Daten erfolgreich geladen & entschlüsselt!', false);
+          if (!silent) showSyncFeedback('Daten erfolgreich geladen & entschlüsselt!', false);
           return true;
         }
-        showSyncFeedback('Daten konnten nicht gelesen werden.', true);
+        if (!silent) showSyncFeedback('Daten konnten nicht gelesen werden.', true);
         return false;
       } catch (e) {
-        showSyncFeedback(`Entschlüsselung fehlgeschlagen: ${e.message || e}`, true);
+        if (!silent) showSyncFeedback(`Entschlüsselung fehlgeschlagen: ${e.message || e}`, true);
         return false;
+      } finally {
+        isSyncPulling = false;
       }
     }
 
@@ -1910,6 +2059,7 @@
 
     function disconnectSync() {
       activeSyncCode = '';
+      setLastKnownSyncUpdatedAt(null);
       try { localStorage.removeItem(SYNC_CODE_STORAGE_KEY); } catch (e) {}
       updateSyncUI();
       showSyncFeedback('Sync auf diesem Gerät getrennt.', false);
@@ -1918,6 +2068,7 @@
     function copySyncCode() {
       if (!activeSyncCode) return;
       const btn = document.getElementById('btn-copy-sync-code');
+      const tr = t();
       const fallbackCopy = () => {
         const ta = document.createElement('textarea');
         ta.value = activeSyncCode; ta.style.position = 'fixed'; ta.style.opacity = '0';
@@ -1925,34 +2076,45 @@
       };
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(activeSyncCode).catch(fallbackCopy);
       else fallbackCopy();
-      if (btn) { btn.textContent = 'Kopiert!'; setTimeout(() => { btn.textContent = 'Kopieren'; }, 1400); }
-      showToast(t().friendsCopied || 'Kopiert!');
+      if (btn) {
+        btn.textContent = tr.friendsCopied || 'Kopiert!';
+        setTimeout(() => { btn.textContent = tr.friendsCopy || 'Kopieren'; }, 1400);
+      }
+      showToast(tr.friendsCopied || 'Kopiert!');
     }
 
+    function manualSyncPull() { pullSyncData(null, false); }
     function manualSyncPush() { pushSyncData(false); }
-    function manualSyncPull() { pullSyncData(); }
 
     function scheduleAutoSync() {
       if (!activeSyncCode || !supabaseClient) return;
       if (autoSyncTimer) clearTimeout(autoSyncTimer);
-      autoSyncTimer = setTimeout(() => pushSyncData(true), 1500);
+      autoSyncTimer = setTimeout(() => { pushSyncData(true); }, 1500);
     }
 
-    // Theme-Voreinstellungen
-    const DEFAULT_THEME = { primary: '#0f4c36', secondary: '#f5c842', bg: '#edf3ef' };
+    // Theme-Voreinstellungen (3-Farben-System: Primär, Sekundär, Bonus)
+    const DEFAULT_THEME = { primary: '#0f4c36', secondary: '#4db87e', bonus: '#f5c842' };
     const THEME_PRESETS = [
-      { id: 'forest', primary: '#0f4c36', secondary: '#f5c842', bg: '#edf3ef', names: { de: 'Wald', en: 'Forest', es: 'Bosque', fr: 'Forêt', tr: 'Orman' } },
-      { id: 'ocean', primary: '#1e3a8a', secondary: '#38bdf8', bg: '#eff6ff', names: { de: 'Ozean', en: 'Ocean', es: 'Océano', fr: 'Océan', tr: 'Okyanus' } },
-      { id: 'berry', primary: '#701a75', secondary: '#f472b6', bg: '#fdf4ff', names: { de: 'Beere', en: 'Berry', es: 'Baya', fr: 'Baie', tr: 'Böğürtlen' } },
-      { id: 'slate', primary: '#1e293b', secondary: '#f59e0b', bg: '#f1f5f9', names: { de: 'Schiefer', en: 'Slate', es: 'Pizarra', fr: 'Ardoise', tr: 'Arduvaz' } },
-      { id: 'terracotta', primary: '#9a3412', secondary: '#fbbf24', bg: '#fff7ed', names: { de: 'Terrakotta', en: 'Terracotta', es: 'Terracota', fr: 'Terre cuite', tr: 'Toprak' } },
-      { id: 'mint', primary: '#065f46', secondary: '#34d399', bg: '#ecfdf5', names: { de: 'Minze', en: 'Mint', es: 'Menta', fr: 'Menthe', tr: 'Nane' } }
+      { id: 'forest', primary: '#0f4c36', secondary: '#4db87e', bonus: '#f5c842', names: { de: 'Wald', en: 'Forest', es: 'Bosque', fr: 'Forêt', tr: 'Orman' } },
+      { id: 'ocean', primary: '#1e3a8a', secondary: '#38bdf8', bonus: '#fbbf24', names: { de: 'Ozean', en: 'Ocean', es: 'Océano', fr: 'Océan', tr: 'Okyanus' } },
+      { id: 'berry', primary: '#701a75', secondary: '#f472b6', bonus: '#facc15', names: { de: 'Beere', en: 'Berry', es: 'Baya', fr: 'Baie', tr: 'Böğürtlen' } },
+      { id: 'slate', primary: '#1e293b', secondary: '#64748b', bonus: '#f59e0b', names: { de: 'Schiefer', en: 'Slate', es: 'Pizarra', fr: 'Ardoise', tr: 'Arduvaz' } },
+      { id: 'terracotta', primary: '#9a3412', secondary: '#fb923c', bonus: '#fbbf24', names: { de: 'Terrakotta', en: 'Terracotta', es: 'Terracota', fr: 'Terre cuite', tr: 'Toprak' } },
+      { id: 'mint', primary: '#065f46', secondary: '#34d399', bonus: '#f5c842', names: { de: 'Minze', en: 'Mint', es: 'Menta', fr: 'Menthe', tr: 'Nane' } }
     ];
 
     function loadTheme() {
       try {
         const raw = localStorage.getItem(THEME_STORAGE_KEY);
-        if (raw) return { ...DEFAULT_THEME, ...JSON.parse(raw) };
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          // Migration alter Themes (bg entfernen, ggf. secondary -> bonus übernehmen)
+          return {
+            primary: parsed.primary || DEFAULT_THEME.primary,
+            secondary: parsed.bonus ? (parsed.secondary || DEFAULT_THEME.secondary) : DEFAULT_THEME.secondary,
+            bonus: parsed.bonus || parsed.secondary || DEFAULT_THEME.bonus
+          };
+        }
       } catch (e) {}
       return { ...DEFAULT_THEME };
     }
@@ -1960,18 +2122,22 @@
     let currentTheme = loadTheme();
 
     function applyTheme(theme) {
-      currentTheme = { ...DEFAULT_THEME, ...theme };
+      currentTheme = {
+        primary: theme.primary || DEFAULT_THEME.primary,
+        secondary: theme.secondary || DEFAULT_THEME.secondary,
+        bonus: theme.bonus || DEFAULT_THEME.bonus
+      };
       const root = document.documentElement;
       root.style.setProperty('--primary', currentTheme.primary);
-      root.style.setProperty('--bonus-gold', currentTheme.secondary);
-      root.style.setProperty('--bg-page', currentTheme.bg);
+      root.style.setProperty('--xp-green', currentTheme.secondary);
+      root.style.setProperty('--bonus-gold', currentTheme.bonus);
 
       const sp = document.getElementById('theme-swatch-primary');
       const ss = document.getElementById('theme-swatch-secondary');
-      const sb = document.getElementById('theme-swatch-bg');
+      const sb = document.getElementById('theme-swatch-bonus');
       if (sp) sp.style.backgroundColor = currentTheme.primary;
       if (ss) ss.style.backgroundColor = currentTheme.secondary;
-      if (sb) sb.style.backgroundColor = currentTheme.bg;
+      if (sb) sb.style.backgroundColor = currentTheme.bonus;
 
       const metaTheme = document.querySelector('meta[name="theme-color"]');
       if (metaTheme) metaTheme.setAttribute('content', currentTheme.primary);
@@ -1982,10 +2148,10 @@
     function openThemeModal() {
       document.getElementById('picker-primary').value = currentTheme.primary;
       document.getElementById('picker-secondary').value = currentTheme.secondary;
-      document.getElementById('picker-bg').value = currentTheme.bg;
+      document.getElementById('picker-bonus').value = currentTheme.bonus;
       document.getElementById('hex-primary').textContent = currentTheme.primary;
       document.getElementById('hex-secondary').textContent = currentTheme.secondary;
-      document.getElementById('hex-bg').textContent = currentTheme.bg;
+      document.getElementById('hex-bonus').textContent = currentTheme.bonus;
       renderThemePresets();
       document.getElementById('theme-modal').classList.remove('hidden');
     }
@@ -1997,15 +2163,17 @@
     function handleCustomColorInput() {
       const primary = document.getElementById('picker-primary').value;
       const secondary = document.getElementById('picker-secondary').value;
-      const bg = document.getElementById('picker-bg').value;
+      const bonus = document.getElementById('picker-bonus').value;
       document.getElementById('hex-primary').textContent = primary;
       document.getElementById('hex-secondary').textContent = secondary;
-      document.getElementById('hex-bg').textContent = bg;
-      applyTheme({ primary, secondary, bg });
+      document.getElementById('hex-bonus').textContent = bonus;
+      applyTheme({ primary, secondary, bonus });
+      scheduleAutoSync();
     }
 
     function resetTheme() {
       applyTheme({ ...DEFAULT_THEME });
+      scheduleAutoSync();
       openThemeModal();
     }
 
@@ -2014,10 +2182,13 @@
       if (!grid) return;
       grid.innerHTML = '';
       THEME_PRESETS.forEach(preset => {
-        const isActive = preset.primary.toLowerCase() === currentTheme.primary.toLowerCase() && preset.bg.toLowerCase() === currentTheme.bg.toLowerCase();
+        const isActive =
+          preset.primary.toLowerCase() === currentTheme.primary.toLowerCase() &&
+          preset.secondary.toLowerCase() === currentTheme.secondary.toLowerCase() &&
+          preset.bonus.toLowerCase() === currentTheme.bonus.toLowerCase();
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.onclick = () => { applyTheme(preset); openThemeModal(); };
+        btn.onclick = () => { applyTheme(preset); scheduleAutoSync(); openThemeModal(); };
         btn.className = 'flex flex-col items-start gap-1.5 p-2.5 rounded-2xl border transition cursor-pointer hover:opacity-90';
         btn.style.backgroundColor = isActive ? 'var(--primary-soft)' : 'var(--card-bg)';
         btn.style.borderColor = isActive ? 'var(--primary)' : 'var(--border-subtle)';
@@ -2025,7 +2196,7 @@
           <div class="flex w-full h-3 rounded-md overflow-hidden border border-black/10">
             <span class="flex-1" style="background-color:${preset.primary};"></span>
             <span class="flex-1" style="background-color:${preset.secondary};"></span>
-            <span class="flex-1" style="background-color:${preset.bg};"></span>
+            <span class="flex-1" style="background-color:${preset.bonus};"></span>
           </div>
           <span class="text-xs font-bold theme-text truncate w-full">${preset.names[currentLang] || preset.names.de}</span>
         `;
@@ -2053,6 +2224,100 @@
 
     function closePrivacyModal() {
       document.getElementById('privacy-modal').classList.add('hidden');
+    }
+
+    function isGuideSeen() {
+      try { return localStorage.getItem(GUIDE_SEEN_STORAGE_KEY) === 'true'; } catch (e) { return false; }
+    }
+
+    function updateGuideTopButton() {
+      const btn = document.getElementById('btn-open-guide-top');
+      if (!btn) return;
+      if (isGuideSeen()) btn.classList.add('hidden');
+      else btn.classList.remove('hidden');
+    }
+
+    function renderGuideContent() {
+      const isDe = currentLang === 'de' || currentLang === 'altde';
+      const titleEl = document.getElementById('guide-modal-title');
+      const closeBtn = document.getElementById('guide-close-btn');
+      const bodyEl = document.getElementById('guide-modal-body');
+      const topLabel = document.getElementById('btn-guide-top-label');
+      const settingsTitle = document.getElementById('settings-guide-title');
+      const settingsDesc = document.getElementById('settings-guide-desc');
+      const settingsBtn = document.getElementById('btn-settings-guide-view');
+
+      if (topLabel) topLabel.textContent = isDe ? 'Guide' : 'Guide';
+      if (settingsTitle) settingsTitle.textContent = isDe ? 'Guide & Tipps' : 'Guide & Tips';
+      if (settingsDesc) settingsDesc.textContent = isDe ? 'Alle Features & Möglichkeiten kurz erklärt.' : 'All features & options briefly explained.';
+      if (settingsBtn) settingsBtn.textContent = isDe ? 'Öffnen' : 'Open';
+      if (titleEl) titleEl.textContent = isDe ? 'Willkommen bei Chordinate' : 'Welcome to Chordinate';
+      if (closeBtn) closeBtn.textContent = isDe ? 'Alles klar!' : 'Got it!';
+      if (!bodyEl) return;
+
+      if (isDe) {
+        bodyEl.innerHTML = `
+          <div class="p-3 rounded-2xl theme-soft border">
+            <p class="font-bold theme-text mb-0.5">1. Aufgaben &amp; Aufwand</p>
+            <p>Lege Aufgaben an und schiebe den Regler auf den passenden XP-Wert. Klicke auf einen Titel, um ihn direkt zu bearbeiten, oder ziehe Aufgaben per Drag &amp; Drop an die gewünschte Stelle.</p>
+          </div>
+          <div class="p-3 rounded-2xl theme-soft border">
+            <p class="font-bold theme-text mb-0.5">2. Warum gibt es Bonus-XP?</p>
+            <p>Der Bonus (+50 %) belohnt dich dafür, <strong class="theme-text">im Voraus zu planen</strong> und dich daran zu halten. Wenn du dir eine Aufgabe bewusst für heute vornimmst und sie dann erledigst, bekommst du die Extra-XP.</p>
+          </div>
+          <div class="p-3 rounded-2xl theme-soft border">
+            <p class="font-bold theme-text mb-0.5">3. Timer &amp; Routinen</p>
+            <p>Jede Aufgabe kann mit einem Countdown gestartet werden – bei 00:00 kannst du sogar für Extra-XP überziehen. Wiederkehrende Dinge speicherst du links als Routinen für schnelles Abhaken.</p>
+          </div>
+          <div class="p-3 rounded-2xl theme-soft border">
+            <p class="font-bold theme-text mb-0.5">4. Freunde-Feature</p>
+            <p>Das Freunde-Feature dient <strong class="theme-text">nicht als Vergleich oder Wettbewerb</strong>, sondern um sich gegenseitig zu motivieren und zu sehen, dass die anderen auch durchziehen.</p>
+          </div>
+          <div class="p-3 rounded-2xl theme-soft border">
+            <p class="font-bold theme-text mb-0.5">5. Undo, Sync &amp; Design</p>
+            <p>Oben findest du <strong class="theme-text">Rückgängig / Wiederherstellen</strong> sowie dein 3-Farben-Theme. Unter <strong class="theme-text">Einstellungen → Daten &amp; Info</strong> kannst du deine Daten verschlüsselt zwischen Geräten syncen oder als JSON sichern.</p>
+          </div>
+          <p class="text-[11px] opacity-80 pt-1">Dieser Guide-Knopf verschwindet danach aus der oberen Leiste und ist jederzeit unter <strong class="theme-text">Einstellungen → Daten &amp; Info</strong> wieder erreichbar.</p>
+        `;
+      } else {
+        bodyEl.innerHTML = `
+          <div class="p-3 rounded-2xl theme-soft border">
+            <p class="font-bold theme-text mb-0.5">1. Tasks &amp; Effort</p>
+            <p>Create tasks and slide the effort bar to set their XP value. Click any title to edit it inline, or drag &amp; drop cards to reorder them.</p>
+          </div>
+          <div class="p-3 rounded-2xl theme-soft border">
+            <p class="font-bold theme-text mb-0.5">2. Why Bonus XP?</p>
+            <p>The bonus (+50%) rewards you for <strong class="theme-text">planning ahead</strong> and sticking to it. Commit to a task for today and finish it to earn the extra XP.</p>
+          </div>
+          <div class="p-3 rounded-2xl theme-soft border">
+            <p class="font-bold theme-text mb-0.5">3. Timer &amp; Routines</p>
+            <p>Start a countdown timer on any task—at 00:00 you can continue in overtime for extra XP. Save repeating habits as Routines on the left for quick check-offs.</p>
+          </div>
+          <div class="p-3 rounded-2xl theme-soft border">
+            <p class="font-bold theme-text mb-0.5">4. Friends Feature</p>
+            <p>The Friends feature is <strong class="theme-text">not about comparison or competition</strong>—it’s about motivating each other and seeing that others are pushing through too.</p>
+          </div>
+          <div class="p-3 rounded-2xl theme-soft border">
+            <p class="font-bold theme-text mb-0.5">5. Undo, Sync &amp; Theme</p>
+            <p>Use <strong class="theme-text">Undo / Redo</strong> and the 3-color Theme menu at the top. In <strong class="theme-text">Settings → Data &amp; Info</strong>, you can sync encrypted data across devices or export a JSON backup.</p>
+          </div>
+          <p class="text-[11px] opacity-80 pt-1">This button will now move out of the top bar and stay available anytime under <strong class="theme-text">Settings → Data &amp; Info</strong>.</p>
+        `;
+      }
+    }
+
+    function openGuideModal(markSeenFromTop = false) {
+      renderGuideContent();
+      document.getElementById('guide-modal').classList.remove('hidden');
+      if (markSeenFromTop) {
+        try { localStorage.setItem(GUIDE_SEEN_STORAGE_KEY, 'true'); } catch (e) {}
+      }
+    }
+
+    function closeGuideModal() {
+      document.getElementById('guide-modal').classList.add('hidden');
+      try { localStorage.setItem(GUIDE_SEEN_STORAGE_KEY, 'true'); } catch (e) {}
+      updateGuideTopButton();
     }
 
     function switchSettingsTab(tab) {
@@ -2116,8 +2381,8 @@
         themePresets: 'Voreinstellungen',
         themeCustom: 'Eigene Farben',
         themePrimary: 'Primärfarbe',
-        themeSecondary: 'Sekundär / Bonus',
-        themeBg: 'Hintergrund',
+        themeSecondary: 'Sekundärfarbe',
+        themeBonus: 'Bonusfarbe',
         themeReset: 'Zurücksetzen',
         themeClose: 'Schließen',
         friendsBtn: 'Freunde',
@@ -2244,8 +2509,8 @@
         themePresets: 'Presets',
         themeCustom: 'Custom Colors',
         themePrimary: 'Primary Color',
-        themeSecondary: 'Secondary / Bonus',
-        themeBg: 'Background',
+        themeSecondary: 'Secondary Color',
+        themeBonus: 'Bonus Color',
         themeReset: 'Reset',
         themeClose: 'Close',
         friendsBtn: 'Friends',
@@ -2372,8 +2637,8 @@
         themePresets: 'Preajustes',
         themeCustom: 'Colores personalizados',
         themePrimary: 'Color primario',
-        themeSecondary: 'Secundario / Bono',
-        themeBg: 'Fondo',
+        themeSecondary: 'Color secundario',
+        themeBonus: 'Color de bono',
         themeReset: 'Restablecer',
         themeClose: 'Cerrar',
         friendsBtn: 'Amigos',
@@ -2478,8 +2743,8 @@
         themePresets: 'Préréglages',
         themeCustom: 'Couleurs personnalisées',
         themePrimary: 'Couleur principale',
-        themeSecondary: 'Secondaire / Bonus',
-        themeBg: 'Arrière-plan',
+        themeSecondary: 'Couleur secondaire',
+        themeBonus: 'Couleur bonus',
         themeReset: 'Réinitialiser',
         themeClose: 'Fermer',
         friendsBtn: 'Amis',
@@ -2584,8 +2849,8 @@
         themePresets: 'Hazır Temalar',
         themeCustom: 'Özel Renkler',
         themePrimary: 'Ana Renk',
-        themeSecondary: 'İkincil / Bonus',
-        themeBg: 'Arka Plan',
+        themeSecondary: 'İkincil Renk',
+        themeBonus: 'Bonus Rengi',
         themeReset: 'Sıfırla',
         themeClose: 'Kapat',
         friendsBtn: 'Arkadaşlar',
@@ -2690,8 +2955,8 @@
         themePresets: 'Fleet colors',
         themeCustom: 'Custom paint',
         themePrimary: 'Hull color',
-        themeSecondary: 'Gold / Booty',
-        themeBg: 'Deck background',
+        themeSecondary: 'Sail color',
+        themeBonus: 'Gold / Booty',
         themeReset: 'Reset',
         themeClose: 'Batten down',
         friendsBtn: 'Crew',
@@ -2796,8 +3061,8 @@
         themePresets: 'Vorlagen',
         themeCustom: 'Eigene Farben',
         themePrimary: 'Hauptfarbe',
-        themeSecondary: 'Gold / Zulage',
-        themeBg: 'Pergamentgrund',
+        themeSecondary: 'Nebenfarbe',
+        themeBonus: 'Gold / Zulage',
         themeReset: 'Zurücksetzen',
         themeClose: 'Schließen',
         friendsBtn: 'Gefährten',
@@ -2990,8 +3255,8 @@
         themePresets: '预设',
         themeCustom: '自定义颜色',
         themePrimary: '主色',
-        themeSecondary: '辅色 / 奖励',
-        themeBg: '背景',
+        themeSecondary: '辅助色',
+        themeBonus: '奖励色',
         themeReset: '重置',
         themeClose: '关闭',
         friendsBtn: '好友',
@@ -3096,8 +3361,8 @@
         themePresets: 'プリセット',
         themeCustom: 'カスタムカラー',
         themePrimary: 'メインカラー',
-        themeSecondary: 'サブ / ボーナス',
-        themeBg: '背景',
+        themeSecondary: 'サブカラー',
+        themeBonus: 'ボーナスカラー',
         themeReset: 'リセット',
         themeClose: '閉じる',
         friendsBtn: 'フレンド',
@@ -3202,8 +3467,8 @@
         themePresets: 'प्रीसेट',
         themeCustom: 'कस्टम रंग',
         themePrimary: 'मुख्य रंग',
-        themeSecondary: 'बोनस रंग',
-        themeBg: 'पृष्ठभूमि',
+        themeSecondary: 'द्वितीयक रंग',
+        themeBonus: 'बोनस रंग',
         themeReset: 'रीसेट करें',
         themeClose: 'बंद करें',
         friendsBtn: 'दोस्त',
@@ -3308,8 +3573,8 @@
         themePresets: 'قوالب جاهزة',
         themeCustom: 'ألوان مخصصة',
         themePrimary: 'اللون الأساسي',
-        themeSecondary: 'الثانوي / المكافأة',
-        themeBg: 'الخلفية',
+        themeSecondary: 'اللون الثانوي',
+        themeBonus: 'لون المكافأة',
         themeReset: 'إعادة ضبط',
         themeClose: 'إغلاق',
         friendsBtn: 'الأصدقاء',
@@ -3397,6 +3662,7 @@
       applyStaticTranslations();
       if (currentView === 'heute') renderHeute();
       else renderCalendar();
+      scheduleAutoSync();
     }
 
     function applyStaticTranslations() {
@@ -3463,6 +3729,7 @@
       setText('settings-privacy-title', tr.settingsPrivacyTitle || 'Datenschutz');
       setText('settings-privacy-desc', tr.settingsPrivacyDesc || 'Infos zu GitHub Pages, Supabase & E2EE.');
       setText('btn-settings-privacy-view', tr.settingsPrivacyViewBtn || 'Ansehen');
+      renderGuideContent();
       setPlaceholder('xp-step-custom', tr.xpStepCustomPlaceholder || 'Eigen');
 
       const setHtml = (id, html) => {
@@ -3515,7 +3782,7 @@
       setText('theme-custom-label', tr.themeCustom);
       setText('theme-primary-label', tr.themePrimary);
       setText('theme-secondary-label', tr.themeSecondary);
-      setText('theme-bg-label', tr.themeBg);
+      setText('theme-bonus-label', tr.themeBonus || 'Bonusfarbe');
       setText('theme-reset-btn', tr.themeReset);
       setText('theme-close-btn', tr.themeClose);
       renderThemePresets();
@@ -3735,9 +4002,19 @@
       const tr = t();
       const payload = {
         app: 'Chordinate',
-        version: 1,
+        version: 2,
         exportedAt: new Date().toISOString(),
-        data: state
+        data: state,
+        _meta: {
+          settings: appSettings,
+          theme: currentTheme,
+          darkMode: isDarkMode,
+          heroMinimized: isHeroMinimized,
+          font: currentFont,
+          lang: currentLang,
+          guideSeen: isGuideSeen(),
+          friends: friendsState
+        }
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -3765,6 +4042,47 @@
           state = imported;
           ensureRoutines();
           saveState();
+
+          const meta = parsed._meta || (parsed.data && parsed.data._meta);
+          if (meta && typeof meta === 'object') {
+            if (meta.settings && typeof meta.settings === 'object') {
+              appSettings = {
+                xpStep: Math.max(1, Math.min(50, parseInt(meta.settings.xpStep, 10) || 10)),
+                timerSound: meta.settings.timerSound !== false
+              };
+              try { localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(appSettings)); } catch (err) {}
+              renderXPStepButtons();
+              applyTimerSoundToggle();
+              updateNewFormSlider();
+            }
+            if (meta.theme && typeof meta.theme === 'object') applyTheme(meta.theme);
+            if (typeof meta.darkMode === 'boolean') applyDarkMode(meta.darkMode);
+            if (typeof meta.heroMinimized === 'boolean') applyHeroMinimized(meta.heroMinimized);
+            if (meta.font && typeof meta.font === 'string') applyFontFamily(meta.font);
+            if (meta.lang && I18N[meta.lang]) {
+              currentLang = meta.lang;
+              try { localStorage.setItem(LANG_STORAGE_KEY, currentLang); } catch (err) {}
+              applyStaticTranslations();
+            }
+            if (typeof meta.guideSeen === 'boolean') {
+              try { localStorage.setItem(GUIDE_SEEN_STORAGE_KEY, String(meta.guideSeen)); } catch (err) {}
+              updateGuideTopButton();
+            }
+            if (meta.friends && typeof meta.friends === 'object') {
+              friendsState = {
+                myCode: meta.friends.myCode || friendsState.myCode,
+                myName: typeof meta.friends.myName === 'string' ? meta.friends.myName : friendsState.myName,
+                friends: Array.isArray(meta.friends.friends) ? meta.friends.friends : friendsState.friends
+              };
+              try { localStorage.setItem(FRIENDS_STORAGE_KEY, JSON.stringify(friendsState)); } catch (err) {}
+              const myCodeEl = document.getElementById('my-friend-code');
+              const myNameEl = document.getElementById('my-display-name');
+              if (myCodeEl) myCodeEl.textContent = friendsState.myCode;
+              if (myNameEl) myNameEl.value = friendsState.myName || '';
+              renderFriendsList();
+            }
+          }
+
           renderRoutines();
           if (currentView === 'heute') renderHeute();
           else renderCalendar();
@@ -3816,11 +4134,12 @@
       xpInput.value = '20';
       document.getElementById('add-routine-form').classList.add('hidden');
       renderRoutines();
-      showToast(`„${title}“ hinzugefügt`);
+      showToast(`+ „${title}“`);
     }
 
     function deleteRoutine(id) {
       ensureRoutines();
+      pushUndoSnapshot();
       state.routines = state.routines.filter(r => r.id !== id);
       saveState();
       renderRoutines();
@@ -3830,6 +4149,7 @@
       ensureRoutines();
       const routine = state.routines.find(r => r.id === id);
       if (!routine) return;
+      pushUndoSnapshot();
       const todayKey = getTodayKey();
       if (!state.history[todayKey]) state.history[todayKey] = [];
       state.history[todayKey].push({
@@ -3852,6 +4172,7 @@
       ensureRoutines();
       const routine = state.routines.find(r => r.id === id);
       if (!routine) return;
+      pushUndoSnapshot();
       state.tasks.unshift({
         id: 't_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
         title: routine.title,
@@ -3965,8 +4286,13 @@
       if (!task) return;
       pendingOvertimeTaskId = taskId;
       const secPerXP = Math.round(getSecondsPerBonusXP(task));
-      document.getElementById('overtime-modal-subtitle').textContent = `„${task.title}“ hat 00:00 erreicht. Möchtest du überziehen?`;
-      document.getElementById('overtime-rate-info').textContent = `+1 Extra-XP alle ${secPerXP} Sekunden`;
+      const isDe = currentLang === 'de' || currentLang === 'altde';
+      document.getElementById('overtime-modal-subtitle').textContent = isDe
+        ? `„${task.title}“ hat 00:00 erreicht. Möchtest du überziehen?`
+        : `"${task.title}" reached 00:00. Continue in overtime?`;
+      document.getElementById('overtime-rate-info').textContent = isDe
+        ? `+1 Extra-XP alle ${secPerXP} Sekunden`
+        : `+1 extra XP every ${secPerXP}s`;
       document.getElementById('overtime-modal').classList.remove('hidden');
     }
 
@@ -4123,38 +4449,54 @@
     }
 
     // Dynamischer Aufwand-Regler (segmentiert ab 5er-Schritten, kontinuierlich unter 5)
-    function renderEffortSlider(container, value, onChange) {
+    function renderEffortSlider(container, value, onChange, onCommit = null) {
       const step = Math.max(1, appSettings.xpStep || 10);
       const isContinuous = step < 5;
-      const clampedVal = Math.max(0, Math.min(100, value));
+      let currentVal = Math.max(0, Math.min(100, value));
 
       container.innerHTML = '';
+      let fillEl = null;
+      let segments = [];
+
       if (isContinuous) {
         container.classList.add('continuous');
         container.style.gridTemplateColumns = '';
         const track = document.createElement('div');
         track.className = 'effort-track';
-        const fill = document.createElement('div');
-        fill.className = 'effort-track-fill';
-        fill.style.width = `${clampedVal}%`;
-        track.appendChild(fill);
+        fillEl = document.createElement('div');
+        fillEl.className = 'effort-track-fill';
+        fillEl.style.width = `${currentVal}%`;
+        track.appendChild(fillEl);
         container.appendChild(track);
       } else {
         container.classList.remove('continuous');
         const segmentCount = Math.max(1, Math.round(100 / step));
         container.style.gridTemplateColumns = `repeat(${segmentCount}, 1fr)`;
-        const activeCount = Math.round(clampedVal / step);
+        const activeCount = Math.round(currentVal / step);
         for (let i = 1; i <= segmentCount; i++) {
           const seg = document.createElement('div');
           seg.className = 'effort-segment' + (i <= activeCount ? ' active' : '');
           container.appendChild(seg);
+          segments.push(seg);
         }
       }
 
       const handle = document.createElement('div');
       handle.className = 'effort-handle';
-      handle.style.left = `${clampedVal}%`;
+      handle.style.left = `${currentVal}%`;
       container.appendChild(handle);
+
+      function applyVisuals(val) {
+        handle.style.left = `${val}%`;
+        if (isContinuous && fillEl) {
+          fillEl.style.width = `${val}%`;
+        } else {
+          const activeCount = Math.round(val / step);
+          segments.forEach((seg, idx) => {
+            seg.classList.toggle('active', idx + 1 <= activeCount);
+          });
+        }
+      }
 
       function updateFromPointer(clientX) {
         const rect = container.getBoundingClientRect();
@@ -4162,14 +4504,39 @@
         ratio = Math.max(0, Math.min(1, ratio));
         const raw = ratio * 100;
         const snapped = Math.max(0, Math.min(100, Math.round(raw / step) * step));
-        if (snapped !== value) onChange(snapped);
+        if (snapped !== currentVal) {
+          currentVal = snapped;
+          applyVisuals(currentVal);
+          onChange(currentVal);
+        }
       }
 
       let isDragging = false;
-      container.onpointerdown = (e) => { isDragging = true; container.setPointerCapture(e.pointerId); updateFromPointer(e.clientX); };
-      container.onpointermove = (e) => { if (!isDragging) return; updateFromPointer(e.clientX); };
-      container.onpointerup = () => { isDragging = false; };
-      container.onpointercancel = () => { isDragging = false; };
+      const finishDrag = (e) => {
+        if (!isDragging) return;
+        isDragging = false;
+        try {
+          if (e && e.pointerId !== undefined && container.hasPointerCapture(e.pointerId)) {
+            container.releasePointerCapture(e.pointerId);
+          }
+        } catch (err) {}
+        if (typeof onCommit === 'function') onCommit(currentVal);
+      };
+
+      container.onpointerdown = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        isDragging = true;
+        try { container.setPointerCapture(e.pointerId); } catch (err) {}
+        updateFromPointer(e.clientX);
+      };
+      container.onpointermove = (e) => {
+        if (!isDragging) return;
+        e.preventDefault();
+        updateFromPointer(e.clientX);
+      };
+      container.onpointerup = finishDrag;
+      container.onpointercancel = finishDrag;
     }
 
     function updateNewFormSlider() {
@@ -4177,7 +4544,8 @@
       document.getElementById('new-bonus-preview').textContent = `+${calcBonus(newFormEffort)} XP`;
       renderEffortSlider(document.getElementById('new-effort-slider'), newFormEffort, (val) => {
         newFormEffort = val;
-        updateNewFormSlider();
+        document.getElementById('new-effort-value').textContent = val;
+        document.getElementById('new-bonus-preview').textContent = `+${calcBonus(val)} XP`;
       });
     }
 
@@ -4359,6 +4727,7 @@
       const idx = todayList.findIndex(item => item.id === completedId);
       if (idx === -1) return;
 
+      pushUndoSnapshot();
       const [item] = todayList.splice(idx, 1);
       state.tasks.unshift({
         id: item.id,
@@ -4488,8 +4857,8 @@
               </div>
             </div>
             <div class="text-right shrink-0">
-              <div class="text-sm font-bold" style="color: var(--primary);">+${item.effort} XP</div>
-              ${item.bonus > 0 ? `<div class="inline-block mt-0.5 px-2 py-0.5 rounded-md text-[11px] font-bold" style="background-color: var(--bonus-gold-soft); color: var(--bonus-soft-text);">+${item.bonus} ${escapeHtml(tr.bonusLabel)}</div>` : ''}
+              <div class="text-sm sm:text-base font-extrabold theme-text">+${item.effort} XP</div>
+              ${item.bonus > 0 ? `<span class="inline-block mt-0.5 px-2 py-0.5 rounded-md text-[11px] font-bold" style="background-color: var(--bonus-gold); color: var(--bonus-text);">+${item.bonus} ${escapeHtml(tr.bonusLabel)}</span>` : ''}
             </div>
           `;
           completedEl.appendChild(row);
@@ -4604,8 +4973,8 @@
           </div>
 
           <div class="text-right shrink-0">
-            <div class="text-sm sm:text-base font-extrabold theme-text">${task.effort} XP</div>
-            ${isCommitted ? `<span class="inline-block mt-0.5 px-2 py-0.5 rounded-md text-[11px] font-bold" style="background-color: var(--bonus-gold); color: var(--bonus-text);">+${bonus} ${escapeHtml(tr.bonusLabel)}</span>` : ''}
+            <div id="task-effort-text-${task.id}" class="text-sm sm:text-base font-extrabold theme-text">${task.effort} XP</div>
+            ${isCommitted ? `<span id="task-bonus-text-${task.id}" class="inline-block mt-0.5 px-2 py-0.5 rounded-md text-[11px] font-bold" style="background-color: var(--bonus-gold); color: var(--bonus-text);">+${bonus} ${escapeHtml(tr.bonusLabel)}</span>` : ''}
           </div>
         </div>
 
@@ -4661,7 +5030,17 @@
       requestAnimationFrame(() => {
         const sliderEl = card.querySelector(`#slider-${task.id}`);
         if (sliderEl) {
-          renderEffortSlider(sliderEl, task.effort, (newVal) => updateTaskEffort(task.id, newVal));
+          renderEffortSlider(
+            sliderEl,
+            task.effort,
+            (liveVal) => {
+              const effortEl = document.getElementById(`task-effort-text-${task.id}`);
+              if (effortEl) effortEl.textContent = `${liveVal} XP`;
+              const bonusEl = document.getElementById(`task-bonus-text-${task.id}`);
+              if (bonusEl) bonusEl.textContent = `+${calcBonus(liveVal)} ${tr.bonusLabel}`;
+            },
+            (finalVal) => updateTaskEffort(task.id, finalVal)
+          );
         }
       });
 
@@ -4680,16 +5059,20 @@
       const weekXP = calculateThisWeekXP();
       const streak = calculateStreak();
       const summaryEl = document.getElementById('calendar-week-summary');
-      if (summaryEl) summaryEl.textContent = t().weekSummary(weekXP, streak);
+      if (summaryEl) {
+        summaryEl.textContent = t().weekSummary(weekXP, streak);
+      }
 
-      document.getElementById('calendar-month-title').textContent = formatMonthYear(calYear, calMonth);
+      const monthTitle = document.getElementById('calendar-month-title');
+      if (monthTitle) monthTitle.textContent = formatMonthYear(calYear, calMonth);
+
       const grid = document.getElementById('calendar-grid');
+      if (!grid) return;
       grid.innerHTML = '';
 
       const firstDay = new Date(calYear, calMonth, 1);
-      const lastDay = new Date(calYear, calMonth + 1, 0);
       const startWeekday = (firstDay.getDay() + 6) % 7;
-      const daysInMonth = lastDay.getDate();
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
       const todayKey = getTodayKey();
 
       for (let i = 0; i < startWeekday; i++) {
@@ -4699,27 +5082,34 @@
       }
 
       for (let day = 1; day <= daysInMonth; day++) {
-        const dateKey = formatDateKey(new Date(calYear, calMonth, day));
+        const dateKey = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
         const items = state.history[dateKey] || [];
-        const dayXP = items.reduce((s, item) => s + item.effort + item.bonus, 0);
+        const dayXP = items.reduce((sum, item) => sum + item.effort + item.bonus, 0);
         const isToday = dateKey === todayKey;
         const isSelected = dateKey === selectedCalDate;
 
-        let bgStyle = 'var(--cal-empty-bg)';
-        let textStyle = 'var(--text-main)';
-        if (dayXP >= 100) { bgStyle = 'var(--primary)'; textStyle = 'var(--hero-text)'; }
-        else if (dayXP >= 50) { bgStyle = 'var(--xp-green)'; textStyle = 'var(--hero-text)'; }
-        else if (dayXP > 0) { bgStyle = 'var(--cal-mid-bg)'; textStyle = 'var(--text-main)'; }
-
         const cell = document.createElement('button');
+        cell.type = 'button';
         cell.onclick = () => { selectedCalDate = dateKey; renderCalendar(); };
-        cell.className = 'aspect-square rounded-2xl flex flex-col items-center justify-center p-1 transition-all border-2 hover:opacity-90 cursor-pointer';
-        cell.style.backgroundColor = bgStyle;
-        cell.style.color = textStyle;
-        cell.style.borderColor = isSelected ? 'var(--primary)' : isToday ? 'var(--bonus-gold)' : 'transparent';
+
+        let bg = 'var(--cal-empty-bg)';
+        let color = 'var(--text-main)';
+        if (dayXP >= 100) {
+          bg = 'var(--primary)';
+          color = 'var(--hero-text)';
+        } else if (dayXP > 0) {
+          bg = 'var(--cal-mid-bg)';
+          color = 'var(--text-main)';
+        }
+
+        cell.className = 'aspect-square rounded-2xl flex flex-col items-center justify-center p-1 transition hover:opacity-85 cursor-pointer border-2';
+        cell.style.backgroundColor = bg;
+        cell.style.color = color;
+        cell.style.borderColor = isSelected ? 'var(--bonus-gold)' : (isToday ? 'var(--primary)' : 'transparent');
+
         cell.innerHTML = `
           <span class="text-xs sm:text-sm font-bold leading-none">${day}</span>
-          ${dayXP > 0 ? `<span class="text-[10px] font-semibold mt-1 opacity-90">${dayXP}</span>` : ''}
+          ${dayXP > 0 ? `<span class="text-[9px] sm:text-[10px] font-bold opacity-90 mt-1">${dayXP}</span>` : ''}
         `;
         grid.appendChild(cell);
       }
@@ -4729,60 +5119,56 @@
 
     function renderCalendarDayDetail(dateKey) {
       const tr = t();
-      document.getElementById('detail-date-title').textContent = formatLongDate(dateKey);
-      const items = state.history[dateKey] || [];
-      const totalXP = items.reduce((s, item) => s + item.effort + item.bonus, 0);
-      document.getElementById('detail-total-xp').textContent = `${totalXP} XP`;
-
+      const titleEl = document.getElementById('detail-date-title');
+      const totalEl = document.getElementById('detail-total-xp');
       const listEl = document.getElementById('detail-task-list');
-      listEl.innerHTML = '';
+      if (!titleEl || !totalEl || !listEl) return;
+
+      const items = state.history[dateKey] || [];
+      const totalXP = items.reduce((sum, item) => sum + item.effort + item.bonus, 0);
+
+      titleEl.textContent = formatLongDate(dateKey);
+      totalEl.textContent = `${totalXP} XP`;
 
       if (items.length === 0) {
-        listEl.innerHTML = `<p class="text-sm theme-muted py-2">${escapeHtml(tr.noTasksDay)}</p>`;
+        listEl.innerHTML = `<p class="text-sm theme-muted py-3 text-center">${escapeHtml(tr.noTasksDay)}</p>`;
         return;
       }
 
-      items.forEach(item => {
+      listEl.innerHTML = items.map(item => {
         const isExpanded = expandedTimeIds.has(item.id);
         const timeLabel = formatCompletedDuration(item.timeSpentSec, isExpanded);
-        const row = document.createElement('div');
-        row.className = 'flex items-center justify-between p-3.5 rounded-xl theme-soft border';
-        row.innerHTML = `
-          <div>
-            <p class="text-sm font-semibold theme-text">${escapeHtml(item.title)}</p>
-            ${timeLabel ? `
-              <div class="flex items-center gap-2 mt-0.5">
+        return `
+          <div class="flex items-center justify-between gap-3 p-3 rounded-2xl theme-soft border">
+            <div class="min-w-0">
+              <p class="text-sm font-semibold theme-text truncate">${escapeHtml(item.title)}</p>
+              ${timeLabel ? `
                 <button
                   type="button"
                   onclick="toggleCompletedTimeFormat('${item.id}')"
-                  class="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold border theme-card theme-text hover:opacity-80 transition cursor-pointer"
+                  class="mt-0.5 px-2 py-0.5 rounded-md text-[10px] font-mono font-bold theme-card border theme-text hover:opacity-80 cursor-pointer"
                 >
                   ⏱ ${timeLabel}
                 </button>
-              </div>
-            ` : ''}
-          </div>
-          <div class="text-right">
-            <span class="text-sm font-bold" style="color: var(--primary);">${item.effort} XP</span>
-            ${item.bonus > 0 ? `<span class="ml-1.5 px-2 py-0.5 rounded-md text-[11px] font-bold" style="background-color: var(--bonus-gold); color: var(--bonus-text);">+${item.bonus}</span>` : ''}
+              ` : ''}
+            </div>
+            <div class="text-right shrink-0">
+              <span class="text-xs font-extrabold" style="color: var(--primary);">+${item.effort} XP</span>
+              ${item.bonus > 0 ? `<span class="ml-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold" style="background-color: var(--bonus-gold-soft); color: var(--bonus-soft-text);">+${item.bonus}</span>` : ''}
+            </div>
           </div>
         `;
-        listEl.appendChild(row);
-      });
+      }).join('');
     }
 
-    function escapeHtml(str) {
-      const div = document.createElement('div');
-      div.textContent = str;
-      return div.innerHTML;
-    }
-
-    // FREUNDE-DRAWER & SUPABASE SYNC
+    // ============================================================
+    // FREUNDE-DRAWER & SUPABASE LIVE-XP-VERGLEICH
+    // ============================================================
     function generateFriendCode() {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      let suffix = '';
-      for (let i = 0; i < 4; i++) suffix += chars.charAt(Math.floor(Math.random() * chars.length));
-      return `CHORD-${suffix}`;
+      let code = 'CHORD-';
+      for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      return code;
     }
 
     function loadFriendsState() {
@@ -4790,18 +5176,40 @@
         const raw = localStorage.getItem(FRIENDS_STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && parsed.myCode) return parsed;
+          return {
+            myCode: parsed.myCode || generateFriendCode(),
+            myName: parsed.myName || '',
+            friends: Array.isArray(parsed.friends) ? parsed.friends : []
+          };
         }
       } catch (e) {}
-      const initial = { myCode: generateFriendCode(), myName: '', friends: [] };
-      try { localStorage.setItem(FRIENDS_STORAGE_KEY, JSON.stringify(initial)); } catch (e) {}
-      return initial;
+      const init = { myCode: generateFriendCode(), myName: '', friends: [] };
+      try { localStorage.setItem(FRIENDS_STORAGE_KEY, JSON.stringify(init)); } catch (e) {}
+      return init;
     }
 
     let friendsState = loadFriendsState();
-    let friendsPollInterval = null;
-    let displayNameDebounceTimer = null;
-    let isRefreshingFriends = false;
+    let friendsXPMap = {};
+    let receivedCheers = [];
+    let lastSyncedXP = null;
+    let lastSyncedDate = null;
+
+    function saveFriendsState() {
+      try { localStorage.setItem(FRIENDS_STORAGE_KEY, JSON.stringify(friendsState)); } catch (e) {}
+      scheduleAutoSync();
+    }
+
+    function openFriendsDrawer() {
+      document.getElementById('friends-drawer').classList.add('open');
+      document.getElementById('my-friend-code').textContent = friendsState.myCode;
+      document.getElementById('my-display-name').value = friendsState.myName || '';
+      renderFriendsList();
+      refreshFriendsXP(false);
+    }
+
+    function closeFriendsDrawer() {
+      document.getElementById('friends-drawer').classList.remove('open');
+    }
 
     function switchFriendsTab(tab) {
       const compareBtn = document.getElementById('friends-tab-compare');
@@ -4809,135 +5217,57 @@
       const comparePanel = document.getElementById('friends-panel-compare');
       const addPanel = document.getElementById('friends-panel-add');
       if (tab === 'compare') {
-        comparePanel.classList.remove('hidden'); addPanel.classList.add('hidden');
+        comparePanel.classList.remove('hidden');
+        addPanel.classList.add('hidden');
         compareBtn.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all shadow-sm cursor-pointer';
-        compareBtn.style.backgroundColor = 'var(--primary)'; compareBtn.style.color = 'var(--hero-text)';
+        compareBtn.style.backgroundColor = 'var(--primary)';
+        compareBtn.style.color = 'var(--hero-text)';
         addBtn.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all theme-muted hover:opacity-80 cursor-pointer';
-        addBtn.style.backgroundColor = 'transparent'; addBtn.style.color = 'var(--text-muted)';
+        addBtn.style.backgroundColor = 'transparent';
+        addBtn.style.color = 'var(--text-muted)';
       } else {
-        comparePanel.classList.add('hidden'); addPanel.classList.remove('hidden');
+        comparePanel.classList.add('hidden');
+        addPanel.classList.remove('hidden');
         addBtn.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all shadow-sm cursor-pointer';
-        addBtn.style.backgroundColor = 'var(--primary)'; addBtn.style.color = 'var(--hero-text)';
+        addBtn.style.backgroundColor = 'var(--primary)';
+        addBtn.style.color = 'var(--hero-text)';
         compareBtn.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all theme-muted hover:opacity-80 cursor-pointer';
-        compareBtn.style.backgroundColor = 'transparent'; compareBtn.style.color = 'var(--text-muted)';
+        compareBtn.style.backgroundColor = 'transparent';
+        compareBtn.style.color = 'var(--text-muted)';
       }
-    }
-
-    function saveFriendsState() {
-      try { localStorage.setItem(FRIENDS_STORAGE_KEY, JSON.stringify(friendsState)); } catch (e) {}
-    }
-
-    function getMyTodayXP() {
-      const todayDone = state.history[getTodayKey()] || [];
-      return todayDone.reduce((sum, item) => sum + item.effort + item.bonus, 0);
-    }
-
-    function openFriendsDrawer() {
-      document.getElementById('my-friend-code').textContent = friendsState.myCode;
-      document.getElementById('my-display-name').value = friendsState.myName || '';
-      document.getElementById('friends-drawer').classList.add('open');
-      renderFriendsList();
-      refreshFriendsXP(false);
-      if (friendsPollInterval) clearInterval(friendsPollInterval);
-      friendsPollInterval = setInterval(() => refreshFriendsXP(false), 15000);
-    }
-
-    function closeFriendsDrawer() {
-      document.getElementById('friends-drawer').classList.remove('open');
-      if (friendsPollInterval) { clearInterval(friendsPollInterval); friendsPollInterval = null; }
-    }
-
-    async function refreshFriendsXP(showFeedback = false) {
-      if (isRefreshingFriends) return;
-      isRefreshingFriends = true;
-      const iconEl = document.getElementById('friends-refresh-icon');
-      const labelEl = document.getElementById('friends-refresh-label');
-      if (showFeedback && iconEl) iconEl.classList.add('animate-spin');
-      const startTime = Date.now();
-
-      try {
-        if (supabaseClient) {
-          await syncMyDailyXP(getMyTodayXP());
-          if (friendsState.friends.length > 0) {
-            const codes = friendsState.friends.map(f => f.code);
-            const todayKey = getTodayKey();
-            const { data, error } = await supabaseClient
-              .from('daily_xp')
-              .select('friend_code, display_name, date, xp, updated_at')
-              .in('friend_code', codes)
-              .order('updated_at', { ascending: false });
-
-            if (error) {
-              console.error('Supabase fetch error:', error);
-              showFriendsFeedback(`Sync-Fehler: ${error.message}`, true);
-            } else if (data) {
-              const todayMap = new Map();
-              const latestNameMap = new Map();
-              data.forEach(row => {
-                if (row.display_name && !latestNameMap.has(row.friend_code)) latestNameMap.set(row.friend_code, row.display_name);
-                if (row.date === todayKey && !todayMap.has(row.friend_code)) todayMap.set(row.friend_code, row);
-              });
-              friendsState.friends = friendsState.friends.map(friend => {
-                const todayRow = todayMap.get(friend.code);
-                const latestName = latestNameMap.get(friend.code);
-                return { ...friend, name: latestName || friend.name || friend.code, xp: todayRow ? (todayRow.xp || 0) : 0, updatedAt: todayRow ? todayRow.updated_at : friend.updatedAt };
-              });
-              saveFriendsState();
-              renderFriendsList();
-            }
-          }
-        }
-      } catch (e) {
-        console.error('Supabase fetch failed:', e);
-        showFriendsFeedback(`Verbindungsfehler: ${e.message || e}`, true);
-      } finally {
-        if (showFeedback) {
-          const elapsed = Date.now() - startTime;
-          if (elapsed < 450) await new Promise(r => setTimeout(r, 450 - elapsed));
-          if (iconEl) iconEl.classList.remove('animate-spin');
-          if (labelEl) {
-            labelEl.textContent = `✓ ${t().friendsRefreshed}`;
-            setTimeout(() => { labelEl.textContent = t().friendsRefresh; }, 1400);
-          }
-        }
-        isRefreshingFriends = false;
-      }
-    }
-
-    function handleDisplayNameInput() {
-      const input = document.getElementById('my-display-name');
-      if (!input) return;
-      friendsState.myName = input.value.trim().slice(0, 24);
-      saveFriendsState();
-      renderFriendsList();
-      if (displayNameDebounceTimer) clearTimeout(displayNameDebounceTimer);
-      displayNameDebounceTimer = setTimeout(() => syncMyDailyXP(getMyTodayXP()), 500);
     }
 
     function copyMyFriendCode() {
-      const code = friendsState.myCode;
+      const tr = t();
       const btn = document.getElementById('btn-copy-code');
       const fallbackCopy = () => {
         const ta = document.createElement('textarea');
-        ta.value = code; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        ta.value = friendsState.myCode; ta.style.position = 'fixed'; ta.style.opacity = '0';
         document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
       };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).catch(fallbackCopy);
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(friendsState.myCode).catch(fallbackCopy);
       else fallbackCopy();
-      if (btn) { btn.textContent = t().friendsCopied; setTimeout(() => { btn.textContent = t().friendsCopy; }, 1400); }
-      showToast(t().friendsCopied || 'Kopiert!');
+      if (btn) {
+        btn.textContent = tr.friendsCopied;
+        setTimeout(() => { btn.textContent = tr.friendsCopy; }, 1400);
+      }
+      showToast(tr.friendsCopied);
+    }
+
+    function handleDisplayNameInput() {
+      friendsState.myName = document.getElementById('my-display-name').value.trim();
+      saveFriendsState();
     }
 
     function saveMyDisplayName() {
-      const input = document.getElementById('my-display-name');
-      if (!input) return;
-      friendsState.myName = input.value.trim().slice(0, 24);
+      friendsState.myName = document.getElementById('my-display-name').value.trim();
       saveFriendsState();
-      syncMyDailyXP(getMyTodayXP());
-      renderFriendsList();
+      const todayItems = state.history[getTodayKey()] || [];
+      const todayXP = todayItems.reduce((s, item) => s + item.effort + item.bonus, 0);
+      syncMyDailyXP(todayXP, true);
     }
 
-    function showFriendsFeedback(msg, isError) {
+    function showFriendsFeedback(msg, isError = false) {
       const el = document.getElementById('friends-feedback');
       if (!el) return;
       el.textContent = msg;
@@ -4946,96 +5276,230 @@
 
     function handleAddFriend(event) {
       event.preventDefault();
-      const input = document.getElementById('friend-code-input');
-      const rawCode = input.value.trim().toUpperCase();
       const tr = t();
-      if (!/^CHORD-[A-Z0-9]{4,}$/.test(rawCode)) { showFriendsFeedback(tr.friendsInvalidCode, true); return; }
-      if (rawCode === friendsState.myCode) { showFriendsFeedback(tr.friendsSelfCode, true); return; }
-      if (friendsState.friends.some(f => f.code === rawCode)) { showFriendsFeedback(tr.friendsAlreadyAdded, true); return; }
-      friendsState.friends.push({ code: rawCode, name: rawCode, xp: 0, updatedAt: null });
+      const input = document.getElementById('friend-code-input');
+      const code = input.value.trim().toUpperCase();
+      if (!/^CHORD-[A-Z0-9]{4}$/.test(code)) {
+        showFriendsFeedback(tr.friendsInvalidCode, true);
+        return;
+      }
+      if (code === friendsState.myCode) {
+        showFriendsFeedback(tr.friendsSelfCode, true);
+        return;
+      }
+      if (friendsState.friends.includes(code)) {
+        showFriendsFeedback(tr.friendsAlreadyAdded, true);
+        return;
+      }
+      friendsState.friends.push(code);
       saveFriendsState();
       input.value = '';
-      document.getElementById('friends-feedback').classList.add('hidden');
+      showFriendsFeedback(`+ ${code}`, false);
       renderFriendsList();
       refreshFriendsXP(true);
     }
 
     function removeFriend(code) {
-      friendsState.friends = friendsState.friends.filter(f => f.code !== code);
+      friendsState.friends = friendsState.friends.filter(c => c !== code);
       saveFriendsState();
       renderFriendsList();
     }
 
-    async function syncMyDailyXP(xpValue) {
+    async function syncMyDailyXP(todayXP, force = false) {
       if (!supabaseClient) return;
+      const todayKey = getTodayKey();
+      if (!force && lastSyncedDate === todayKey && lastSyncedXP === todayXP) return;
+      lastSyncedDate = todayKey;
+      lastSyncedXP = todayXP;
       try {
-        const { error } = await supabaseClient.from('daily_xp').upsert({
+        await supabaseClient.from('daily_xp').upsert({
           friend_code: friendsState.myCode,
           display_name: friendsState.myName || friendsState.myCode,
-          date: getTodayKey(),
-          xp: xpValue,
+          date: todayKey,
+          xp: todayXP,
           updated_at: new Date().toISOString()
         }, { onConflict: 'friend_code,date' });
-        if (error) {
-          console.error('Supabase sync error:', error);
-          showFriendsFeedback(`Upload-Fehler: ${error.message}`, true);
-        }
-      } catch (e) {
-        console.error('Supabase sync failed:', e);
+      } catch (e) {}
+    }
+
+    async function refreshFriendsXP(showToastMsg = false) {
+      const icon = document.getElementById('friends-refresh-icon');
+      if (icon) icon.classList.add('animate-spin');
+      if (supabaseClient) {
+        try {
+          const todayKey = getTodayKey();
+          if (friendsState.friends.length > 0) {
+            const { data } = await supabaseClient
+              .from('daily_xp')
+              .select('friend_code, display_name, xp')
+              .in('friend_code', friendsState.friends)
+              .eq('date', todayKey);
+            if (Array.isArray(data)) {
+              friendsXPMap = {};
+              data.forEach(row => {
+                friendsXPMap[row.friend_code] = { name: row.display_name || row.friend_code, xp: row.xp || 0 };
+              });
+            }
+          }
+
+          // Empfangene Motivationen (letzte 24 Stunden, max. 5)
+          const sinceIso = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+          const { data: cheersData } = await supabaseClient
+            .from('friend_cheers')
+            .select('from_code, from_name, emoji, created_at')
+            .eq('to_code', friendsState.myCode)
+            .gte('created_at', sinceIso)
+            .order('created_at', { ascending: false })
+            .limit(5);
+          if (Array.isArray(cheersData)) {
+            receivedCheers = cheersData;
+          }
+        } catch (e) {}
       }
+      if (icon) setTimeout(() => icon.classList.remove('animate-spin'), 250);
+      renderFriendsCheers();
+      renderFriendsList();
+      if (showToastMsg) showToast(t().friendsRefreshed || 'Aktualisiert!');
+    }
+
+    async function sendFriendCheer(toCode, emoji) {
+      if (!supabaseClient) {
+        showToast('Supabase ist nicht verbunden.');
+        return;
+      }
+      const tr = t();
+      const friendName = (friendsXPMap[toCode] && friendsXPMap[toCode].name) || toCode;
+      try {
+        const { error } = await supabaseClient.from('friend_cheers').insert({
+          from_code: friendsState.myCode,
+          from_name: friendsState.myName || friendsState.myCode,
+          to_code: toCode,
+          emoji
+        });
+        if (!error) {
+          const isDe = currentLang === 'de' || currentLang === 'altde';
+          showToast(isDe ? `${emoji} an ${friendName} gesendet!` : `Sent ${emoji} to ${friendName}!`);
+        }
+      } catch (e) {}
+    }
+
+    function renderFriendsCheers() {
+      const box = document.getElementById('friends-cheers-box');
+      const list = document.getElementById('friends-cheers-list');
+      const heading = document.getElementById('friends-cheers-heading');
+      if (!box || !list) return;
+      const isDe = currentLang === 'de' || currentLang === 'altde';
+      if (heading) heading.textContent = isDe ? 'Erhaltene Motivationen' : 'Received cheers';
+
+      if (!receivedCheers || receivedCheers.length === 0) {
+        box.classList.add('hidden');
+        list.innerHTML = '';
+        return;
+      }
+      box.classList.remove('hidden');
+      list.innerHTML = receivedCheers.map(c => {
+        const sender = escapeHtml(c.from_name || c.from_code);
+        const text = isDe ? `${sender} hat dir ${escapeHtml(c.emoji)} geschickt!` : `${sender} sent you ${escapeHtml(c.emoji)}!`;
+        return `
+          <div class="flex items-center gap-2 px-3 py-2 rounded-xl theme-soft border text-xs font-semibold theme-text">
+            <span class="text-base leading-none">${escapeHtml(c.emoji)}</span>
+            <span class="truncate">${text}</span>
+          </div>
+        `;
+      }).join('');
     }
 
     function renderFriendsList() {
+      const tr = t();
       const listEl = document.getElementById('friends-list');
       if (!listEl) return;
-      const tr = t();
+
+      const todayItems = state.history[getTodayKey()] || [];
+      const myXP = todayItems.reduce((s, item) => s + item.effort + item.bonus, 0);
+
       const entries = [
-        { isMe: true, code: friendsState.myCode, name: friendsState.myName ? `${friendsState.myName} (${tr.friendsYou})` : tr.friendsYou, xp: getMyTodayXP() },
-        ...friendsState.friends.map(f => ({ isMe: false, code: f.code, name: f.name || f.code, xp: f.xp || 0 }))
+        { code: friendsState.myCode, name: friendsState.myName || tr.friendsYou, xp: myXP, isMe: true },
+        ...friendsState.friends.map(code => {
+          const info = friendsXPMap[code] || { name: code, xp: 0 };
+          return { code, name: info.name, xp: info.xp, isMe: false };
+        })
       ].sort((a, b) => b.xp - a.xp);
 
-      listEl.innerHTML = '';
-      entries.forEach(entry => {
-        const row = document.createElement('div');
-        row.className = 'flex items-center justify-between gap-3 p-3.5 rounded-2xl border transition';
-        row.style.backgroundColor = entry.isMe ? 'var(--primary-soft)' : 'var(--card-bg)';
-        row.style.borderColor = entry.isMe ? 'var(--primary)' : 'var(--border-subtle)';
-        row.innerHTML = `
-          <div class="min-w-0">
-            <p class="text-sm font-bold theme-text truncate">${escapeHtml(entry.name)}</p>
-            <p class="text-[11px] font-mono theme-muted">${escapeHtml(entry.code)}</p>
+      if (friendsState.friends.length === 0) {
+        listEl.innerHTML = `<p class="text-xs theme-muted py-4 text-center">${escapeHtml(tr.friendsEmpty)}</p>`;
+        return;
+      }
+
+      listEl.innerHTML = entries.map((entry, idx) => `
+        <div class="flex items-center justify-between gap-3 p-3 rounded-2xl border" style="background-color: ${entry.isMe ? 'var(--primary-soft)' : 'var(--card-bg)'}; border-color: ${entry.isMe ? 'var(--primary)' : 'var(--border-subtle)'};">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0" style="background-color: var(--primary); color: var(--hero-text);">${idx + 1}</span>
+            <div class="min-w-0">
+              <p class="text-sm font-bold theme-text truncate">${escapeHtml(entry.name)} ${entry.isMe ? `<span class="text-[11px] font-semibold theme-muted">(${escapeHtml(tr.friendsYou)})</span>` : ''}</p>
+              <div class="flex items-center gap-2 mt-0.5">
+                <p class="text-[10px] font-mono theme-muted">${escapeHtml(entry.code)}</p>
+                ${!entry.isMe ? `
+                  <div class="inline-flex items-center gap-1">
+                    <button type="button" onclick="sendFriendCheer('${entry.code}', '👏')" class="px-1.5 py-0.5 rounded-md theme-soft border text-[11px] hover:scale-110 active:scale-95 transition cursor-pointer" title="👏">👏</button>
+                    <button type="button" onclick="sendFriendCheer('${entry.code}', '🔥')" class="px-1.5 py-0.5 rounded-md theme-soft border text-[11px] hover:scale-110 active:scale-95 transition cursor-pointer" title="🔥">🔥</button>
+                    <button type="button" onclick="sendFriendCheer('${entry.code}', '💪')" class="px-1.5 py-0.5 rounded-md theme-soft border text-[11px] hover:scale-110 active:scale-95 transition cursor-pointer" title="💪">💪</button>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
           </div>
           <div class="flex items-center gap-2 shrink-0">
-            <span class="px-2.5 py-1 rounded-xl text-sm font-extrabold" style="background-color: var(--primary); color: var(--hero-text);">${entry.xp} XP</span>
-            ${entry.isMe ? '' : `
-              <button type="button" onclick="removeFriend('${escapeHtml(entry.code)}')" class="p-1.5 rounded-lg theme-muted hover:text-red-500 hover:bg-red-500/10 transition cursor-pointer" title="${escapeHtml(tr.friendsRemove)}">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+            <span class="text-sm font-extrabold theme-text">${entry.xp} XP</span>
+            ${!entry.isMe ? `
+              <button type="button" onclick="removeFriend('${entry.code}')" class="p-1 rounded-lg theme-muted hover:text-red-500 transition cursor-pointer" title="${escapeHtml(tr.friendsRemove)}">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
               </button>
-            `}
+            ` : ''}
           </div>
-        `;
-        listEl.appendChild(row);
-      });
+        </div>
+      `).join('');
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Automatischer Sync-Check beim Öffnen, Tab-Wechsel & Reconnect
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && activeSyncCode) {
+        pullSyncData(null, true);
+      }
+    });
+    window.addEventListener('online', () => {
+      if (activeSyncCode) pullSyncData(null, true);
+    });
+
+    // INITIALISIERUNG
+    function init() {
       applyTheme(currentTheme);
       applyDarkMode(isDarkMode);
       applyHeroMinimized(isHeroMinimized);
       applyFontFamily(currentFont);
-      try {
-        const savedBg = localStorage.getItem(BG_IMAGE_STORAGE_KEY);
-        if (savedBg) applyBgImage(savedBg);
-      } catch (e) {}
-      ensureRoutines();
-      applyStaticTranslations();
-      renderXPStepButtons();
       applyTimerSoundToggle();
+      const savedBg = localStorage.getItem(BG_IMAGE_STORAGE_KEY);
+      if (savedBg) applyBgImage(savedBg);
+      applyStaticTranslations();
       updateNewFormSlider();
-      updateSyncUI();
       renderRoutines();
       renderHeute();
-    });
+      updateSyncUI();
+      updateGuideTopButton();
+      if (activeSyncCode) pullSyncData(null, true);
+    }
+
+    window.addEventListener('load', init);
   </script>
 </body>
 </html>
